@@ -1,0 +1,6 @@
+{
+  // Cloudflare serves the static website in ./site
+  "name": "sales-leads",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./site" }
+}

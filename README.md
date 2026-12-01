@@ -7,7 +7,7 @@ Quote-request website for Collin County homeowners who need heating and AC, plum
 
 ## Hosting
 
-Cloudflare Pages, connected to this repo. Settings: framework preset **None**, build command empty, build output directory **site**. Every push to `main` goes live automatically.
+Cloudflare Workers (static assets), connected to this repo. `wrangler.jsonc` tells Cloudflare to serve the `site` folder; deploy command `npx wrangler deploy`, no build command. Every push to `main` goes live automatically.
 
 ## Before sharing with homeowners
 
