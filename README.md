@@ -11,4 +11,4 @@ Cloudflare Workers (static assets), connected to this repo. `wrangler.jsonc` tel
 
 ## Before sharing with homeowners
 
-Replace `[YOUR EMAIL]`, `[YOUR MAILING ADDRESS]`, `[YOUR LEGAL NAME OR BUSINESS NAME]` and `[DATE]` in the pages.
+Contact email on the site: northdfwhomequotes@gmail.com. No mailing address yet (needed before sending cold emails).
