@@ -222,6 +222,18 @@ body.rep .lead,body.rep .kv,body.rep .fu,body.rep #feed{-webkit-user-select:none
 .rtext{width:100%;min-height:260px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
 .filebtn{position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
 #alDlg .dl{gap:10px}
+.gwrap{margin-bottom:16px}.ghead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.live i{width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 0 0 var(--grn);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--grn) 60%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.gauge{background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--hot) 9%,var(--panel)),var(--panel) 70%);border:1px solid var(--line);border-radius:16px;padding:12px 12px 14px;display:grid;justify-items:center;text-align:center;gap:2px}
+.gauge svg{width:100%;max-width:190px;overflow:visible}
+.gauge .gv{font-size:22px;font-weight:700;margin-top:-6px;font-variant-numeric:tabular-nums}.gauge .gl{font-size:14px;font-weight:600}.gauge small{font-size:12px;color:var(--mute)}
+.garc{animation:garc 1.2s cubic-bezier(.2,.8,.2,1) .1s forwards}@keyframes garc{to{stroke-dashoffset:var(--to)}}
+.gneedle{transform-box:view-box;transform:rotate(-90deg);animation:gneedle 1.4s cubic-bezier(.3,1.4,.5,1) .1s forwards}@keyframes gneedle{to{transform:rotate(var(--rot))}}
+@media(prefers-reduced-motion:reduce){.garc,.gneedle{animation-duration:.01s}}
+.ops-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-bottom:16px}@media(max-width:900px){.ops-grid{grid-template-columns:minmax(0,1fr)}}
+.ops-grid .gauges{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 </style>
 </head>
 <body>
@@ -240,6 +252,8 @@ body.rep .lead,body.rep .kv,body.rep .fu,body.rep #feed{-webkit-user-select:none
   <div class="head"><div><h1 id="finding">Sales floor</h1><p id="findSub"></p></div>
   <div class="seg" id="period"><button data-d="7" type="button">7 days</button><button data-d="30" class="on" type="button">30 days</button><button data-d="0" type="button">All time</button></div></div>
   <div class="alerts mine" id="myAlerts"></div>
+  <div class="gwrap"><div class="ghead"><h2 style="margin:0" id="gTitle">Live operations</h2><span class="live"><i></i><span id="gStamp">Updated just now</span></span></div><div class="gauges" id="gauges"></div></div>
+  <div class="ops-grid ops"><div class="card"><h2>Reps today</h2><p class="sub">Touches logged against each rep's daily goal</p><div class="gauges" id="repGauges"></div></div><div class="card"><h2>Needs action now</h2><p class="sub">Exceptions to handle first</p><div class="alerts" id="nowList"></div></div></div>
   <div class="kpis" id="kpis"></div>
   <div class="grid2">
     <div class="card"><h2>Daily activity</h2><p class="sub">Every call, email and text logged, by what happened</p><div class="fig"><svg id="chart"></svg></div><div class="legend" id="legend"></div></div>
@@ -338,6 +352,15 @@ body.rep .lead,body.rep .kv,body.rep .fu,body.rep #feed{-webkit-user-select:none
     </div>
     <p class="sub" style="margin-top:6px">A log counts as missing details when a conversation has no note, a callback, meeting, quote or interested lead has no follow-up date, or a booked load has no value.</p>
   </div>
+  <div class="card" style="margin-top:16px"><h2>Dashboard goals</h2><p class="sub">The marks on the gauges. Green means at or above goal.</p>
+    <div class="tools" style="margin-top:12px;align-items:end">
+      <label class="fl">Connect rate goal %<input type="number" id="gConn" min="1" max="100"></label>
+      <label class="fl">Follow-ups on time goal %<input type="number" id="gFu" min="1" max="100"></label>
+      <label class="fl">Quote win rate goal %<input type="number" id="gWin" min="1" max="100"></label>
+      <label class="fl">Gross margin goal %<input type="number" id="gMargin" min="1" max="100"></label>
+      <label class="fl">Monthly revenue goal $<input type="number" id="gRev" min="100" step="1000"></label>
+      <button class="btn pri" id="saveGoals" type="button">Save goals</button>
+    </div></div>
 </section>
 
 <section class="view" id="v-team">
@@ -486,7 +509,7 @@ function dash(){
   const mm=Math.max(1,L.length);$("#mix").innerHTML=Object.keys(CH).map(c=>{const n=L.filter(x=>x.ch===c).length;return `<div class="brow"><div class="t"><span>${CH[c]}</span><b>${Math.round(n/mm*100)}%</b></div><div class="track"><i style="width:${n/mm*100}%;background:var(--gry)"></i></div></div>`}).join("");
   $("#feed").innerHTML=L.slice(0,40).map(x=>`<div class="fi"><span class="dot" style="background:${OUT[x.out].c};margin-top:6px"></span><span><b>${esc(repName(x.rep))}</b> ${VERB[x.ch]} <button type="button" data-open="${esc(x.lead)}" style="border:0;background:none;padding:0;color:var(--steel);cursor:pointer;font:inherit;text-align:left">${esc(byId[x.lead]?.n||"a lead")}</button>: ${esc(OUT[x.out].l)}${x.val&&x.out==="won"?" · "+money(x.val):""}${x.note?`<br><small style="white-space:normal">${esc(x.note)}</small>`:""}</span><small>${ago(x.at)}</small></div>`).join("")||'<div class="empty">Nothing logged yet. Open a lead and log a call.</div>';
   $("#legend").innerHTML=GROUPS.map(g=>`<span><i style="background:${g[2]}"></i>${g[1]}</span>`).join("");
-  dashCrm();drawChart();
+  dashCrm();gaugeView();drawChart();
 }
 function drawChart(){
   const s=$("#chart");const W=s.clientWidth,H=s.clientHeight;if(!W)return;
@@ -525,7 +548,7 @@ function fuView(){
   cols.forEach((c,i)=>{$("#c"+i).textContent=c.length;$("#fu"+i).innerHTML=c.map(x=>{const l=byId[x.lead]||{n:"Unknown",id:x.lead};return `<div class="fu${i===0?" late":""}"><button type="button" data-open="${esc(l.id)}" style="border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;font-weight:600">${esc(l.n)}</button><span class="when">${fmtDay(x.fu)} · ${esc(OUT[x.out].l)} · ${esc(repName(x.rep))}</span>${x.note?`<span style="font-size:14px">${esc(x.note)}</span>`:""}<div class="acts" style="justify-content:flex-start">${actBtns(l,1)}<button class="btn" type="button" data-done="${esc(x.id)}">Done</button></div></div>`}).join("")||'<div class="empty" style="margin-top:10px">Clear</div>'});
   const od=all().filter(x=>x.fu&&!x.done&&x.fu<today&&(isOps()||x.rep===me?.id)).length+taskView();$("#fuN").textContent=od?String(od):"";
 }
-function alertsView(){if(document.activeElement?.id!=="rTo")$("#rTo").value=team.settings.reportTo||"";reportView();const A=teamAlerts();$("#alTitle").textContent=A.length?`${A.length} alert${A.length>1?"s":""} need attention`:"All clear";$("#alList").innerHTML=alertHTML(A)||'<div class="empty">No alerts. Everyone is signing in and logging.</div>';$("#setIdle").value=team.settings.idle;$("#setTarget").value=team.settings.target;$("#setViews").value=team.settings.views}
+function alertsView(){if(document.activeElement?.id!=="rTo")$("#rTo").value=team.settings.reportTo||"";reportView();goalsFill();const A=teamAlerts();$("#alTitle").textContent=A.length?`${A.length} alert${A.length>1?"s":""} need attention`:"All clear";$("#alList").innerHTML=alertHTML(A)||'<div class="empty">No alerts. Everyone is signing in and logging.</div>';$("#setIdle").value=team.settings.idle;$("#setTarget").value=team.settings.target;$("#setViews").value=team.settings.views}
 function teamView(){
   const P=team.people.filter(p=>!p.off||p.uid);
   $("#people").innerHTML=P.map(p=>`<div class="person"><input value="${esc(p.n)}" data-f="n" data-p="${esc(p.id)}" maxlength="40" aria-label="Name"><select data-f="role" data-p="${esc(p.id)}" aria-label="Role"><option value="rep" ${p.role==="rep"?"selected":""}>Sales rep</option><option value="ops" ${p.role==="ops"?"selected":""}>Operations</option></select>${p.role==="rep"?`<label class="fl" style="flex-direction:row">Daily target<input type="number" min="1" max="200" value="${esc(p.target||team.settings.target)}" data-f="target" data-p="${esc(p.id)}"></label>`:"<span></span>"}<span class="st">Username <b>${esc(p.username)}</b> · ${p.off?"Access off":p.uid?"Account set up":"Waiting for setup"} · last seen ${ago(presence[p.id])}</span><span class="acts">${p.id===me.id?"":`<button class="btn" type="button" data-off="${esc(p.id)}">${p.off?"Turn access on":"Turn access off"}</button>`}<button class="btn" type="button" data-code="${esc(p.id)}">${p.uid?"New setup code":"Show new setup code"}</button>${p.id===me.id?"":`<button class="btn" type="button" data-rm="${esc(p.id)}">Remove</button>`}</span></div>`).join("")||'<div class="empty">No one yet</div>';
@@ -976,6 +999,49 @@ function dashCrm(){const last=lastByLead();const st={};for(const l of LEADS){con
   const L=myLoads(),b=L.filter(isRev),q=L.filter(x=>x.status==="quoted");
   $("#dLoadsSum").innerHTML=hbars([["Open quotes",q.reduce((s,x)=>s+x.rate,0),q.length+""],["Booked revenue",b.reduce((s,x)=>s+x.rate,0),b.length+" loads"],["Gross margin",b.reduce((s,x)=>s+margin(x),0),null]],money,"var(--hot)")}
 document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const r=e.target.closest?.(".addrow");if(!r||e.target.tagName==="TEXTAREA")return;e.preventDefault();r.querySelector("button")?.click()});
+
+
+// ---------- live gauges ----------
+const G_DEF={connGoal:30,revGoal:50000,marginGoal:15,fuGoal:90,winGoal:40};
+const gset=k=>+team.settings[k]||G_DEF[k];
+function gauge(o){// o: {v,max,label,val,sub,goal}
+  const pct=Math.max(0,Math.min(1,o.max?o.v/o.max:0));const R=70,cx=90,cy=86,len=Math.PI*R;
+  const ratio=o.goal?o.v/o.goal:pct;const col=ratio>=1?"var(--grn)":ratio>=.6?"var(--brass)":"var(--hot)";
+  const a=Math.PI*(1-pct),nx=cx+Math.cos(a)*(R-14),ny=cy-Math.sin(a)*(R-14);
+  const gp=o.goal&&o.max?Math.min(1,o.goal/o.max):null;const ga=gp!=null?Math.PI*(1-gp):0;
+  const ticks=[0,.25,.5,.75,1].map(t=>{const ta=Math.PI*(1-t);return `<line x1="${cx+Math.cos(ta)*(R+8)}" y1="${cy-Math.sin(ta)*(R+8)}" x2="${cx+Math.cos(ta)*(R+13)}" y2="${cy-Math.sin(ta)*(R+13)}" stroke="var(--line)" stroke-width="2"/>`}).join("");
+  return `<div class="gauge"><svg viewBox="0 0 180 104" role="img" aria-label="${esc(o.label)}: ${esc(o.val)}">
+    <path d="M${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy}" fill="none" stroke="var(--panel2)" stroke-width="14" stroke-linecap="round"/>
+    <path class="garc" d="M${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${len}" stroke-dashoffset="${len}" style="--to:${len*(1-pct)};filter:drop-shadow(0 0 6px ${col})"/>
+    ${ticks}${gp!=null?`<line x1="${cx+Math.cos(ga)*(R-9)}" y1="${cy-Math.sin(ga)*(R-9)}" x2="${cx+Math.cos(ga)*(R+11)}" y2="${cy-Math.sin(ga)*(R+11)}" stroke="var(--ink)" stroke-width="2.5"><title>Goal</title></line>`:""}
+    <g class="gneedle" style="--rot:${-90+pct*180}deg;transform-origin:${cx}px ${cy}px"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R+16}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g><circle cx="${cx}" cy="${cy}" r="6" fill="var(--ink)"/>
+  </svg><b class="gv" style="color:${col}">${esc(o.val)}</b><span class="gl">${esc(o.label)}</span><small>${esc(o.sub||"")}</small></div>`}
+let gUpdated=Date.now();
+function gaugeView(){const ops=isOps();const today=dkey(Date.now());const mine=x=>ops||x.rep===me.id;
+  const T=all().filter(x=>dkey(x.at)===today&&mine(x));const R=reps().filter(p=>!p.off);const target=ops?R.reduce((s,p)=>s+(+p.target||+team.settings.target||20),0):(+me.target||+team.settings.target||20);
+  const W7=all().filter(x=>x.at>Date.now()-7*864e5&&mine(x));const conn=W7.length?W7.filter(x=>OUT[x.out].g!=="none").length/W7.length*100:0;
+  const F=all().filter(x=>x.fu&&x.fu>=addDays(-14)&&x.fu<=today&&mine(x));const onT=F.filter(x=>x.done&&x.doneAt&&dkey(x.doneAt)<=x.fu).length;const fuP=F.length?onT/F.length*100:0;
+  const mStart=(()=>{const d=new Date();d.setDate(1);d.setHours(0,0,0,0);return d.getTime()})();
+  const L=(ops?loads:loads.filter(x=>x.rep===me.id));const LM=L.filter(x=>x.at>=mStart&&isRev(x));const rev=LM.reduce((s,x)=>s+x.rate,0)+(sampleOn()?sample.filter(x=>x.out==="won"&&x.at>=mStart).reduce((s,x)=>s+(+x.val||0),0):0);
+  const mg=LM.reduce((s,x)=>s+(x.cost?margin(x):0),0),mgBase=LM.filter(x=>x.cost).reduce((s,x)=>s+x.rate,0);const mgP=mgBase?mg/mgBase*100:0;
+  const L30=L.filter(x=>x.at>Date.now()-30*864e5);const won=L30.filter(isRev).length,lost=L30.filter(x=>x.status==="lost").length;const winP=won+lost?won/(won+lost)*100:0;
+  const revGoal=ops?gset("revGoal"):gset("revGoal")/Math.max(1,team.people.filter(p=>p.role==="rep"&&!p.off).length);
+  const day=new Date().getDate(),dim=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
+  const G=[
+    {v:T.length,max:Math.max(target,T.length),goal:target,label:"Touches today",val:T.length+" / "+target,sub:ops?`${R.length} rep${R.length===1?"":"s"} · goal ${target}`:"your daily goal"},
+    {v:conn,max:100,goal:gset("connGoal"),label:"Connect rate, 7 days",val:Math.round(conn)+"%",sub:`goal ${gset("connGoal")}% · ${W7.length} touches`},
+    {v:fuP,max:100,goal:gset("fuGoal"),label:"Follow-ups on time",val:F.length?Math.round(fuP)+"%":"–",sub:F.length?`${onT} of ${F.length} due in 14 days`:"none due yet"},
+    {v:winP,max:100,goal:gset("winGoal"),label:"Quote win rate, 30 days",val:won+lost?Math.round(winP)+"%":"–",sub:won+lost?`${won} won · ${lost} lost`:"no decided quotes yet"},
+    {v:rev,max:Math.max(revGoal,rev),goal:revGoal*day/dim,label:"Revenue this month",val:money(rev),sub:`goal ${money(revGoal)} · on pace ${money(revGoal*day/dim)}`},
+    {v:mgP,max:Math.max(30,mgP),goal:gset("marginGoal"),label:"Gross margin, month",val:mgBase?Math.round(mgP)+"%":"–",sub:mgBase?money(mg)+" margin":`goal ${gset("marginGoal")}%`}];
+  $("#gauges").innerHTML=G.map(gauge).join("");
+  if(ops){$("#repGauges").innerHTML=R.map(p=>{const n=all().filter(x=>x.rep===p.id&&dkey(x.at)===today).length,t=+p.target||+team.settings.target||20;return gauge({v:n,max:Math.max(t,n),goal:t,label:p.n,val:n+" / "+t,sub:"last seen "+ago(seen(p.id))})}).join("")||'<p class="sub">Add reps on the Team page.</p>';
+    const A=teamAlerts().slice(0,6);$("#nowList").innerHTML=alertHTML(A)||'<div class="empty">Nothing needs action right now.</div>'}
+  $("#gTitle").textContent=ops?"Live operations":"My day";gUpdated=Date.now();$("#gStamp").textContent="Updated just now · refreshes every 30 seconds";
+}
+setInterval(()=>{const s=$("#gStamp");if(s&&me)s.textContent="Updated "+ago(gUpdated)+" · refreshes every 30 seconds"},15000);
+$("#saveGoals").addEventListener("click",()=>{const c=(id,lo,hi)=>Math.min(hi,Math.max(lo,Math.round(+$(id).value||0)));team.settings={...team.settings,connGoal:c("#gConn",1,100),fuGoal:c("#gFu",1,100),winGoal:c("#gWin",1,100),marginGoal:c("#gMargin",1,100),revGoal:c("#gRev",100,100000000)};saveSettings().then(()=>toast("Goals saved"))});
+function goalsFill(){$("#gConn").value=gset("connGoal");$("#gFu").value=gset("fuGoal");$("#gWin").value=gset("winGoal");$("#gMargin").value=gset("marginGoal");$("#gRev").value=gset("revGoal")}
 
 
 // ---------- protection ----------
