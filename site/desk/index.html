@@ -528,7 +528,7 @@ async function loadAll(first){
   return changed;
 }
 function gate(html){$("#gbox").innerHTML='<div class="brand"><i></i>Metals Sales Desk</div>'+html;$("#gate").hidden=false}
-function loginForm(mode,msg){
+function loginForm(mode,msg,pre){
   const setup=mode==="setup";
   gate(`<h2>${setup?"Set up your account":"Sign in"}</h2>${setup?"<p>Enter the username and setup code you were given, then choose your password.</p>":""}
   <form id="lgForm" class="pick" autocomplete="on">
@@ -539,9 +539,10 @@ function loginForm(mode,msg){
     <div class="err" id="lgErr">${esc(msg||"")}</div>
     <button class="btn pri" type="submit" id="lgGo" style="justify-content:center;min-height:48px">${setup?"Create password and sign in":"Sign in"}</button>
   </form>
-  <button class="link" type="button" id="lgSwap">${setup?"Already set up? Sign in":"First time, or forgot your password? Use a setup code"}</button>`);
+  <button class="${setup?"link":"btn"}" type="button" id="lgSwap" style="${setup?"":"justify-content:center;min-height:44px"}">${setup?"Already set up? Sign in":"First time? Use your setup code"}</button>`);
   $("#lgSwap").onclick=()=>loginForm(setup?"login":"setup");
-  setTimeout(()=>$("#lgUser").focus(),50);
+  if(pre){$("#lgUser").value=pre.user||"";if($("#lgCode"))$("#lgCode").value=pre.code||""}
+  setTimeout(()=>(pre?$("#lgPass"):$("#lgUser")).focus(),50);
   $("#lgForm").onsubmit=async e=>{e.preventDefault();const err=$("#lgErr"),go=$("#lgGo");err.textContent="";
     const user=$("#lgUser").value.trim().toLowerCase(),pass=$("#lgPass").value;
     if(!/^[a-z0-9._-]{2,30}$/.test(user)){err.textContent="Check your username.";return}
@@ -550,7 +551,8 @@ function loginForm(mode,msg){
       if(setup){if(pass.length<8){throw new Error("Password must be at least 8 characters.")}if(pass!==$("#lgPass2").value)throw new Error("The two passwords don't match.");
         await fnCall({action:"setup",username:user,code:$("#lgCode").value,password:pass})}
       const {error}=await sb.auth.signInWithPassword({email:user+"@"+DOMAIN,password:pass});
-      if(error)throw new Error(/invalid/i.test(error.message)?"Wrong username or password.":"Couldn't sign in. Try again.");
+      if(error){if(!setup&&/^[A-Za-z0-9]{10}$/.test(pass.trim())&&/invalid/i.test(error.message)){loginForm("setup","That looks like a setup code. Choose your new password below to finish setting up.",{user,code:pass.trim().toUpperCase()});return}
+        throw new Error(/invalid/i.test(error.message)?"Wrong username or password. First time here? Tap the setup code button below.":"Couldn't sign in. Try again.")}
       await startSession();
     }catch(x){err.textContent=x.message||"Couldn't sign in."}
     go.disabled=false};
