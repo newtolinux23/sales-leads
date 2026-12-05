@@ -325,7 +325,10 @@ dialog.cpage{width:min(860px,calc(100vw - 24px))}
 .appr small{color:var(--mute)}.aacts{display:flex;gap:6px}
 .cedit{width:100%;display:grid;gap:6px}.cedit textarea{width:100%;font:inherit}
 .ccomp{border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:8px;background:var(--panel)}
-.capprn{margin:0;font-size:12.5px}
+.crow textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.capprn{margin:0;font-size:12.5px;color:var(--ink)!important;background:color-mix(in srgb,var(--grn) 9%,#fff);border:1px solid color-mix(in srgb,var(--grn) 35%,var(--line));border-radius:10px;padding:6px 10px}
+.ci.cappr{width:auto;padding:0 10px;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}.ci.cappr.on{background:var(--grn);border-color:var(--grn);color:#fff}
+@media(max-width:760px){.ci.cappr span{display:none}.ci.cappr{width:40px;padding:0}}
 .crow{display:flex;gap:6px;align-items:flex-end}.crow textarea{flex:1;min-width:0;resize:none;font:inherit;font-size:16px;line-height:1.4;min-height:42px;height:42px;max-height:160px;padding:9px 12px;border-radius:12px}
 body:has(#v-messages.on) main{padding-bottom:12px}
 .ci{border:1px solid var(--line);background:var(--panel2);width:40px;height:40px;border-radius:12px;cursor:pointer;font-size:17px;flex:none}
@@ -528,10 +531,10 @@ table th{background:var(--panel2)}
       <div class="cpinned" id="cPinned" hidden></div>
       <div class="clist" id="cList" aria-live="polite"></div>
       <form class="ccomp" id="cForm">
-        <p class="sub capprn" id="cApprNote" hidden>Messages here go to management as approval requests. They answer with Approve or Decline.</p>
+        <p class="sub capprn" id="cApprNote" hidden>✅ This goes to # Approvals as a request. A manager answers with Approve or Decline. Tap "Approval" again to send a normal message.</p>
         <div class="cchips" id="cChips" hidden><span class="chip2" id="cLeadChip" hidden><span></span><button type="button" id="cLeadX" aria-label="Remove company">×</button></span><span class="chip2" id="cFileChip" hidden><span></span><button type="button" id="cFileX" aria-label="Remove file">×</button></span></div>
         <div class="ctagrow" id="cTagRow" hidden><input id="cTagIn" list="cCoList" placeholder="Type a company name" aria-label="Tag a company"><datalist id="cCoList"></datalist></div>
-        <div class="crow"><button type="button" class="ci" id="cAttach" title="Attach a file or photo" aria-label="Attach a file">📎</button><button type="button" class="ci" id="cTagBtn" title="Tag a company" aria-label="Tag a company">🏢</button><textarea id="cBody" rows="1" maxlength="4000" placeholder="Message"></textarea><button class="btn pri" id="cSend" type="submit">Send</button></div>
+        <div class="crow"><button type="button" class="ci" id="cAttach" title="Attach a file or photo" aria-label="Attach a file">📎</button><button type="button" class="ci" id="cTagBtn" title="Tag a company" aria-label="Tag a company">🏢</button><button type="button" class="ci cappr" id="cApprBtn" title="Ask for approval" aria-pressed="false">✅<span> Approval</span></button><textarea id="cBody" rows="1" maxlength="4000" placeholder="Message"></textarea><button class="btn pri" id="cSend" type="submit">Send</button></div>
         <input type="file" id="cFile" hidden accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.heic,.txt,.csv,.xls,.xlsx,.doc,.docx,image/*,application/pdf">
       </form>
     </div>
@@ -1053,7 +1056,7 @@ let msgs=[];
 const ROOMS=[["all","Everyone","Company news and quick questions"],["sales","Sales","Sales team talk"],["approvals","Approvals","Ask management to approve a rate or terms"],["ops","Management","Operations only"]];
 const RKEYS=ROOMS.map(r=>r[0]);const EMOJI=["👍","✅","👀","🙏","❗","😂"];
 const FILE_OK=/^(application\/pdf|image\/(jpeg|png|gif|webp|heic)|text\/(plain|csv)|application\/vnd\.ms-excel|application\/vnd\.openxmlformats-officedocument\.(spreadsheetml\.sheet|wordprocessingml\.document)|application\/msword)$/;
-let chatOpened=false,reacts=[],reactSig="",chatRoom="",chatThread=null,chatLead="",chatFile=null,chatQ="",chatChan=null,chatSeen=null,chatSig="",chatEdit=null,chatSel=null,chatPins=false;
+let chatAppr=false,chatOpened=false,reacts=[],reactSig="",chatRoom="",chatThread=null,chatLead="",chatFile=null,chatQ="",chatChan=null,chatSeen=null,chatSig="",chatEdit=null,chatSel=null,chatPins=false;
 const mapMsg=m=>({id:m.id,from:m.from_id,to:m.to_key,lead:m.lead||"",body:m.body||"",at:Date.parse(m.at),parent:m.parent||null,edited:!!m.edited_at,deleted:!!m.deleted,kind:m.kind||"msg",status:m.status||"",decidedBy:m.decided_by||"",decidedAt:m.decided_at?Date.parse(m.decided_at):0,pinned:!!m.pinned,mentions:m.mentions||[],file:m.file_path?{path:m.file_path,name:m.file_name||"file",type:m.file_type||"",size:m.file_size||0}:null});
 const roomOf=m=>RKEYS.includes(m.to)?m.to:"dm:"+(m.from===me.id?m.to:m.from);
 const roomTo=k=>k.startsWith("dm:")?k.slice(3):k;
@@ -1110,8 +1113,8 @@ function msgView(){if(!me)return;const C=$("#chat");if(!C)return;
   const list=$("#cList");const nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<80;
   C.classList.toggle("inroom",chatOpened);C.classList.toggle("th",!!chatThread);
   $("#cTitle").textContent=roomLabel(chatRoom);$("#cSub").textContent=chatRoom.startsWith("dm:")?"Direct message":(ROOMS.find(r=>r[0]===chatRoom)||[])[2]||"";
-  $("#cBody").placeholder=chatRoom==="approvals"&&!isOps()?"Ask for approval: company, lane, rate and why":"Message "+roomLabel(chatRoom);
-  $("#cApprNote").hidden=!(chatRoom==="approvals"&&!isOps());
+  $("#cBody").placeholder=chatAppr?"What needs approval? Company, lane, rate and why":"Message "+roomLabel(chatRoom);
+  $("#cApprNote").hidden=!chatAppr;$("#cApprBtn").classList.toggle("on",chatAppr);$("#cApprBtn").setAttribute("aria-pressed",chatAppr);
   const pins=msgs.filter(m=>m.pinned&&!m.deleted&&!m.parent&&roomOf(m)===chatRoom).sort((a,b)=>b.at-a.at);
   $("#cPinN").textContent=pins.length||"";$("#cPins").hidden=!pins.length;$("#cPinned").hidden=!chatPins||!pins.length;
   const force=chatSig==="__";if(sig!==chatSig){chatSig=sig;
@@ -1129,7 +1132,7 @@ function msgView(){if(!me)return;const C=$("#chat");if(!C)return;
   $("#cLeadChip").hidden=!chatLead;$("#cLeadChip span").textContent=chatLead?"🏢 "+(byId[chatLead]?.n||""):"";
   $("#cFileChip").hidden=!chatFile;$("#cFileChip span").textContent=chatFile?"📎 "+chatFile.name+" · "+fsize(chatFile.size):"";
   $("#cChips").hidden=!chatLead&&!chatFile}
-function openRoom(k){chatRoom=k;ls.set("msd.room."+me.id,k);chatThread=null;chatQ="";$("#cSearch").value="";chatPins=false;chatSel=null;chatOpened=true;chatSig="__";msgView();if(matchMedia("(min-width:761px)").matches)$("#cBody").focus()}
+function openRoom(k){chatRoom=k;chatAppr=k==="approvals";ls.set("msd.room."+me.id,k);chatThread=null;chatQ="";$("#cSearch").value="";chatPins=false;chatSel=null;chatOpened=true;chatSig="__";msgView();if(matchMedia("(min-width:761px)").matches)$("#cBody").focus()}
 // ----- sending -----
 async function uploadFile(file){if(file.size>10485760)throw new Error("big");const safe=file.name.replace(/[^A-Za-z0-9._-]+/g,"_").slice(-80)||"file";const path=`${me.id}/${crypto.randomUUID()}-${safe}`;
   const {error}=await sb.storage.from("desk-files").upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;return {file_path:path,file_name:file.name.slice(0,120),file_type:file.type,file_size:file.size}}
@@ -1137,8 +1140,9 @@ async function postMsg(o){const row={from_id:me.id,to_key:o.to,lead:o.lead||null
   const {data,error}=await sb.from("desk_msgs").insert(row).select().single();if(error)throw error;const m=mapMsg(data);if(!msgs.some(x=>x.id===m.id))msgs.unshift(m);return m}
 async function sendMain(){const body=$("#cBody").value.trim();if(!body&&!chatFile){$("#cBody").focus();return}
   const b=$("#cSend");b.disabled=true;try{let fileRow=null;if(chatFile){toast("Uploading "+chatFile.name+"…");fileRow=await uploadFile(chatFile)}
-    await postMsg({to:roomTo(chatRoom),lead:chatLead,body,fileRow,kind:chatRoom==="approvals"&&!isOps()?"approval":"msg"});
-    $("#cBody").value="";chatLead="";chatFile=null;$("#cBody").style.height="";chatSig="__";msgView()}
+    const asked=chatAppr;await postMsg({to:asked?"approvals":roomTo(chatRoom),lead:chatLead,body,fileRow,kind:asked?"approval":"msg"});
+    $("#cBody").value="";chatLead="";chatFile=null;$("#cBody").style.height="";chatSig="__";
+    if(asked&&chatRoom!=="approvals"){toast("Sent to # Approvals");openRoom("approvals")}else msgView()}
   catch(e){toast(e.message==="big"?"That file is over 10 MB.":"Couldn't send. Check your connection and try again.")}finally{b.disabled=false}}
 async function sendReply(){const body=$("#thBody").value.trim();if(!body)return;const p=msgs.find(m=>m.id===chatThread);if(!p)return;const b=$("#thSend");b.disabled=true;
   try{await postMsg({to:roomTo(roomOf(p)),body,parent:p.id});$("#thBody").value="";chatSig="";msgView()}catch(e){toast("Couldn't send. Try again.")}finally{b.disabled=false}}
@@ -1165,6 +1169,7 @@ function mentionPop(t){const pre=t.value.slice(0,t.selectionStart);const x=pre.m
   const r=t.getBoundingClientRect();box.style.left=Math.max(8,r.left)+"px";box.style.bottom=(innerHeight-r.top+6)+"px";box.style.width=Math.min(320,r.width)+"px";box.classList.add("on")}
 $("#cSearch").addEventListener("input",e=>{chatQ=e.target.value.trim();chatSig="";msgView()});
 $("#cAttach").addEventListener("click",()=>$("#cFile").click());
+$("#cApprBtn").addEventListener("click",()=>{chatAppr=!chatAppr;msgView();$("#cBody").focus()});
 $("#cFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>10485760){toast("That file is over 10 MB.");return}if(f.type&&!FILE_OK.test(f.type)){toast("Send PDFs, pictures, Word, Excel, CSV or text files.");return}chatFile=f;msgView()});
 $("#cTagBtn").addEventListener("click",()=>{const r=$("#cTagRow");r.hidden=!r.hidden;if(!r.hidden){const dl=$("#cCoList");if(+dl.dataset.n!==LEADS.length){dl.innerHTML=LEADS.map(l=>`<option value="${esc(l.n)}">${esc(l.c)}, ${esc(l.s)}</option>`).join("");dl.dataset.n=LEADS.length}$("#cTagIn").value="";$("#cTagIn").focus()}});
 $("#cTagIn").addEventListener("change",()=>{const v=$("#cTagIn").value.trim().toLowerCase();const l=LEADS.find(x=>x.n.toLowerCase()===v);if(l){chatLead=l.id;$("#cTagRow").hidden=true;msgView();$("#cBody").focus()}});
@@ -1489,7 +1494,7 @@ function qCalc(){const miles=qn("qMiles"),rpm=qn("qRpm"),line=miles*rpm;const ex
 function qRender(){const c=qCalc();legal();
   $("#qLine").textContent=money(c.line);$("#qMarginV").textContent=c.mp+"%";$("#qRpmV").textContent="$"+c.rpm.toFixed(2);
   for(const [k] of QX){const on=$("#qx_"+k).checked;$("#qxv_"+k).disabled=!on;$("#qxr_"+k).classList.toggle("need",on&&!qn("qxv_"+k))}
-  const ok=c.mp>=c.goal;if($("#qAsk"))$("#qAsk").hidden=isOps()||ok||!c.cost;
+  const ok=c.mp>=c.goal;if($("#qAsk"))$("#qAsk").hidden=ok||!c.cost;
   $("#qOut").innerHTML=`<div><span>Carrier cost</span><b>${money(c.cost)}</b><small>${c.miles?"$"+(c.cost/c.miles).toFixed(2)+"/mi":""}</small></div><div class="${ok?"ok":"low"}"><span>Your margin</span><b>${money(c.mg)}</b><small>${c.mp}% · goal ${c.goal}%</small></div><div class="sell"><span>Shipper all-in</span><b>${money(c.sell)}</b><small>${c.miles?"$"+(c.sell/c.miles).toFixed(2)+"/mi":""}</small></div>`;
   $("#qMap").href=qv("qFrom")&&qv("qTo")?"https://www.google.com/maps/dir/"+encodeURIComponent(qv("qFrom"))+"/"+encodeURIComponent(qv("qTo")):"https://www.google.com/maps";
   const l=byId[qLead];$("#qWho").innerHTML=l?`<b>${esc(l.n)}</b> · ${esc(l.c)}, ${esc(l.s)} <button type="button" class="linkish" data-open="${esc(l.id)}">open</button>`:'<span class="sub" style="margin:0">Pick the company</span>'}
