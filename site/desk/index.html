@@ -322,7 +322,15 @@ dialog.cpage{width:min(860px,calc(100vw - 24px))}
 .appr{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:10px;padding:8px 12px;background:color-mix(in srgb,var(--brass) 7%,#fff)}
 .appr.approved{border-left-color:var(--grn);background:color-mix(in srgb,var(--grn) 7%,#fff)}.appr.approved b{color:var(--grn)}
 .appr.declined{border-left-color:var(--hot2);background:color-mix(in srgb,var(--hot) 7%,#fff)}.appr.declined b{color:var(--hot2)}
-.appr small{color:var(--mute)}.aacts{display:flex;gap:6px}
+.appr{flex-direction:column;align-items:stretch;gap:8px}.ahead{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.appr small{color:var(--mute)}.aacts{display:flex;flex-wrap:wrap;gap:6px}
+.appr.info{border-left-color:var(--pri);background:color-mix(in srgb,var(--pri) 6%,#fff)}.appr.info b{color:var(--pri2)}
+.anote{font-size:14px;color:var(--ink)}
+.aask label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--ink)}
+.aask textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:8px;resize:vertical;background:#fff}
+.aask .row-btns{display:flex;gap:6px;margin-top:6px}
+.btn.dng{color:var(--hot2);border-color:color-mix(in srgb,var(--hot2) 45%,#fff)}.btn.dng:hover{background:color-mix(in srgb,var(--hot) 10%,#fff)}
+.aask .btn.dng{background:var(--hot2);color:#fff;border-color:var(--hot2)}
 .cedit{width:100%;display:grid;gap:6px}.cedit textarea{width:100%;font:inherit}
 .ccomp{border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:8px;background:var(--panel)}
 .crow textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -531,7 +539,7 @@ table th{background:var(--panel2)}
       <div class="cpinned" id="cPinned" hidden></div>
       <div class="clist" id="cList" aria-live="polite"></div>
       <form class="ccomp" id="cForm">
-        <p class="sub capprn" id="cApprNote" hidden>✅ This goes to # Approvals as a request. A manager answers with Approve or Decline. Tap "Approval" again to send a normal message.</p>
+        <p class="sub capprn" id="cApprNote" hidden>✅ This goes to # Approvals as a request. Management answers with Approve, Need more info or Decline, and you get an @mention. Tap "Approval" again to send a normal message.</p>
         <div class="cchips" id="cChips" hidden><span class="chip2" id="cLeadChip" hidden><span></span><button type="button" id="cLeadX" aria-label="Remove company">×</button></span><span class="chip2" id="cFileChip" hidden><span></span><button type="button" id="cFileX" aria-label="Remove file">×</button></span></div>
         <div class="ctagrow" id="cTagRow" hidden><input id="cTagIn" list="cCoList" placeholder="Type a company name" aria-label="Tag a company"><datalist id="cCoList"></datalist></div>
         <div class="crow"><button type="button" class="ci" id="cAttach" title="Attach a file or photo" aria-label="Attach a file">📎</button><button type="button" class="ci" id="cTagBtn" title="Tag a company" aria-label="Tag a company">🏢</button><button type="button" class="ci cappr" id="cApprBtn" title="Ask for approval" aria-pressed="false">✅<span> Approval</span></button><textarea id="cBody" rows="1" maxlength="4000" placeholder="Message"></textarea><button class="btn pri" id="cSend" type="submit">Send</button></div>
@@ -1056,8 +1064,8 @@ let msgs=[];
 const ROOMS=[["all","Everyone","Company news and quick questions"],["sales","Sales","Sales team talk"],["approvals","Approvals","Ask management to approve a rate or terms"],["ops","Management","Operations only"]];
 const RKEYS=ROOMS.map(r=>r[0]);const EMOJI=["👍","✅","👀","🙏","❗","😂"];
 const FILE_OK=/^(application\/pdf|image\/(jpeg|png|gif|webp|heic)|text\/(plain|csv)|application\/vnd\.ms-excel|application\/vnd\.openxmlformats-officedocument\.(spreadsheetml\.sheet|wordprocessingml\.document)|application\/msword)$/;
-let chatAppr=false,chatOpened=false,reacts=[],reactSig="",chatRoom="",chatThread=null,chatLead="",chatFile=null,chatQ="",chatChan=null,chatSeen=null,chatSig="",chatEdit=null,chatSel=null,chatPins=false;
-const mapMsg=m=>({id:m.id,from:m.from_id,to:m.to_key,lead:m.lead||"",body:m.body||"",at:Date.parse(m.at),parent:m.parent||null,edited:!!m.edited_at,deleted:!!m.deleted,kind:m.kind||"msg",status:m.status||"",decidedBy:m.decided_by||"",decidedAt:m.decided_at?Date.parse(m.decided_at):0,pinned:!!m.pinned,mentions:m.mentions||[],file:m.file_path?{path:m.file_path,name:m.file_name||"file",type:m.file_type||"",size:m.file_size||0}:null});
+let chatAppr=false,chatOpened=false,reacts=[],reactSig="",chatRoom="",chatThread=null,chatLead="",chatFile=null,chatQ="",chatChan=null,chatSeen=null,chatSig="",chatEdit=null,chatSel=null,chatPins=false,chatAsk=null;
+const mapMsg=m=>({id:m.id,from:m.from_id,to:m.to_key,lead:m.lead||"",body:m.body||"",at:Date.parse(m.at),parent:m.parent||null,edited:!!m.edited_at,deleted:!!m.deleted,kind:m.kind||"msg",status:m.status||"",decidedBy:m.decided_by||"",decidedAt:m.decided_at?Date.parse(m.decided_at):0,note:m.decide_note||"",infoBy:m.info_by||"",infoAt:m.info_at?Date.parse(m.info_at):0,pinned:!!m.pinned,mentions:m.mentions||[],file:m.file_path?{path:m.file_path,name:m.file_name||"file",type:m.file_type||"",size:m.file_size||0}:null});
 const roomOf=m=>RKEYS.includes(m.to)?m.to:"dm:"+(m.from===me.id?m.to:m.from);
 const roomTo=k=>k.startsWith("dm:")?k.slice(3):k;
 const roomOk=k=>k.startsWith("dm:")?team.people.some(p=>p.id===k.slice(3)&&!p.off&&p.id!==me.id):k!=="ops"||isOps();
@@ -1089,7 +1097,7 @@ function msgHTML(m,inThread){const own=m.from===me.id,l=byId[m.lead];const R={};
   const replies=inThread?[]:msgs.filter(x=>x.parent===m.id&&!x.deleted);
   if(m.deleted)return `<div class="cm del" id="m-${esc(m.id)}"><div class="av" style="background:#aab5c4">${esc(initials(repName(m.from)))}</div><div class="cb"><div class="ch"><b>${esc(repName(m.from))}</b><small>${tShort(m.at)}</small></div><div class="ct gone">This message was deleted.</div>${replies.length?`<button type="button" class="crep" data-thread="${esc(m.id)}">${replies.length} repl${replies.length===1?"y":"ies"}</button>`:""}</div></div>`;
   const f=m.file;const img=f&&/^image\/(jpeg|png|gif|webp)$/.test(f.type);
-  const appr=m.kind==="approval"?`<div class="appr ${m.status}"><b>${m.status==="approved"?"Approved":m.status==="declined"?"Declined":"Waiting for approval"}</b>${m.status!=="pending"&&m.decidedBy?`<small>by ${esc(repName(m.decidedBy))} · ${ago(m.decidedAt)}</small>`:""}${m.status==="pending"&&isOps()?`<span class="aacts"><button type="button" class="btn pri" data-decide="approved" data-mid="${esc(m.id)}">Approve</button><button type="button" class="btn" data-decide="declined" data-mid="${esc(m.id)}">Decline</button></span>`:""}</div>`:"";
+  const appr=m.kind==="approval"?apprHTML(m,own):"";
   const acts=`<div class="cact" role="toolbar" aria-label="Message actions"><button type="button" title="React" data-rpick="${esc(m.id)}">☺</button>${inThread?"":`<button type="button" title="Reply" data-thread="${esc(m.id)}">↩</button>`}${!m.parent?`<button type="button" title="${m.pinned?"Unpin":"Pin to the top"}" data-pin="${esc(m.id)}">${m.pinned?"📍":"📌"}</button>`:""}${own?`<button type="button" title="Edit" data-edit="${esc(m.id)}">✎</button>`:""}${own||isOps()?`<button type="button" title="Delete" data-del="${esc(m.id)}">🗑</button>`:""}</div>`;
   const body=chatEdit===m.id?`<div class="cedit"><textarea id="eBody" maxlength="4000" rows="3">${esc(m.body)}</textarea><div class="row-btns"><button type="button" class="btn pri" data-esave="${esc(m.id)}">Save</button><button type="button" class="btn" data-ecancel>Cancel</button></div></div>`:(m.body?`<div class="ct">${fmtBody(m.body)}</div>`:"");
   return `<div class="cm${own?" own":""}${m.mentions.includes(me.id)?" ment":""}${chatSel===m.id?" sel":""}" id="m-${esc(m.id)}" data-mid="${esc(m.id)}"><div class="av" style="background:${avColor(m.from)}">${esc(initials(repName(m.from)))}</div><div class="cb">
@@ -1099,6 +1107,16 @@ function msgHTML(m,inThread){const own=m.from===me.id,l=byId[m.lead];const R={};
     ${Object.keys(R).length?`<div class="creact">${EMOJI.filter(e=>R[e]).map(e=>`<button type="button" class="${R[e].includes(me.id)?"on":""}" data-react="${e}" data-mid="${esc(m.id)}" title="${esc(R[e].map(repName).join(", "))}">${e} ${R[e].length}</button>`).join("")}</div>`:""}
     ${replies.length?`<button type="button" class="crep" data-thread="${esc(m.id)}">${replies.length} repl${replies.length===1?"y":"ies"} · last ${ago(Math.max(...replies.map(r=>r.at)))}</button>`:""}
   </div>${acts}</div>`}
+// approval card: status line, who decided and when, reason, and Approve / Need more info / Decline for management
+function apprHTML(m,own){const st=m.status==="pending"&&m.infoAt?"info":m.status;
+  const head={approved:"✅ Approved",declined:"❌ Declined",info:"❓ More info needed",pending:"⏳ Waiting for approval"}[st];
+  const who=st==="approved"||st==="declined"?(m.decidedBy?`by ${esc(repName(m.decidedBy))} · ${ago(m.decidedAt)}`:""):st==="info"?`asked by ${esc(repName(m.infoBy))} · ${ago(m.infoAt)}`:"Management can approve, decline or ask a question";
+  const note=m.note&&(st==="approved"||st==="declined")?`<div class="anote">${st==="declined"?"Reason":"Note"}: ${esc(m.note)}</div>`:"";
+  const ask=chatAsk&&chatAsk.id===m.id;let acts="";
+  if(m.status==="pending"&&isOps()&&!ask)acts=`<span class="aacts"><button type="button" class="btn pri" data-decide="approved" data-mid="${esc(m.id)}">Approve</button><button type="button" class="btn" data-ask="info" data-mid="${esc(m.id)}">Need more info</button><button type="button" class="btn dng" data-ask="declined" data-mid="${esc(m.id)}">Decline</button></span>`;
+  else if(st==="info"&&own)acts=`<span class="aacts"><button type="button" class="btn pri" data-thread="${esc(m.id)}">Reply with the info</button></span>`;
+  const form=ask?`<div class="aask"><label>${chatAsk.mode==="info"?"What do you need to know?":"Reason for declining (optional)"}<textarea class="aaskT" maxlength="500" rows="2" placeholder="${chatAsk.mode==="info"?"e.g. What is the carrier cost and pickup date?":"e.g. Margin too thin, try $2,450"}">${esc(chatAsk.text||"")}</textarea></label><div class="row-btns"><button type="button" class="btn ${chatAsk.mode==="info"?"pri":"dng"}" data-asksend="${esc(m.id)}">${chatAsk.mode==="info"?"Send question":"Decline"}</button><button type="button" class="btn" data-askx>Cancel</button></div></div>`:"";
+  return `<div class="appr ${st}"><div class="ahead"><b>${head}</b><small>${who}</small></div>${note}${acts}${form}</div>`}
 function listHTML(M,inThread){let out="",day="",prev=null;for(const m of M){const d=dayLabel(m.at);if(d!==day&&!inThread){out+=`<div class="cday"><span>${d}</span></div>`;day=d;prev=null}
   out+=msgHTML(m,inThread);prev=m}return out}
 // ----- the page -----
@@ -1109,7 +1127,7 @@ function msgView(){if(!me)return;const C=$("#chat");if(!C)return;
   if(!chatRoom||!roomOk(chatRoom))chatRoom=ls.get("msd.room."+me.id,"all");if(!roomOk(chatRoom))chatRoom="all";
   const hdr=document.querySelector("header");if(hdr)document.documentElement.style.setProperty("--hdr",hdr.offsetHeight+"px");
   $("#cRooms").innerHTML=roomsHTML();
-  const sig=JSON.stringify([chatRoom,chatThread,chatQ,chatEdit,chatSel,chatPins,msgs.length,msgs.reduce((s,m)=>s+(m.edited?1:0)+(m.deleted?2:0)+(m.pinned?4:0)+(m.status==="pending"?0:8),0),reactSig,team.people.length,LEADS.length,msgs[0]?.id]);
+  const sig=JSON.stringify([chatRoom,chatThread,chatQ,chatEdit,chatSel,chatPins,chatAsk&&chatAsk.id+chatAsk.mode,msgs.length,msgs.reduce((s,m)=>s+(m.edited?1:0)+(m.deleted?2:0)+(m.pinned?4:0)+(m.status==="pending"?0:8)+(m.infoAt?16:0),0),reactSig,team.people.length,LEADS.length,msgs[0]?.id]);
   const list=$("#cList");const nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<80;
   C.classList.toggle("inroom",chatOpened);C.classList.toggle("th",!!chatThread);
   $("#cTitle").textContent=roomLabel(chatRoom);$("#cSub").textContent=chatRoom.startsWith("dm:")?"Direct message":(ROOMS.find(r=>r[0]===chatRoom)||[])[2]||"";
@@ -1200,8 +1218,16 @@ document.addEventListener("click",async e=>{const t=e.target;if(!t.closest)retur
   if(t.closest("[data-ecancel]")){chatEdit=null;chatSig="";msgView();return}
   if((x=t.closest("[data-esave]"))){const v=$("#eBody").value.trim();if(!v){toast("Type something, or delete the message instead.");return}const {error}=await sb.rpc("desk_msg_edit",{p_id:x.dataset.esave,p_body:v});if(error){toast("Couldn't save the change.");return}const m=msgs.find(y=>y.id===x.dataset.esave);if(m){m.body=v;m.edited=true}chatEdit=null;chatSig="";msgView();return}
   if((x=t.closest("[data-del]"))){if(!confirm("Delete this message for everyone?"))return;const {error}=await sb.rpc("desk_msg_delete",{p_id:x.dataset.del});if(error){toast("Couldn't delete that message.");return}const m=msgs.find(y=>y.id===x.dataset.del);if(m){m.deleted=true;m.body="";m.file=null;m.pinned=false}chatSig="";msgView();return}
-  if((x=t.closest("[data-decide]"))){const st=x.dataset.decide;x.disabled=true;const {error}=await sb.rpc("desk_msg_decide",{p_id:x.dataset.mid,p_status:st});if(error){toast("Couldn't record that.");x.disabled=false;return}const m=msgs.find(y=>y.id===x.dataset.mid);if(m){m.status=st;m.decidedBy=me.id;m.decidedAt=Date.now()}chatSig="";msgView();toast(st==="approved"?"Approved":"Declined");return}
+  if((x=t.closest("[data-decide]"))){x.disabled=true;await apprSend(x.dataset.mid,"approved","");return}
+  if((x=t.closest("[data-ask]"))){chatAsk={id:x.dataset.mid,mode:x.dataset.ask};chatSig="";msgView();const ta=document.querySelector(`#chat .aask .aaskT`);if(ta)ta.focus();return}
+  if(t.closest("[data-askx]")){chatAsk=null;chatSig="";msgView();return}
+  if((x=t.closest("[data-asksend]"))){const ta=x.closest(".aask").querySelector(".aaskT");const v=ta.value.trim();if(chatAsk.mode==="info"&&!v){toast("Type your question first.");ta.focus();return}x.disabled=true;await apprSend(x.dataset.asksend,chatAsk.mode,v);return}
   const cm=t.closest(".cm");if(cm&&!t.closest("a,button,textarea")&&matchMedia("(hover:none)").matches){chatSel=chatSel===cm.dataset.mid?null:cm.dataset.mid;chatSig="";msgView()}});
+async function apprSend(id,mode,note){const {error}=mode==="info"?await sb.rpc("desk_msg_ask_info",{p_id:id,p_note:note}):await sb.rpc("desk_msg_decide",{p_id:id,p_status:mode,p_note:note});
+  if(error){toast(/already/.test(error.message||"")?"Someone already answered this request.":"Couldn't record that.");chatAsk=null;await chatRefresh();chatSig="";msgView();return}
+  const m=msgs.find(y=>y.id===id);if(m){if(mode==="info"){m.infoBy=me.id;m.infoAt=Date.now()}else{m.status=mode;m.decidedBy=me.id;m.decidedAt=Date.now();m.note=note}}
+  chatAsk=null;await chatRefresh();chatSig="";msgView();toast(mode==="info"?"Question sent. They'll get an @mention.":mode==="approved"?"Approved. They'll get an @mention.":"Declined. They'll get an @mention.")}
+document.addEventListener("input",e=>{if(chatAsk&&e.target.classList&&e.target.classList.contains("aaskT"))chatAsk.text=e.target.value});
 // company page: discuss a company in team chat
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#askOps")){const id=cur?.id;$("#dlg").close();location.hash="#chat";setTimeout(()=>{chatLead=id||"";chatOpened=true;msgView();$("#cBody").focus()},60)}});
 // quotes: ask management to approve a low-margin quote
