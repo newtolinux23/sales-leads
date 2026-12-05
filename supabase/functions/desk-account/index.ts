@@ -51,6 +51,7 @@ Deno.serve(async (req) => {
       const ok = p && p.active && p.setup_hash && p.setup_expires && new Date(p.setup_expires) > new Date() && (await sha(p.id + ":" + code)) === p.setup_hash;
       if (!ok) { await sleep(900); return json({ error: "That username and setup code don't match, or the code has expired. Ask operations for a new code." }, 400); }
       let uid = p.user_id as string | null;
+      let created = false;
       if (uid) {
         const { error } = await admin.auth.admin.updateUserById(uid, { password });
         if (error) throw error;
@@ -58,9 +59,15 @@ Deno.serve(async (req) => {
         const { data, error } = await admin.auth.admin.createUser({ email: `${username}@${DOMAIN}`, password, email_confirm: true, user_metadata: { app: "desk" } });
         if (error) throw error;
         uid = data.user.id;
+        created = true;
       }
       const { error: e2 } = await admin.from("desk_people").update({ user_id: uid, setup_hash: null, setup_expires: null }).eq("id", p.id);
-      if (e2) throw e2;
+      if (e2) {
+        // Undo a brand-new sign-in so the same code can be used again cleanly; for an existing
+        // sign-in the code stays valid only until it expires, and only for this same person.
+        if (created && uid) await admin.auth.admin.deleteUser(uid);
+        throw e2;
+      }
       return json({ ok: true, email: `${username}@${DOMAIN}` });
     }
 
