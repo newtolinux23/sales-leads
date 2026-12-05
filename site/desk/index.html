@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Metals Sales Desk</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#0d1b36">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -255,6 +255,65 @@ dialog.cpage{width:min(860px,calc(100vw - 24px))}
 .dtabs button.on{color:var(--ink);border-bottom-color:var(--hot)}.dtabs button span{color:var(--mute);font-weight:400}
 .pane{display:none;gap:14px}.pane.on{display:grid;animation:pop .25s both}
 @media(max-width:700px){.bar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand user" "nav nav"}.bar>nav{justify-content:flex-start}.user .me .role,.user .me b{display:none}dialog.cpage{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0;margin:0}}
+
+/* ===== Theme: professional light with vibrant accents ===== */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;
+--bg:#f3f6fb;--panel:#ffffff;--panel2:#f6f8fc;--ink:#0f1b2d;--mute:#5d6b7e;--line:#e1e7f0;
+--pri:#2457f5;--pri2:#1a44d6;--navy:#0d1b36;--navy2:#162b55;
+--hot:#ff6a2b;--hot2:#e2520f;--steel:#2457f5;--brass:#e0a100;--grn:#10a36b;--gry:#aab5c4}
+body{font-feature-settings:"cv11","ss01"}
+body::before{display:none}
+body::after{display:none}
+.view>.head{position:relative;padding-bottom:22px;margin-bottom:24px;isolation:isolate}.view>.head::before{content:"";position:absolute;top:-22px;bottom:0;left:-100vw;right:-100vw;background:linear-gradient(180deg,var(--navy),var(--navy2));z-index:-1;box-shadow:0 10px 24px -18px rgba(13,27,54,.7)}
+h1,h2,h3,.fig-n,.brand{font-family:Inter,system-ui,sans-serif;letter-spacing:-.025em}
+h1{font-weight:700}h2{font-weight:650}
+header{background:var(--navy);border-bottom:0;backdrop-filter:none;box-shadow:0 6px 20px -12px rgba(13,27,54,.6)}
+header .brand{color:#fff;font-weight:700}
+.brand i{background:linear-gradient(135deg,#ff6a2b,#ffb347);box-shadow:none;border-radius:8px}
+nav a{color:#b9c6dc}nav a:hover{color:#fff}
+nav a.on{color:#fff;background:rgba(255,255,255,.08)}
+nav a.on::after{background:var(--hot);box-shadow:none;height:3px}
+nav a b{color:#ffb08a}
+.user,.user b{color:#fff}.user .role{color:#b9c6dc;border-color:rgba(255,255,255,.2)}
+.user .link{color:#9fc0ff}
+.user .ico{color:#b9c6dc}.user .ico:hover,.user .ico.on{color:#fff;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.15)}
+.subnav{background:var(--navy);padding-top:2px}
+.subnav a{color:#b9c6dc}.subnav a:hover{color:#fff}
+.subnav a.on{color:var(--navy);background:#fff;border-color:#fff;font-weight:600}
+.subnav a b{color:var(--hot2)}
+.view>.head h1{color:#fff}.view>.head p,.view>.head p *{color:#c3cfe3}
+.view>.head .seg{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.15)}.view>.head .seg button{color:#c3cfe3}.view>.head .seg button.on{background:#fff;color:var(--navy)}
+.view>.head select{background:#fff}
+main.wrap{padding-top:22px}
+.card,.kpi,.lead,.al,.msg,.person,.empty,.pcol,.fu,.tpl,.crm{box-shadow:0 1px 2px rgba(16,24,40,.05),0 6px 18px -10px rgba(16,24,40,.12);border-color:var(--line)}
+.card{border-radius:16px}
+.gauge{background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 22px -12px rgba(36,87,245,.25)}
+.garc{filter:none!important}
+.kpi.hot{background:linear-gradient(140deg,#fff2ea,#fff 70%);border-color:#ffd2bd}
+.kpi.hot .fig-n{color:var(--hot2)}
+
+.btn{background:#fff;border-color:var(--line);box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.btn:hover{border-color:var(--pri);color:var(--pri)}
+.btn.pri{background:linear-gradient(180deg,#3366ff,var(--pri));border-color:var(--pri2);color:#fff;box-shadow:0 6px 16px -8px rgba(36,87,245,.7)}
+.btn.pri:hover{background:var(--pri2);color:#fff}
+select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline-color:var(--pri)}
+.opts input:checked+span{background:var(--pri);border-color:var(--pri);color:#fff}
+.seg button.on{background:var(--navy);color:#fff}
+.sw input,.tk input{accent-color:var(--pri)}
+.lead:hover{border-color:#b9c9ff;box-shadow:0 10px 26px -14px rgba(36,87,245,.45)}
+.dtabs button.on{border-bottom-color:var(--pri);color:var(--pri)}
+.pcol{background:#eef2f9}.pcol.over{border-color:var(--pri);background:#e6edff}
+.pcard{box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.toast{background:var(--navy);color:#fff}
+dialog{box-shadow:0 30px 80px -20px rgba(13,27,54,.45)}
+dialog::backdrop{background:rgba(13,27,54,.45)}
+.gate{background:radial-gradient(ellipse at 50% -10%,#2c4f9c,var(--navy) 65%)}
+.gbox{box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+#wm{opacity:.04}
+.find{background:linear-gradient(140deg,#eef3ff,#fff 70%);border-color:#cfdcff}
+.al.high{border-color:#ffc9b0;background:linear-gradient(90deg,#fff6f1,#fff 40%)}
+.chip{background:#fff}
+table th{background:var(--panel2)}
 </style>
 </head>
 <body>
