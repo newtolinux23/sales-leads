@@ -85,6 +85,7 @@ grant select (id, user_id, username, name, role, target, phone, active, created_
 grant update (name, role, target, active) on public.desk_people to authenticated;
 
 -- Second lock (applied Dec 5, 2026): signed-out visitors have no table rights at all, and nobody can empty a whole table.
-revoke all on public.desk_accounts, public.desk_contacts, public.desk_loads, public.desk_tasks from anon;
+revoke all on public.desk_people, public.desk_kv, public.desk_leads, public.desk_logs, public.desk_msgs, public.desk_presence,
+  public.desk_accounts, public.desk_contacts, public.desk_loads, public.desk_tasks from anon;
 revoke truncate, references, trigger on public.desk_accounts, public.desk_contacts, public.desk_loads, public.desk_tasks,
   public.desk_kv, public.desk_leads, public.desk_logs, public.desk_msgs, public.desk_presence from authenticated;
