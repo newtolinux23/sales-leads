@@ -234,6 +234,27 @@ body.rep .lead,body.rep .kv,body.rep .fu,body.rep #feed{-webkit-user-select:none
 @media(prefers-reduced-motion:reduce){.garc,.gneedle{animation-duration:.01s}}
 .ops-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-bottom:16px}@media(max-width:900px){.ops-grid{grid-template-columns:minmax(0,1fr)}}
 .ops-grid .gauges{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.bar{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand nav user";padding-block:8px}
+.bar>nav{grid-area:nav;justify-content:center}
+.user .ico{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--mute);border:1px solid transparent}
+.user .ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.user .ico:hover,.user .ico.on{color:var(--ink);background:var(--panel);border-color:var(--line)}
+.user .ico b{position:absolute;top:2px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--hot);color:#111;font-size:11px;font-weight:700;display:grid;place-items:center}.user .ico b:empty{display:none}
+.user .me{display:flex;gap:8px;align-items:center;margin-left:6px}
+.subnav{display:flex;gap:4px;overflow-x:auto;padding-block:0 8px}.subnav[hidden]{display:none}
+.subnav a{flex:none;padding:6px 12px;border-radius:20px;text-decoration:none;color:var(--mute);font-size:14px;border:1px solid transparent}
+.subnav a.on{color:var(--ink);border-color:color-mix(in srgb,var(--hot) 55%,var(--line));background:color-mix(in srgb,var(--hot) 10%,var(--panel))}
+.subnav a.on::after{display:none}.subnav a b{color:var(--hot2);margin-left:4px;font-weight:600}
+.home2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px;align-items:start}.home2 .card{margin:0}.repg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.duelist{display:grid;gap:2px}.due{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}.due:first-child{border-top:0}
+.due .dot{width:9px;height:9px;border-radius:50%;margin-top:6px}.due small{display:block;color:var(--mute);font-size:12px}.due .what{display:block;font-size:14px;color:var(--ink);opacity:.85}
+.due.late small{color:var(--hot2)}
+dialog.cpage{width:min(860px,calc(100vw - 24px))}
+.dtabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 -20px;padding:0 20px;position:sticky;top:-20px;background:var(--panel);z-index:2}
+.dtabs button{flex:none;border:0;background:none;color:var(--mute);font:inherit;font-weight:500;padding:10px 12px;cursor:pointer;border-bottom:2px solid transparent}
+.dtabs button.on{color:var(--ink);border-bottom-color:var(--hot)}.dtabs button span{color:var(--mute);font-weight:400}
+.pane{display:none;gap:14px}.pane.on{display:grid;animation:pop .25s both}
+@media(max-width:700px){.bar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand user" "nav nav"}.bar>nav{justify-content:flex-start}.user .me .role,.user .me b{display:none}dialog.cpage{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0;margin:0}}
 </style>
 </head>
 <body>
@@ -241,20 +262,23 @@ body.rep .lead,body.rep .kv,body.rep .fu,body.rep #feed{-webkit-user-select:none
 <div class="gate" id="gate"><div class="gbox" id="gbox"><div class="brand"><i></i>Metals Sales Desk</div><p>Loading…</p></div></div>
 <header><div class="wrap bar">
   <div class="brand"><i></i>Metals Sales Desk</div>
-  <nav id="nav"><a href="#dashboard" id="navDash">Dashboard</a><a href="#leads">Leads</a><a href="#pipeline">Pipeline</a><a href="#loads">Loads</a><a href="#followups">Follow-ups<b id="fuN"></b></a><a href="#messages">Desk mail<b id="msgN"></b></a><a href="#analysis">Analysis</a><a href="#templates">Templates</a><a href="#alerts" class="ops">Alerts<b id="alN"></b></a><a href="#team" class="ops">Team</a></nav>
-  <label class="sw ops"><input type="checkbox" id="sample" checked> Sample activity</label>
-  <div class="user"><b id="meName"></b><span class="role" id="meRole"></span><button class="link" id="pwBtn" type="button">Password</button><button class="link" id="switch" type="button">Sign out</button></div>
-</div></header>
+  <nav id="nav" aria-label="Sections"><a href="#home" data-sec="home">Home<b id="alN"></b></a><a href="#companies" data-sec="sales">Sales<b id="fuN"></b></a><a href="#loads" data-sec="loads">Loads</a><a href="#performance" data-sec="reports">Reports</a></nav>
+  <div class="user"><a class="ico" href="#mail" data-sec="mail" aria-label="Desk mail" title="Desk mail"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><b id="msgN"></b></a><a class="ico ops" href="#team" data-sec="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><span class="me"><b id="meName"></b><span class="role" id="meRole"></span></span><button class="link" id="pwBtn" type="button">Password</button><button class="link" id="switch" type="button">Sign out</button><span id="navDash" hidden></span></div>
+</div><nav class="wrap subnav" id="subnav" aria-label="Pages" hidden></nav></header>
 <main class="wrap">
 <div class="banner" id="banner"></div>
 
-<section class="view" id="v-dashboard">
-  <div class="head"><div><h1 id="finding">Sales floor</h1><p id="findSub"></p></div>
-  <div class="seg" id="period"><button data-d="7" type="button">7 days</button><button data-d="30" class="on" type="button">30 days</button><button data-d="0" type="button">All time</button></div></div>
+<section class="view" id="v-home">
+  <div class="head"><div><h1 id="hello">Today</h1><p id="helloSub"></p></div></div>
   <div class="alerts mine" id="myAlerts"></div>
   <div class="gwrap"><div class="ghead"><h2 style="margin:0" id="gTitle">Live operations</h2><span class="live"><i></i><span id="gStamp">Updated just now</span></span></div><div class="gauges" id="gauges"></div></div>
-  <div class="ops-grid ops"><div class="card"><h2>Reps today</h2><p class="sub">Touches logged against each rep's daily goal</p><div class="gauges" id="repGauges"></div></div><div class="card"><h2>Needs action now</h2><p class="sub">Exceptions to handle first</p><div class="alerts" id="nowList"></div></div></div>
-  <div class="kpis" id="kpis"></div>
+  <div class="home2"><div class="card"><h2>Due today <span id="dueN" style="color:var(--mute);font-weight:400"></span></h2><p class="sub">Follow-ups and tasks due today or overdue</p><div class="duelist" id="dueList"></div><a class="btn" href="#followups" id="dueMore" style="margin-top:10px">See all follow-ups</a></div><div class="card ops"><h2>Needs action now</h2><p class="sub">Exceptions to handle first, most urgent on top</p><div class="alerts" id="nowList"></div></div></div>
+  <div class="card ops" style="margin-bottom:16px"><h2>Reps today</h2><p class="sub">Touches logged against each rep's daily goal</p><div class="gauges" id="repGauges"></div></div>
+</section>
+
+<section class="view" id="v-dashboard">
+  <div class="head"><div><h1 id="finding">Sales floor</h1><p id="findSub"></p></div>
+  <div class="seg" id="period"><button data-d="7" type="button">7 days</button><button data-d="30" class="on" type="button">30 days</button><button data-d="0" type="button">All time</button></div></div>  <div class="kpis" id="kpis"></div>
   <div class="grid2">
     <div class="card"><h2>Daily activity</h2><p class="sub">Every call, email and text logged, by what happened</p><div class="fig"><svg id="chart"></svg></div><div class="legend" id="legend"></div></div>
     <div class="card"><h2>Pipeline</h2><p class="sub">From first touch to booked load</p><div class="bars" id="funnel"></div><h3 style="margin-top:22px">Channel mix</h3><div class="bars" id="mix" style="margin-top:10px"></div></div>
@@ -265,7 +289,7 @@ body.rep .lead,body.rep .kv,body.rep .fu,body.rep #feed{-webkit-user-select:none
 </section>
 
 <section class="view" id="v-leads">
-  <div class="head"><div><h1>Leads</h1><p id="leadSub"></p></div></div>
+  <div class="head"><div><h1>Companies</h1><p id="leadSub"></p></div></div>
   <div class="tools">
     <input type="search" id="q" placeholder="Search company, city, contact" aria-label="Search leads">
     <select id="fSrc" aria-label="List"><option value="">All lists</option><option value="DFW">DFW shippers (with contacts)</option><option value="US">US metals shippers</option></select>
@@ -330,20 +354,23 @@ body.rep .lead,body.rep .kv,body.rep .fu,body.rep #feed{-webkit-user-select:none
 </section>
 
 <section class="view" id="v-templates">
-  <div class="head"><div><h1>Message templates</h1><p>Emails, texts and voicemail scripts for first contact and follow-ups. Words in braces fill in from the lead and the rep: {first}, {company}, {ships}, {city}, {state}, {rep}, {repPhone}, {broker}, {lastWhen}.</p></div></div>
-  <div class="card" style="margin-bottom:16px"><div class="tools" style="margin:0;align-items:end"><label class="fl" id="brokerRow">Your company name (for {broker})<input id="broker" maxlength="60" placeholder="Brokerage name"></label><label class="fl">Your phone for messages (for {repPhone})<input id="myPhone" maxlength="30" inputmode="tel" placeholder="555-555-0100"></label></div></div>
+  <div class="head"><div><h1>Templates</h1><p>Emails, texts and voicemail scripts for first contact and follow-ups. Words in braces fill in from the lead and the rep: {first}, {company}, {ships}, {city}, {state}, {rep}, {repPhone}, {broker}, {lastWhen}.</p></div></div>
+  <div class="card" style="margin-bottom:16px"><div class="tools" style="margin:0;align-items:end"><label class="fl" style="flex:1 1 280px">Your phone for messages (fills {repPhone})<input id="myPhone" maxlength="30" inputmode="tel" placeholder="555-555-0100"></label></div></div>
   <div id="tplList"></div>
   <button class="btn pri" id="tplAdd" type="button">Add template</button>
 </section>
 
-<section class="view" id="v-alerts">
-  <div class="head"><div><h1 id="alTitle">Alerts</h1><p>Reps who aren't opening the app, aren't logging enough, or are leaving out the details you need to track progress.</p></div></div>
-  <div class="card" style="margin-bottom:16px"><h2>Daily report</h2><p class="sub">A ready-to-send summary of the day for the owner. Pick the day, then email or copy it.</p>
+<section class="view" id="v-report">
+  <div class="head"><div><h1>Daily report</h1><p>A ready-to-send summary of the day for the owner, plus downloads for Excel.</p></div></div>
+  <div class="card" style="margin-bottom:16px"><h2>Report</h2><p class="sub">Pick the day, then email or copy it.</p>
     <div class="tools" style="margin-top:10px;align-items:end"><select id="rDay" aria-label="Day"><option value="t">Today</option><option value="y">Last workday</option></select><input id="rTo" type="email" placeholder="Send to (email)" aria-label="Send to" style="flex:1 1 220px"><button class="btn pri" type="button" id="rMail">Email it</button><button class="btn" type="button" id="rCopy">Copy</button></div>
     <textarea id="rText" class="rtext" readonly aria-label="Report"></textarea>
     <div class="tools" style="margin:10px 0 0"><span class="sub" style="margin:0;align-self:center">Download for Excel:</span><button class="btn" type="button" data-export="leads">Companies</button><button class="btn" type="button" data-export="logs">Activity</button><button class="btn" type="button" data-export="loads">Quotes and loads</button><button class="btn" type="button" data-export="tasks">Tasks</button></div></div>
-  <div class="alerts" id="alList"></div>
-  <div class="card" style="margin-top:20px"><h2>Alert settings</h2>
+</section>
+
+<section class="view" id="v-alerts">
+  <div class="head"><div><h1>Goals and alerts</h1><p>The goals behind the gauges, and the rules that raise alerts on the Home page.</p></div></div>
+  <div class="card"><h2>Alert rules</h2>
     <div class="tools" style="margin-top:12px;align-items:end">
       <label class="fl">Alert when a rep hasn't opened the app for (days)<input type="number" id="setIdle" min="1" max="14" step="1"></label>
       <label class="fl">Default daily touches target<input type="number" id="setTarget" min="1" max="200" step="1"></label>
@@ -363,28 +390,27 @@ body.rep .lead,body.rep .kv,body.rep .fu,body.rep #feed{-webkit-user-select:none
     </div></div>
 </section>
 
+<section class="view" id="v-company">
+  <div class="head"><div><h1>Company info</h1><p>Details that appear in emails and texts, and demo settings.</p></div></div>
+  <div class="card" style="margin-bottom:16px"><h2>Brokerage</h2><div class="tools" style="margin-top:12px;align-items:end"><label class="fl" id="brokerRow" style="flex:1 1 280px">Company name (fills {broker} in templates)<input id="broker" maxlength="60" placeholder="Brokerage name"></label></div></div>
+  <div class="card"><h2>Demo data</h2><p class="sub">Sample activity and the sample reps (Maya, Luis, Dana, Theo) are made up for demos. Only operations sees them, and they're never saved. The leads are real companies from public listings.</p><label class="sw" style="margin-top:8px"><input type="checkbox" id="sample"> Show sample activity</label></div>
+</section>
+
 <section class="view" id="v-team">
-  <div class="head"><div><h1>Team</h1><p>Who can sign in and what they see. Sales reps see only their own numbers, the leads, their follow-ups, desk mail and templates. Operations sees everything. Add someone to get a username and a one-time setup code to give them. They use it once to choose their own password. If someone forgets their password, give them a new setup code.</p></div></div>
+  <div class="head"><div><h1>Team and logins</h1><p>Who can sign in and what they see. Sales reps see only their own numbers, the leads, their follow-ups, desk mail and templates. Operations sees everything. Add someone to get a username and a one-time setup code to give them. They use it once to choose their own password. If someone forgets their password, give them a new setup code.</p></div></div>
   <div class="banner" id="codeBox" style="display:none"></div><div class="people" id="people"></div>
   <div class="card" style="margin-top:16px"><h3>Add someone</h3><div class="tools" style="margin-top:10px"><input id="newName" placeholder="Full name" maxlength="40" aria-label="Full name"><input id="newUser" placeholder="Username (e.g. jsmith)" maxlength="30" autocapitalize="none" spellcheck="false" aria-label="Username"><select id="newRole" aria-label="Role"><option value="rep">Sales rep</option><option value="ops">Operations</option></select><button class="btn pri" id="addP" type="button">Add</button></div></div>
-  <p class="note">Sample activity and the sample reps (Maya, Luis, Dana, Theo) are made up for the demo and only operations sees them; turn off "Sample activity" to see only real work. The leads are real companies from public listings.</p>
+  
 </section>
 </main>
 
-<dialog id="dlg"><form class="dl" id="frm" method="dialog">
+<dialog id="dlg" class="cpage"><form class="dl" id="frm" method="dialog">
   <div class="top"><div><h2 id="dName"></h2><div class="sub" id="dMeta" style="margin:2px 0 0"></div></div><button class="x" type="button" id="dClose" aria-label="Close">×</button></div>
+  <div class="dtabs" role="tablist"><button type="button" role="tab" data-tab="overview" class="on">Overview</button><button type="button" role="tab" data-tab="contacts">Contacts <span id="ctN0"></span></button><button type="button" role="tab" data-tab="lanes">Lanes</button><button type="button" role="tab" data-tab="loads">Quotes and loads <span id="ldN0"></span></button><button type="button" role="tab" data-tab="tasks">Tasks <span id="tkN0"></span></button><button type="button" role="tab" data-tab="history">History</button></div>
+  <div class="pane on" data-pane="overview">
   <dl class="kv" id="dKv"></dl>
   <div class="acts" id="dActs" style="justify-content:flex-start"></div>
-  <div class="crm">
-    <div class="row2"><label class="fl">Stage<select id="dStage"><option value="new">New</option><option value="contacted">Contacted</option><option value="quoting">Quoting</option><option value="trial">Trial load</option><option value="active">Active customer</option><option value="lost">Lost</option></select></label><label class="fl">Tag<select id="dTag"><option value="">No tag</option><option value="hot">Hot</option><option value="warm">Warm</option><option value="cold">Cold</option><option value="dnc">Do not contact</option></select></label></div>
-    <label class="fl">Lanes and account notes<textarea id="dLanes" maxlength="2000" rows="2" placeholder="Regular lanes, volumes, equipment, who decides, current carriers"></textarea></label>
-    <details><summary>Contacts <span id="ctN0"></span></summary><div id="dCts"></div>
-      <div class="addrow"><input id="ctName" maxlength="80" placeholder="Name" aria-label="Contact name"><input id="ctTitle" maxlength="80" placeholder="Title" aria-label="Title"><input id="ctPhone" maxlength="30" inputmode="tel" placeholder="Phone" aria-label="Phone"><input id="ctEmail" maxlength="120" type="email" placeholder="Email" aria-label="Email"><button class="btn" type="button" id="ctAdd">Add contact</button></div></details>
-    <details><summary>Quotes and loads <span id="ldN0"></span></summary><div id="dLoads"></div>
-      <div class="addrow"><input id="ldFrom" maxlength="80" placeholder="Origin (city, ST)" aria-label="Origin"><input id="ldTo" maxlength="80" placeholder="Destination" aria-label="Destination"><select id="ldEq" aria-label="Equipment"><option>Flatbed</option><option>Step deck</option><option>Conestoga</option><option>RGN / lowboy</option><option>Dry van</option><option>Other</option></select><input id="ldCom" maxlength="80" placeholder="Commodity (e.g. coil)" aria-label="Commodity"><label class="fl" style="font-size:12px">Pickup<input type="date" id="ldPick"></label><input id="ldRate" type="number" min="0" step="25" inputmode="decimal" placeholder="Rate to shipper $" aria-label="Rate"><input id="ldCost" type="number" min="0" step="25" inputmode="decimal" placeholder="Carrier cost $" aria-label="Carrier cost"><select id="ldStat" aria-label="Status"><option value="quoted">Quoted</option><option value="booked">Booked</option><option value="delivered">Delivered</option></select><button class="btn" type="button" id="ldAdd">Save quote or load</button></div></details>
-    <details><summary>Tasks <span id="tkN0"></span></summary><div id="dTasks"></div>
-      <div class="addrow"><input id="tkTitle" maxlength="200" placeholder="e.g. Send carrier packet" aria-label="Task"><input type="date" id="tkDue" aria-label="Due"><label id="tkOwnerL" class="fl" style="font-size:12px">For<select id="tkOwner"></select></label><button class="btn" type="button" id="tkAdd">Add task</button></div></details>
-  </div>
+  <div class="row2"><label class="fl">Stage<select id="dStage"><option value="new">New</option><option value="contacted">Contacted</option><option value="quoting">Quoting</option><option value="trial">Trial load</option><option value="active">Active customer</option><option value="lost">Lost</option></select></label><label class="fl">Tag<select id="dTag"><option value="">No tag</option><option value="hot">Hot</option><option value="warm">Warm</option><option value="cold">Cold</option><option value="dnc">Do not contact</option></select></label></div>
   <details class="tplbox" id="tplBox"><summary style="cursor:pointer;font-weight:600">Write a message from a template</summary>
     <select id="tSel" aria-label="Template"></select>
     <label class="fl" id="tSubjL">Subject<input id="tSubj"></label>
@@ -400,7 +426,15 @@ body.rep .lead,body.rep .kv,body.rep .fu,body.rep #feed{-webkit-user-select:none
   <p class="sub" id="vTip" style="margin:0">Tip: tap your phone keyboard's microphone to talk instead of typing, then press "Fill in from notes". The app picks out the outcome, follow-up date and dollar amount.</p>
   <div class="err" id="fErr" role="alert"></div>
   <div class="acts"><button class="btn" type="button" id="askOps">Message operations</button><button class="btn pri" type="submit" id="save">Save log</button></div>
-  <h3>History</h3><div class="hist" id="dHist"></div>
+  </div>
+  <div class="pane" data-pane="contacts"><p class="sub">Everyone you deal with at this company.</p><div id="dCts"></div>
+      <div class="addrow"><input id="ctName" maxlength="80" placeholder="Name" aria-label="Contact name"><input id="ctTitle" maxlength="80" placeholder="Title" aria-label="Title"><input id="ctPhone" maxlength="30" inputmode="tel" placeholder="Phone" aria-label="Phone"><input id="ctEmail" maxlength="120" type="email" placeholder="Email" aria-label="Email"><button class="btn" type="button" id="ctAdd">Add contact</button></div></div>
+  <div class="pane" data-pane="lanes"><label class="fl">Lanes and account notes<textarea id="dLanes" maxlength="2000" rows="2" placeholder="Regular lanes, volumes, equipment, who decides, current carriers"></textarea></label><p class="sub">Saved when you click away.</p></div>
+  <div class="pane" data-pane="loads"><p class="sub">Quotes sent and loads booked for this company. All of them are also on the Loads page.</p><div id="dLoads"></div>
+      <div class="addrow"><input id="ldFrom" maxlength="80" placeholder="Origin (city, ST)" aria-label="Origin"><input id="ldTo" maxlength="80" placeholder="Destination" aria-label="Destination"><select id="ldEq" aria-label="Equipment"><option>Flatbed</option><option>Step deck</option><option>Conestoga</option><option>RGN / lowboy</option><option>Dry van</option><option>Other</option></select><input id="ldCom" maxlength="80" placeholder="Commodity (e.g. coil)" aria-label="Commodity"><label class="fl" style="font-size:12px">Pickup<input type="date" id="ldPick"></label><input id="ldRate" type="number" min="0" step="25" inputmode="decimal" placeholder="Rate to shipper $" aria-label="Rate"><input id="ldCost" type="number" min="0" step="25" inputmode="decimal" placeholder="Carrier cost $" aria-label="Carrier cost"><select id="ldStat" aria-label="Status"><option value="quoted">Quoted</option><option value="booked">Booked</option><option value="delivered">Delivered</option></select><button class="btn" type="button" id="ldAdd">Save quote or load</button></div></div>
+  <div class="pane" data-pane="tasks"><p class="sub">To-dos for this company. They also show on Follow-ups and on Home when due.</p><div id="dTasks"></div>
+      <div class="addrow"><input id="tkTitle" maxlength="200" placeholder="e.g. Send carrier packet" aria-label="Task"><input type="date" id="tkDue" aria-label="Due"><label id="tkOwnerL" class="fl" style="font-size:12px">For<select id="tkOwner"></select></label><button class="btn" type="button" id="tkAdd">Add task</button></div></div>
+  <div class="pane" data-pane="history"><h3 style="margin-top:0">Every interaction</h3><div class="hist" id="dHist"></div></div>
 </form></dialog>
 <dialog id="alDlg"><form class="dl" id="alForm">
   <div class="top"><h2>Add a company</h2><button class="x" type="button" id="alX" aria-label="Close">×</button></div>
@@ -495,7 +529,6 @@ function dash(){
   const K=[["Touches",L.length,n=>Math.round(n).toLocaleString(),`${touched} companies reached`],["Connect rate",L.length?conn.length/L.length*100:0,n=>Math.round(n)+"%",`${conn.length} live conversations`],["Meetings set",meet.length,n=>Math.round(n),`${quote.length} quotes out`],["Loads booked",won.length,n=>Math.round(n),won.length?`1 per ${Math.round(L.length/won.length)} touches`:"none yet"],["Revenue booked",rev,money,won.length?`avg ${money(rev/won.length)}`:"",1],["Overdue follow-ups",overdue,n=>Math.round(n),ops?"across the team":"yours"]];
   $("#kpis").innerHTML=K.map((k,i)=>`<div class="kpi${k[4]?" hot":""}"><span class="l">${k[0]}</span><span class="fig-n" id="k${i}">0</span><span class="d">${esc(k[3])}</span></div>`).join("");
   K.forEach((k,i)=>countUp($("#k"+i),k[1],k[2]));
-  $("#myAlerts").innerHTML=ops?"":alertHTML(alertsFor(me).filter(a=>!/sign-in|opened the app/.test(a.t)).map(a=>({...a,t:a.t.replace(me.n+" has","You have").replace(me.n+" logged","You logged")})));
   const R={};for(const p of reps())R[p.id]={id:p.id,t:0,call:0,email:0,text:0,conn:0,meet:0,won:0,rev:0,od:0};
   for(const x of L){const r=R[x.rep];if(!r)continue;r.t++;r[x.ch]++;if(OUT[x.out].g!=="none")r.conn++;if(x.out==="meet")r.meet++;if(x.out==="won"){r.won++;r.rev+=+x.val||0}}
   for(const x of all())if(x.fu&&!x.done&&x.fu<today&&R[x.rep])R[x.rep].od++;
@@ -509,7 +542,7 @@ function dash(){
   const mm=Math.max(1,L.length);$("#mix").innerHTML=Object.keys(CH).map(c=>{const n=L.filter(x=>x.ch===c).length;return `<div class="brow"><div class="t"><span>${CH[c]}</span><b>${Math.round(n/mm*100)}%</b></div><div class="track"><i style="width:${n/mm*100}%;background:var(--gry)"></i></div></div>`}).join("");
   $("#feed").innerHTML=L.slice(0,40).map(x=>`<div class="fi"><span class="dot" style="background:${OUT[x.out].c};margin-top:6px"></span><span><b>${esc(repName(x.rep))}</b> ${VERB[x.ch]} <button type="button" data-open="${esc(x.lead)}" style="border:0;background:none;padding:0;color:var(--steel);cursor:pointer;font:inherit;text-align:left">${esc(byId[x.lead]?.n||"a lead")}</button>: ${esc(OUT[x.out].l)}${x.val&&x.out==="won"?" · "+money(x.val):""}${x.note?`<br><small style="white-space:normal">${esc(x.note)}</small>`:""}</span><small>${ago(x.at)}</small></div>`).join("")||'<div class="empty">Nothing logged yet. Open a lead and log a call.</div>';
   $("#legend").innerHTML=GROUPS.map(g=>`<span><i style="background:${g[2]}"></i>${g[1]}</span>`).join("");
-  dashCrm();gaugeView();drawChart();
+  dashCrm();drawChart();
 }
 function drawChart(){
   const s=$("#chart");const W=s.clientWidth,H=s.clientHeight;if(!W)return;
@@ -548,7 +581,6 @@ function fuView(){
   cols.forEach((c,i)=>{$("#c"+i).textContent=c.length;$("#fu"+i).innerHTML=c.map(x=>{const l=byId[x.lead]||{n:"Unknown",id:x.lead};return `<div class="fu${i===0?" late":""}"><button type="button" data-open="${esc(l.id)}" style="border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;font-weight:600">${esc(l.n)}</button><span class="when">${fmtDay(x.fu)} · ${esc(OUT[x.out].l)} · ${esc(repName(x.rep))}</span>${x.note?`<span style="font-size:14px">${esc(x.note)}</span>`:""}<div class="acts" style="justify-content:flex-start">${actBtns(l,1)}<button class="btn" type="button" data-done="${esc(x.id)}">Done</button></div></div>`}).join("")||'<div class="empty" style="margin-top:10px">Clear</div>'});
   const od=all().filter(x=>x.fu&&!x.done&&x.fu<today&&(isOps()||x.rep===me?.id)).length+taskView();$("#fuN").textContent=od?String(od):"";
 }
-function alertsView(){if(document.activeElement?.id!=="rTo")$("#rTo").value=team.settings.reportTo||"";reportView();goalsFill();const A=teamAlerts();$("#alTitle").textContent=A.length?`${A.length} alert${A.length>1?"s":""} need attention`:"All clear";$("#alList").innerHTML=alertHTML(A)||'<div class="empty">No alerts. Everyone is signing in and logging.</div>';$("#setIdle").value=team.settings.idle;$("#setTarget").value=team.settings.target;$("#setViews").value=team.settings.views}
 function teamView(){
   const P=team.people.filter(p=>!p.off||p.uid);
   $("#people").innerHTML=P.map(p=>`<div class="person"><input value="${esc(p.n)}" data-f="n" data-p="${esc(p.id)}" maxlength="40" aria-label="Name"><select data-f="role" data-p="${esc(p.id)}" aria-label="Role"><option value="rep" ${p.role==="rep"?"selected":""}>Sales rep</option><option value="ops" ${p.role==="ops"?"selected":""}>Operations</option></select>${p.role==="rep"?`<label class="fl" style="flex-direction:row">Daily target<input type="number" min="1" max="200" value="${esc(p.target||team.settings.target)}" data-f="target" data-p="${esc(p.id)}"></label>`:"<span></span>"}<span class="st">Username <b>${esc(p.username)}</b> · ${p.off?"Access off":p.uid?"Account set up":"Waiting for setup"} · last seen ${ago(presence[p.id])}</span><span class="acts">${p.id===me.id?"":`<button class="btn" type="button" data-off="${esc(p.id)}">${p.off?"Turn access on":"Turn access off"}</button>`}<button class="btn" type="button" data-code="${esc(p.id)}">${p.uid?"New setup code":"Show new setup code"}</button>${p.id===me.id?"":`<button class="btn" type="button" data-rm="${esc(p.id)}">Remove</button>`}</span></div>`).join("")||'<div class="empty">No one yet</div>';
@@ -564,7 +596,7 @@ function openLead(id,ch){
   $("#dActs").innerHTML=actBtns(l).replace(/<button[^]*<\/button>/,"");
   $("#oCh").innerHTML=Object.entries(CH).map(([k,v])=>`<label><input type="radio" name="ch" value="${k}" ${k===(ch||"call")?"checked":""}><span>${v}</span></label>`).join("");
   $("#oOut").innerHTML=Object.entries(OUT).map(([k,v])=>`<label><input type="radio" name="out" value="${k}"><span>${v.l}</span></label>`).join("");
-  $("#fFu").value="";$("#fVal").value="";$("#fNote").value="";$("#fErr").textContent="";$("#vStat").textContent="";reqMarks("");$("#tSel").innerHTML=tplOptions(l);$("#tplBox").open=false;showTpl();countView();crmLead(l);$("#dlg").querySelectorAll(".crm details").forEach(d=>d.open=false);
+  $("#fFu").value="";$("#fVal").value="";$("#fNote").value="";$("#fErr").textContent="";$("#vStat").textContent="";reqMarks("");$("#tSel").innerHTML=tplOptions(l);$("#tplBox").open=false;showTpl();countView();crmLead(l);dTab("overview");
   const H=all().filter(x=>x.lead===id);
   $("#dHist").innerHTML=H.map(x=>`<div style="--c:${OUT[x.out].c}"><b>${esc(OUT[x.out].l)}</b> by ${esc(repName(x.rep))} · ${CH[x.ch]}<br><small>${new Date(x.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}${x.fu?" · follow up "+fmtDay(x.fu)+(x.done?" (done)":""):""}${x.val?" · "+money(x.val):""}${x.sample?" · sample":""}</small>${x.note?`<br>${esc(x.note)}`:""}</div>`).join("")||"<small>No interactions yet</small>";
   if(!$("#dlg").open)$("#dlg").showModal();
@@ -664,7 +696,7 @@ function signIn(p){
   me=p;$("#gate").hidden=true;
   $("#meName").textContent=p.n;$("#meRole").textContent=isOps()?"Operations":"Sales rep";
   document.querySelectorAll(".ops").forEach(e=>e.style.display=isOps()?"":"none");
-  $("#navDash").textContent=isOps()?"Owner dashboard":"My numbers";
+  
   sb.rpc("desk_touch",{add_views:0}).then(()=>{presence[p.id]=Date.now()});
   fillFu();fillARep();fillLRep();watermark();route();
 }
@@ -675,12 +707,45 @@ function pwDialog(){gate(`<h2>Change password</h2><form id="pwForm" class="pick"
     const {error}=await sb.auth.updateUser({password:a});if(error){$("#pwErr").textContent="Couldn't change it. Try again.";return}$("#gate").hidden=true;toast("Password changed")}}
 
 
-function route(){if(!me)return;let v=(location.hash||"#dashboard").slice(1);if(!["dashboard","leads","pipeline","loads","followups","messages","analysis","templates","alerts","team"].includes(v)||(!isOps()&&(v==="alerts"||v==="team")))v="dashboard";
-  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+v));render()}
+// ---------- layout: sections, sub-pages, home ----------
+const ROUTES={home:["v-home","home"],companies:["v-leads","sales"],pipeline:["v-pipeline","sales"],followups:["v-followups","sales"],templates:["v-templates","sales"],loads:["v-loads","loads"],performance:["v-dashboard","reports"],analysis:["v-analysis","reports"],report:["v-report","reports",1],mail:["v-messages","mail"],team:["v-team","settings",1],goals:["v-alerts","settings",1],company:["v-company","settings",1]};
+const ALIAS={dashboard:"home",leads:"companies",messages:"mail",alerts:"home"};
+const SUB={sales:[["companies","Companies"],["pipeline","Pipeline"],["followups","Follow-ups"],["templates","Templates"]],reports:[["performance","Performance"],["analysis","Analysis"],["report","Daily report",1]],settings:[["team","Team and logins"],["goals","Goals and alerts"],["company","Company info"]]};
+let curRoute="home";
+function route(){if(!me)return;let v=(location.hash||"#home").slice(1);if(ALIAS[v]){v=ALIAS[v];history.replaceState(null,"","#"+v)}
+  if(!ROUTES[v]||(ROUTES[v][2]&&!isOps()))v="home";curRoute=v;const [view,sec]=ROUTES[v];
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id===view));
+  document.querySelectorAll("[data-sec]").forEach(a=>a.classList.toggle("on",a.dataset.sec===sec));
+  const subs=(SUB[sec]||[]).filter(x=>!x[2]||isOps());
+  $("#subnav").innerHTML=subs.length>1?subs.map(([k,l])=>`<a href="#${k}" class="${k===v?"on":""}">${l}${k==="followups"?'<b id="fuN2"></b>':""}</a>`).join(""):"";
+  $("#subnav").hidden=subs.length<2;
+  if(!$("#dlg").open)scrollTo({top:0});render()}
+const VIEWS={"v-home":()=>homeView(),"v-dashboard":()=>dash(),"v-leads":()=>leadsView(),"v-pipeline":()=>pipeView(),"v-loads":()=>loadsView(),"v-followups":()=>{},"v-alerts":()=>goalsView(),"v-report":()=>reportPage(),"v-team":()=>teamView(),"v-messages":()=>msgView(),"v-analysis":()=>anaView(),"v-templates":()=>tplView(),"v-company":()=>companyView()};
+function homeView(){const ops=isOps(),today=dkey(Date.now());const h=new Date().getHours();
+  $("#hello").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", "+me.n.split(" ")[0];
+  const A=ops?teamAlerts():[];
+  $("#helloSub").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})+(ops?(A.length?` · ${A.length} thing${A.length===1?"":"s"} need${A.length===1?"s":""} attention`:" · all clear"):"");
+  $("#myAlerts").innerHTML=isOps()?"":alertHTML(alertsFor(me).filter(a=>!/sign-in|opened the app/.test(a.t)).map(a=>({...a,t:a.t.replace(me.n+" has","You have").replace(me.n+" logged","You logged")})));
+  gaugeView();
+  const mineF=x=>ops||x.rep===me.id;const seenL=new Set();
+  const F=all().filter(x=>x.fu&&!x.done&&x.fu<=today&&mineF(x)).sort((a,b)=>a.fu<b.fu?-1:1).filter(x=>{if(seenL.has(x.lead))return false;seenL.add(x.lead);return true});
+  const T=tasks.filter(t=>!t.done&&t.due&&t.due<=today&&(ops||t.owner===me.id));
+  const rows=F.map(x=>({late:x.fu<today,when:x.fu,lead:x.lead,what:OUT[x.out].l+(x.note?": "+x.note:""),who:x.rep,kind:"Follow-up"})).concat(T.map(t=>({late:t.due<today,when:t.due,lead:t.lead,what:t.title,who:t.owner,kind:"Task"}))).sort((a,b)=>a.when<b.when?-1:1);
+  $("#dueN").textContent=rows.length?`(${rows.length})`:"";
+  $("#dueList").innerHTML=rows.slice(0,12).map(r=>`<div class="due${r.late?" late":""}"><span class="dot" style="background:${r.late?"var(--hot)":"var(--brass)"}"></span><div><b>${r.lead&&byId[r.lead]?`<button type="button" class="linkish" data-open="${esc(r.lead)}">${esc(byId[r.lead].n)}</button>`:esc(r.kind)}</b><small>${esc(r.kind)} · ${r.late?"overdue since "+fmtDay(r.when):"today"}${ops?" · "+esc(repName(r.who)):""}</small><span class="what">${esc(r.what)}</span></div></div>`).join("")||'<div class="empty">Nothing due today. Nice.</div>';
+  $("#dueMore").hidden=rows.length<=12;
+}
+function goalsView(){$("#setIdle").value=team.settings.idle;$("#setTarget").value=team.settings.target;$("#setViews").value=team.settings.views;goalsFill()}
+function reportPage(){if(document.activeElement?.id!=="rTo")$("#rTo").value=team.settings.reportTo||"";reportView()}
+function companyView(){if(document.activeElement?.id!=="broker")$("#broker").value=team.settings.company||""}
+// company page tabs
+function dTab(k){document.querySelectorAll("#dlg [data-tab]").forEach(b=>{b.classList.toggle("on",b.dataset.tab===k);b.setAttribute("aria-selected",b.dataset.tab===k)});document.querySelectorAll("#dlg [data-pane]").forEach(p=>p.classList.toggle("on",p.dataset.pane===k));$("#dlg .dl").scrollTop=0}
+document.addEventListener("click",e=>{const t=e.target.closest("#dlg [data-tab]");if(t)dTab(t.dataset.tab)});
+
 function render(){if(!me)return;
   if(team.people.some(p=>p.id===me.id))me=team.people.find(p=>p.id===me.id);
   fuView();if(isOps()){const n=teamAlerts().filter(a=>a.sev==="high").length;$("#alN").textContent=n?String(n):""}
-  const v=document.querySelector(".view.on")?.id;if(v==="v-dashboard")dash();if(v==="v-pipeline")pipeView();if(v==="v-loads")loadsView();if(v==="v-leads")leadsView();if(v==="v-alerts")alertsView();if(v==="v-team")teamView();if(v==="v-messages")msgView();if(v==="v-analysis")anaView();if(v==="v-templates")tplView();const u=unread();$("#msgN").textContent=u?String(u):""}
+  const v=document.querySelector(".view.on")?.id;VIEWS[v]?.();const u=unread();$("#msgN").textContent=u?String(u):"";if($("#fuN2"))$("#fuN2").textContent=$("#fuN").textContent}
 
 document.addEventListener("click",e=>{
   const b=e.target.closest(".btn,.seg button,.pick button");if(b){const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height);const s=document.createElement("span");s.className="rip";s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),600)}
@@ -799,7 +864,7 @@ $("#mForm").addEventListener("submit",async e=>{e.preventDefault();const body=$(
     $("#mBody").value="";$("#mLead").value="";toast("Sent to "+toLabel(m.to));msgView()}catch(err){toast("Couldn't send. Try again.")}
   $("#mSend").disabled=false});
 document.addEventListener("click",e=>{const r=e.target.closest("[data-reply]");if(r){$("#mTo").value=r.dataset.reply;$("#mLead").value=r.dataset.rlead;$("#mBody").focus();return}
-  if(e.target.closest("#askOps")){const id=cur?.id;$("#dlg").close();location.hash="#messages";setTimeout(()=>{$("#mTo").value=isOps()?$("#mTo").value:"ops";$("#mLead").value=id||"";$("#mBody").focus()},50)}});
+  if(e.target.closest("#askOps")){const id=cur?.id;$("#dlg").close();location.hash="#mail";setTimeout(()=>{$("#mTo").value=isOps()?$("#mTo").value:"ops";$("#mLead").value=id||"";$("#mBody").focus()},50)}});
 
 // ---------- analysis ----------
 function hbars(rows,fmt,color){const mx=Math.max(1e-9,...rows.map(r=>r[1]));return rows.map(r=>`<div class="brow"><div class="t"><span>${esc(r[0])}</span><b>${fmt(r[1])}${r[2]!=null?` <small style="color:var(--mute);font-weight:400">${esc(r[2])}</small>`:""}</b></div><div class="track"><i style="width:${r[1]/mx*100}%;background:${color}"></i></div></div>`).join("")}
@@ -1036,7 +1101,7 @@ function gaugeView(){const ops=isOps();const today=dkey(Date.now());const mine=x
     {v:mgP,max:Math.max(30,mgP),goal:gset("marginGoal"),label:"Gross margin, month",val:mgBase?Math.round(mgP)+"%":"–",sub:mgBase?money(mg)+" margin":`goal ${gset("marginGoal")}%`}];
   $("#gauges").innerHTML=G.map(gauge).join("");
   if(ops){$("#repGauges").innerHTML=R.map(p=>{const n=all().filter(x=>x.rep===p.id&&dkey(x.at)===today).length,t=+p.target||+team.settings.target||20;return gauge({v:n,max:Math.max(t,n),goal:t,label:p.n,val:n+" / "+t,sub:"last seen "+ago(seen(p.id))})}).join("")||'<p class="sub">Add reps on the Team page.</p>';
-    const A=teamAlerts().slice(0,6);$("#nowList").innerHTML=alertHTML(A)||'<div class="empty">Nothing needs action right now.</div>'}
+    const A=teamAlerts();$("#nowList").innerHTML=alertHTML(A)||'<div class="empty">Nothing needs action right now.</div>'}
   $("#gTitle").textContent=ops?"Live operations":"My day";gUpdated=Date.now();$("#gStamp").textContent="Updated just now · refreshes every 30 seconds";
 }
 setInterval(()=>{const s=$("#gStamp");if(s&&me)s.textContent="Updated "+ago(gUpdated)+" · refreshes every 30 seconds"},15000);
