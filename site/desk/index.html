@@ -279,6 +279,77 @@ dialog.cpage{width:min(860px,calc(100vw - 24px))}
 @media(max-width:1100px){.qgrid{grid-template-columns:1fr 1fr}.qgrid .qcol:last-child{grid-column:1/-1}}
 @media(max-width:700px){.qgrid{grid-template-columns:1fr}.qout{grid-template-columns:1fr}}
 
+/* ===== Team chat ===== */
+#v-messages [hidden],#qAsk[hidden]{display:none!important}
+#v-messages{padding-top:8px}
+.chat{display:grid;grid-template-columns:250px minmax(0,1fr);height:calc(100dvh - var(--hdr,130px) - 60px);min-height:420px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 30px -18px rgba(13,27,54,.35)}
+.chat.th{grid-template-columns:250px minmax(0,1fr) minmax(300px,360px)}
+.cside{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel2)}
+.cstop{padding:12px;display:grid;gap:8px}.cstop b{font-size:17px}.cstop input{width:100%}
+#cRooms{overflow-y:auto;padding:0 6px 12px;display:grid;align-content:start;gap:1px}
+.cgrp{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:12px 10px 4px}
+.croom{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:9px;font:inherit;font-size:14.5px;color:var(--ink);cursor:pointer;min-height:38px}
+.croom:hover{background:color-mix(in srgb,var(--pri) 7%,transparent)}.croom.on{background:var(--pri);color:#fff}
+.croom .rn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.croom.unr .rn{font-weight:700}
+.rb{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--hot);color:#fff;font-size:12px;display:grid;place-items:center}.rb.at{background:#d92d20}
+.pdot{width:8px;height:8px;border-radius:50%;background:var(--gry);flex:none}.pdot.on{background:var(--grn)}
+.cmain,.cthread{display:flex;flex-direction:column;min-height:0;min-width:0}
+.cthread{border-left:1px solid var(--line);background:var(--panel)}
+.chead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);min-height:56px}
+.ctit{flex:1;min-width:0;display:grid}.ctit b{font-size:16px}.ctit small{color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cback{display:none;border:0;background:none;font-size:28px;line-height:1;padding:0 6px;color:var(--pri);cursor:pointer}
+.cpinned{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--brass) 8%,#fff);max-height:160px;overflow:auto;display:grid}
+.cpin{border:0;background:none;text-align:left;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer;border-top:1px solid var(--line)}.cpin:first-child{border-top:0}
+.clist{flex:1;overflow-y:auto;padding:8px 6px 12px;overscroll-behavior:contain}
+.cday{display:flex;align-items:center;gap:10px;margin:14px 8px 6px;color:var(--mute);font-size:12px}.cday::before,.cday::after{content:"";flex:1;border-top:1px solid var(--line)}
+.cm{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;padding:7px 10px;border-radius:10px}
+.cm:hover,.cm.sel{background:var(--panel2)}.cm.ment{background:color-mix(in srgb,var(--brass) 10%,transparent)}.cm.flash{animation:cflash 1.6s}
+@keyframes cflash{0%,40%{background:color-mix(in srgb,var(--pri) 18%,transparent)}}
+.av{width:36px;height:36px;border-radius:10px;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.cb{min-width:0;display:grid;gap:4px;justify-items:start}
+.ch{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.ch b{font-size:14.5px}.ch small{color:var(--mute);font-size:12px}.pinmark{color:var(--brass)!important}
+.ct{font-size:14.5px;line-height:1.5;overflow-wrap:anywhere;white-space:normal}.ct a{color:var(--pri)}.ct.gone{color:var(--mute);font-style:italic}
+.men{color:var(--pri);background:color-mix(in srgb,var(--pri) 10%,transparent);border-radius:4px;padding:0 3px;font-weight:600}.men.me{color:#fff;background:var(--hot)}
+.ctag{border:1px solid var(--line);background:var(--panel2);border-radius:20px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.cfile{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;font:inherit;cursor:pointer;max-width:100%;text-align:left}
+.cfile span:first-child{font-size:22px}.cfile b{display:block;font-size:14px;overflow-wrap:anywhere}.cfile small{color:var(--mute);font-size:12px}
+.cimgw{display:block;max-width:min(320px,100%)}.cimgw img{display:block;max-width:100%;max-height:240px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);min-width:80px;min-height:60px;object-fit:cover}
+.creact{display:flex;gap:4px;flex-wrap:wrap}.creact button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:2px 8px;font:inherit;font-size:13px;cursor:pointer}.creact button.on{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 10%,#fff)}
+.crep{border:0;background:none;color:var(--pri);font:inherit;font-size:13px;font-weight:600;padding:2px 0;cursor:pointer}
+.cact{position:absolute;top:-14px;right:10px;display:none;gap:2px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:2px;box-shadow:0 6px 16px -8px rgba(13,27,54,.35)}
+.cact button{border:0;background:none;width:32px;height:30px;border-radius:7px;cursor:pointer;font-size:15px}.cact button:hover{background:var(--panel2)}
+@media(hover:hover){.cm:hover .cact{display:flex}}.cm.sel .cact{display:flex}
+.appr{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:10px;padding:8px 12px;background:color-mix(in srgb,var(--brass) 7%,#fff)}
+.appr.approved{border-left-color:var(--grn);background:color-mix(in srgb,var(--grn) 7%,#fff)}.appr.approved b{color:var(--grn)}
+.appr.declined{border-left-color:var(--hot2);background:color-mix(in srgb,var(--hot) 7%,#fff)}.appr.declined b{color:var(--hot2)}
+.appr small{color:var(--mute)}.aacts{display:flex;gap:6px}
+.cedit{width:100%;display:grid;gap:6px}.cedit textarea{width:100%;font:inherit}
+.ccomp{border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:8px;background:var(--panel)}
+.capprn{margin:0;font-size:12.5px}
+.crow{display:flex;gap:6px;align-items:flex-end}.crow textarea{flex:1;min-width:0;resize:none;font:inherit;font-size:16px;line-height:1.4;min-height:42px;height:42px;max-height:160px;padding:9px 12px;border-radius:12px}
+body:has(#v-messages.on) main{padding-bottom:12px}
+.ci{border:1px solid var(--line);background:var(--panel2);width:40px;height:40px;border-radius:12px;cursor:pointer;font-size:17px;flex:none}
+.cchips{display:flex;gap:6px;flex-wrap:wrap}.chip2{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:16px;padding:3px 4px 3px 10px;font-size:13px;background:var(--panel2);max-width:100%}
+.chip2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip2 button{border:0;background:none;font-size:17px;line-height:1;cursor:pointer;color:var(--mute);width:24px;height:24px}
+.ctagrow input{width:100%}
+.cmen{position:fixed;z-index:60;display:none;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px -12px rgba(13,27,54,.4);padding:4px}.cmen.on{display:grid}
+.cmen button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font:inherit;cursor:pointer}.cmen button:hover,.cmen button:first-child{background:var(--panel2)}.cmen small{color:var(--mute)}
+.crpick{position:fixed;z-index:60;display:none;gap:2px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;box-shadow:0 10px 30px -12px rgba(13,27,54,.4)}.crpick.on{display:flex}
+.crpick button{border:0;background:none;font-size:22px;width:40px;height:40px;border-radius:10px;cursor:pointer}.crpick button:hover{background:var(--panel2)}
+.csearch{padding:10px 12px;font-size:14px}.chit{display:grid;gap:2px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 12px;font:inherit;cursor:pointer}.chit small{color:var(--mute)}.chit:hover{background:var(--panel2)}
+.cempty{display:grid;place-items:center;text-align:center;height:100%;color:var(--mute);padding:30px}.cempty b{color:var(--ink);font-size:17px}
+.user .ico b.at{background:#d92d20}
+.btn.warn{border-color:var(--hot);color:var(--hot2)}
+@media(max-width:760px){
+ #v-messages{padding-top:0}#v-messages+*{}
+ .chat,.chat.th{grid-template-columns:minmax(0,1fr);height:calc(100dvh - var(--hdr,120px) - 50px);min-height:380px;border-radius:12px}
+ .chat .cmain{display:none}.chat.inroom .cmain{display:flex}.chat.inroom .cside{display:none}
+ .cback{display:block}
+ .cthread{position:fixed;inset:0;z-index:55;border:0}
+ .cm{grid-template-columns:32px minmax(0,1fr);padding:7px 6px}.av{width:32px;height:32px;font-size:12px}
+ .cact{top:auto;bottom:-14px;right:6px}
+}
+
 /* ===== Theme: professional light with vibrant accents ===== */
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;
 --bg:#f3f6fb;--panel:#ffffff;--panel2:#f6f8fc;--ink:#0f1b2d;--mute:#5d6b7e;--line:#e1e7f0;
@@ -353,7 +424,7 @@ table th{background:var(--panel2)}
 <header><div class="wrap bar">
   <div class="brand"><i></i>Metals Sales Desk</div>
   <nav id="nav" aria-label="Sections"><a href="#home" data-sec="home">Home<b id="alN"></b></a><a href="#companies" data-sec="sales">Sales<b id="fuN"></b></a><a href="#loads" data-sec="loads">Loads</a><a href="#performance" data-sec="reports">Reports</a></nav>
-  <div class="user"><a class="ico" href="#mail" data-sec="mail" aria-label="Desk mail" title="Desk mail"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><b id="msgN"></b></a><a class="ico ops" href="#team" data-sec="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><span class="me"><b id="meName"></b><span class="role" id="meRole"></span></span><button class="link" id="pwBtn" type="button">Password</button><button class="link" id="switch" type="button">Sign out</button><span id="navDash" hidden></span></div>
+  <div class="user"><a class="ico" href="#chat" data-sec="mail" aria-label="Team chat" title="Team chat"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><b id="msgN"></b></a><a class="ico ops" href="#team" data-sec="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><span class="me"><b id="meName"></b><span class="role" id="meRole"></span></span><button class="link" id="pwBtn" type="button">Password</button><button class="link" id="switch" type="button">Sign out</button><span id="navDash" hidden></span></div>
 </div><nav class="wrap subnav" id="subnav" aria-label="Pages" hidden></nav></header>
 <main class="wrap">
 <div class="banner" id="banner"></div>
@@ -426,7 +497,7 @@ table th{background:var(--panel2)}
       <label class="fl">Margin <b id="qMarginV" class="qv"></b><input id="qMargin" type="range" min="0" max="40" step="1" value="15"></label>
       <div class="qout" id="qOut"></div>
       <label class="fl">Note for the shipper (optional)<input id="qNote" maxlength="600" placeholder="e.g. Driver will need 2 hours to tarp"></label>
-      <div class="qacts"><button class="btn pri" type="button" id="qSave">Save quote</button><button class="btn" type="button" id="qPrint">Quote sheet (PDF)</button><button class="btn" type="button" id="qMail">Email the quote</button><button class="btn" type="button" id="qPost">Copy load board post</button></div>
+      <div class="qacts"><button class="btn pri" type="button" id="qSave">Save quote</button><button class="btn" type="button" id="qPrint">Quote sheet (PDF)</button><button class="btn" type="button" id="qMail">Email the quote</button><button class="btn" type="button" id="qPost">Copy load board post</button><button class="btn warn" type="button" id="qAsk" hidden>Ask for approval</button></div>
     </div>
   </div>
   <div class="card"><h2>Recent quotes</h2><div id="qRecent"></div></div>
@@ -450,16 +521,24 @@ table th{background:var(--panel2)}
 </section>
 
 <section class="view" id="v-messages">
-  <div class="head"><div><h1>Desk mail</h1><p>Messages between sales and operations, kept with the leads they're about.</p></div></div>
-  <div class="msgs">
-    <form class="card" id="mForm"><h2>New message</h2>
-      <label class="fl">To<select id="mTo"></select></label>
-      <label class="fl">About a lead (optional)<select id="mLead"></select></label>
-      <label class="fl">Message<textarea id="mBody" maxlength="2000" rows="5" placeholder="Question, update or request"></textarea></label>
-      <div class="acts"><button class="btn pri" id="mSend" type="submit">Send</button></div>
-    </form>
-    <div class="mlist" id="mList"></div>
+  <div class="chat" id="chat">
+    <aside class="cside"><div class="cstop"><b>Team chat</b><input type="search" id="cSearch" placeholder="Search messages" aria-label="Search messages"></div><nav id="cRooms" aria-label="Rooms and people"></nav></aside>
+    <div class="cmain">
+      <div class="chead"><button type="button" class="cback" id="cBack" aria-label="All rooms">‹</button><div class="ctit"><b id="cTitle"></b><small id="cSub"></small></div><button type="button" class="btn" id="cPins" hidden>📌 <span id="cPinN"></span> pinned</button></div>
+      <div class="cpinned" id="cPinned" hidden></div>
+      <div class="clist" id="cList" aria-live="polite"></div>
+      <form class="ccomp" id="cForm">
+        <p class="sub capprn" id="cApprNote" hidden>Messages here go to management as approval requests. They answer with Approve or Decline.</p>
+        <div class="cchips" id="cChips" hidden><span class="chip2" id="cLeadChip" hidden><span></span><button type="button" id="cLeadX" aria-label="Remove company">×</button></span><span class="chip2" id="cFileChip" hidden><span></span><button type="button" id="cFileX" aria-label="Remove file">×</button></span></div>
+        <div class="ctagrow" id="cTagRow" hidden><input id="cTagIn" list="cCoList" placeholder="Type a company name" aria-label="Tag a company"><datalist id="cCoList"></datalist></div>
+        <div class="crow"><button type="button" class="ci" id="cAttach" title="Attach a file or photo" aria-label="Attach a file">📎</button><button type="button" class="ci" id="cTagBtn" title="Tag a company" aria-label="Tag a company">🏢</button><textarea id="cBody" rows="1" maxlength="4000" placeholder="Message"></textarea><button class="btn pri" id="cSend" type="submit">Send</button></div>
+        <input type="file" id="cFile" hidden accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.heic,.txt,.csv,.xls,.xlsx,.doc,.docx,image/*,application/pdf">
+      </form>
+    </div>
+    <div class="cthread" id="cThread" hidden><div class="chead"><div class="ctit"><b>Replies</b></div><button type="button" class="btn" id="thClose">Close</button></div><div class="clist" id="thList"></div>
+      <form class="ccomp" id="thForm"><div class="crow"><textarea id="thBody" rows="1" maxlength="4000" placeholder="Reply"></textarea><button class="btn pri" id="thSend" type="submit">Reply</button></div></form></div>
   </div>
+  <div class="cmen" id="cMention" role="listbox"></div><div class="crpick" id="cRpick"></div>
 </section>
 
 <section class="view" id="v-analysis">
@@ -521,7 +600,7 @@ table th{background:var(--panel2)}
 </section>
 
 <section class="view" id="v-team">
-  <div class="head"><div><h1>Team and logins</h1><p>Who can sign in and what they see. Sales reps see only their own numbers, the leads, their follow-ups, desk mail and templates. Operations sees everything. Add someone to get a username and a one-time setup code to give them. They use it once to choose their own password. If someone forgets their password, give them a new setup code.</p></div></div>
+  <div class="head"><div><h1>Team and logins</h1><p>Who can sign in and what they see. Sales reps see only their own numbers, the leads, their follow-ups, team chat and templates. Operations sees everything. Add someone to get a username and a one-time setup code to give them. They use it once to choose their own password. If someone forgets their password, give them a new setup code.</p></div></div>
   <div class="banner" id="codeBox" style="display:none"></div><div class="people" id="people"></div>
   <div class="card" style="margin-top:16px"><h3>Add someone</h3><div class="tools" style="margin-top:10px"><input id="newName" placeholder="Full name" maxlength="40" aria-label="Full name"><input id="newUser" placeholder="Username (e.g. jsmith)" maxlength="30" autocapitalize="none" spellcheck="false" aria-label="Username"><select id="newRole" aria-label="Role"><option value="rep">Sales rep</option><option value="ops">Operations</option></select><button class="btn pri" id="addP" type="button">Add</button></div></div>
   
@@ -549,7 +628,7 @@ table th{background:var(--panel2)}
   <div class="voice"><button class="btn" type="button" id="vMic" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span> Speak</span></button><button class="btn" type="button" id="vFill">Fill in from notes</button><span id="vStat"></span></div>
   <p class="sub" id="vTip" style="margin:0">Tip: tap your phone keyboard's microphone to talk instead of typing, then press "Fill in from notes". The app picks out the outcome, follow-up date and dollar amount.</p>
   <div class="err" id="fErr" role="alert"></div>
-  <div class="acts"><button class="btn" type="button" id="askOps">Message operations</button><button class="btn pri" type="submit" id="save">Save log</button></div>
+  <div class="acts"><button class="btn" type="button" id="askOps">Discuss in team chat</button><button class="btn pri" type="submit" id="save">Save log</button></div>
   </div>
   <div class="pane" data-pane="contacts"><p class="sub">Everyone you deal with at this company.</p><div id="dCts"></div>
       <div class="addrow"><input id="ctName" maxlength="80" placeholder="Name" aria-label="Contact name"><input id="ctTitle" maxlength="80" placeholder="Title" aria-label="Title"><input id="ctPhone" maxlength="30" inputmode="tel" placeholder="Phone" aria-label="Phone"><input id="ctEmail" maxlength="120" type="email" placeholder="Email" aria-label="Email"><button class="btn" type="button" id="ctAdd">Add contact</button></div></div>
@@ -643,7 +722,7 @@ const alertHTML=A=>A.map(a=>`<div class="al ${a.sev}"><i></i><div><b>${esc(a.t)}
 function initLeadUI(){
 const st=[...new Set(LEADS.map(l=>l.s))].sort();$("#fState").innerHTML='<option value="">All states</option>'+st.map(s=>`<option>${esc(s)}</option>`).join("");
 const ty=[...new Set(LEADS.map(l=>l.t))].sort();$("#fStage").innerHTML='<option value="">Any stage</option>'+STAGES.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join("");$("#fType").innerHTML='<option value="">All types</option>'+ty.map(s=>`<option>${esc(s)}</option>`).join("");
-$("#mLead").innerHTML='<option value="">No lead</option>'+LEADS.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(l=>`<option value="${esc(l.id)}">${esc(l.n)} · ${esc(l.c)}, ${esc(l.s)}</option>`).join("");}
+}
 function countUp(el,to,fmt){if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=fmt(to);return}const t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/900);el.textContent=fmt(to*(1-(1-p)**3));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 
 function dash(){
@@ -762,17 +841,18 @@ const mapLog=v=>({id:v.id,lead:v.lead,rep:v.rep,ch:v.ch,out:v.out,note:v.note||"
 let lastSig=0;
 async function pageAll(make){let out=[];for(let i=0;i<20000;i+=1000){const {data,error}=await make().range(i,i+999);if(error)return {error,data:out};out=out.concat(data||[]);if(!data||data.length<1000)break}return {data:out}}
 async function loadAll(first){
-  const q=[sb.from("desk_people").select("id,user_id,username,name,role,target,phone,active").order("created_at"),sb.from("desk_kv").select("key,value"),pageAll(()=>sb.from("desk_logs").select("*").order("at",{ascending:false})),sb.from("desk_msgs").select("*").order("at",{ascending:false}).limit(500),sb.from("desk_presence").select("*"),sb.from("desk_accounts").select("*"),sb.from("desk_contacts").select("*").order("created_at"),pageAll(()=>sb.from("desk_loads").select("*").order("created_at",{ascending:false})),sb.from("desk_tasks").select("*").order("created_at").limit(5000)];
+  const q=[sb.from("desk_people").select("id,user_id,username,name,role,target,phone,active").order("created_at"),sb.from("desk_kv").select("key,value"),pageAll(()=>sb.from("desk_logs").select("*").order("at",{ascending:false})),sb.from("desk_msgs").select("*").order("at",{ascending:false}).limit(2000),sb.from("desk_presence").select("*"),sb.from("desk_accounts").select("*"),sb.from("desk_contacts").select("*").order("created_at"),pageAll(()=>sb.from("desk_loads").select("*").order("created_at",{ascending:false})),sb.from("desk_tasks").select("*").order("created_at").limit(5000)];
   q.push(first?pageAll(()=>sb.from("desk_leads").select("id,data").order("id")):sb.from("desk_leads").select("id,data").like("id","N%"));
   const [P,K,G,M,R,A,C,LO,T,LD]=await Promise.all(q);
   if(P.error)throw P.error;
-  let sig=0;const raw=JSON.stringify([P.data,K.data,G.data,M.data,R.data,A.data,C.data,LO.data,T.data,first?0:LD.data]);for(let i=0;i<raw.length;i++)sig=(sig*31+raw.charCodeAt(i))|0;const changed=sig!==lastSig;lastSig=sig;
+  let sig=0;const raw=JSON.stringify([P.data,K.data,G.data,M.data,R.data,A.data,C.data,LO.data,T.data,first?0:LD.data]);for(let i=0;i<raw.length;i++)sig=(sig*31+raw.charCodeAt(i))|0;let changed=sig!==lastSig;lastSig=sig;
   team.people=(P.data||[]).map(mapPerson);
   const kv=Object.fromEntries((K.data||[]).map(r=>[r.key,r.value]));team.settings={idle:1,target:20,views:80,company:"",...(kv.settings||{})};tpls=cleanTpl(kv.templates||null);
   real=(G.data||[]).map(mapLog);
-  msgs=(M.data||[]).map(m=>({id:m.id,from:m.from_id,to:m.to_key,lead:m.lead||"",body:m.body,at:Date.parse(m.at)}));
+  msgs=(M.data||[]).map(mapMsg);
   for(const r of R.data||[]){presence[r.person]=Date.parse(r.at);viewsMap[r.person]={day:r.view_day||"",n:r.views||0}}
   crmApply(A.data,C.data,LO.data,T.data);
+  {const RX=await sb.from("desk_reacts").select("msg,person,emoji");if(!RX.error){const rs=JSON.stringify(RX.data||[]);if(rs!==reactSig){reactSig=rs;reacts=RX.data||[];changed=true}}}
   if(!first&&LD.data){let add=0;for(const r of LD.data)if(!byId[r.id]){addLeadLocal(r.id,r.data);add++}if(add)initLeadUI()}
   if(first){LEADS=(LD.data||[]).map(r=>({...r.data,id:r.id})).sort((a,b)=>a.id<b.id?-1:1);byId=Object.fromEntries(LEADS.map(l=>[l.id,l]));initLeadUI();sample=buildSample()}
   return changed;
@@ -822,9 +902,9 @@ function signIn(p){
   document.querySelectorAll(".ops").forEach(e=>e.style.display=isOps()?"":"none");
   
   sb.rpc("desk_touch",{add_views:0}).then(()=>{presence[p.id]=Date.now()});
-  fillFu();fillARep();fillLRep();watermark();route();
+  fillFu();fillARep();fillLRep();watermark();route();chatStart();
 }
-async function signOut(){try{flushViews()}catch(e){}clearInterval(window.__poll);await sb.auth.signOut();me=null;location.hash="";document.querySelectorAll(".view").forEach(s=>s.classList.remove("on"));loginForm("login")}
+async function signOut(){try{flushViews()}catch(e){}clearInterval(window.__poll);chatStop();await sb.auth.signOut();me=null;location.hash="";document.querySelectorAll(".view").forEach(s=>s.classList.remove("on"));loginForm("login")}
 function pwDialog(){gate(`<h2>Change password</h2><form id="pwForm" class="pick"><label class="fl">New password (8 or more characters)<input id="pw1" type="password" autocomplete="new-password" maxlength="72"></label><label class="fl">Type it again<input id="pw2" type="password" autocomplete="new-password" maxlength="72"></label><div class="err" id="pwErr"></div><button class="btn pri" type="submit" style="justify-content:center;min-height:48px">Save password</button></form><button class="link" type="button" id="pwX">Cancel</button>`);
   $("#pwX").onclick=()=>{$("#gate").hidden=true};
   $("#pwForm").onsubmit=async e=>{e.preventDefault();const a=$("#pw1").value;if(a.length<8){$("#pwErr").textContent="At least 8 characters.";return}if(a!==$("#pw2").value){$("#pwErr").textContent="The two passwords don't match.";return}
@@ -832,8 +912,8 @@ function pwDialog(){gate(`<h2>Change password</h2><form id="pwForm" class="pick"
 
 
 // ---------- layout: sections, sub-pages, home ----------
-const ROUTES={home:["v-home","home"],companies:["v-leads","sales"],pipeline:["v-pipeline","sales"],quotes:["v-quotes","sales"],followups:["v-followups","sales"],templates:["v-templates","sales"],loads:["v-loads","loads"],performance:["v-dashboard","reports"],analysis:["v-analysis","reports"],report:["v-report","reports",1],mail:["v-messages","mail"],team:["v-team","settings",1],goals:["v-alerts","settings",1],company:["v-company","settings",1]};
-const ALIAS={dashboard:"home",leads:"companies",messages:"mail",alerts:"home"};
+const ROUTES={home:["v-home","home"],companies:["v-leads","sales"],pipeline:["v-pipeline","sales"],quotes:["v-quotes","sales"],followups:["v-followups","sales"],templates:["v-templates","sales"],loads:["v-loads","loads"],performance:["v-dashboard","reports"],analysis:["v-analysis","reports"],report:["v-report","reports",1],chat:["v-messages","mail"],team:["v-team","settings",1],goals:["v-alerts","settings",1],company:["v-company","settings",1]};
+const ALIAS={dashboard:"home",leads:"companies",messages:"chat",mail:"chat",alerts:"home"};
 const SUB={sales:[["companies","Companies"],["pipeline","Pipeline"],["quotes","Quotes"],["followups","Follow-ups"],["templates","Templates"]],reports:[["performance","Performance"],["analysis","Analysis"],["report","Daily report",1]],settings:[["team","Team and logins"],["goals","Goals and alerts"],["company","Company info"]]};
 let curRoute="home";
 function route(){if(!me)return;let v=(location.hash||"#home").slice(1);if(ALIAS[v]){v=ALIAS[v];history.replaceState(null,"","#"+v)}
@@ -869,7 +949,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("#dlg [data-tab]"
 function render(){if(!me)return;
   if(team.people.some(p=>p.id===me.id))me=team.people.find(p=>p.id===me.id);
   fuView();if(isOps()){const n=teamAlerts().filter(a=>a.sev==="high").length;$("#alN").textContent=n?String(n):""}
-  const v=document.querySelector(".view.on")?.id;VIEWS[v]?.();const u=unread();$("#msgN").textContent=u?String(u):"";if($("#fuN2"))$("#fuN2").textContent=$("#fuN").textContent}
+  const v=document.querySelector(".view.on")?.id;VIEWS[v]?.();const u=unread();$("#msgN").textContent=u?String(u):"";$("#msgN").classList.toggle("at",anyMention());if($("#fuN2"))$("#fuN2").textContent=$("#fuN").textContent}
 
 document.addEventListener("click",e=>{
   const b=e.target.closest(".btn,.seg button,.pick button");if(b){const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height);const s=document.createElement("span");s.className="rip";s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),600)}
@@ -968,27 +1048,163 @@ function setupSpeech(){const SR=window.SpeechRecognition||window.webkitSpeechRec
   $("#dlg").addEventListener("close",()=>{if(dictOn)rec?.stop()})}
 setupSpeech();
 
-// ---------- desk mail ----------
 let msgs=[];
-const toLabel=t=>t==="ops"?"Operations":t==="sales"?"Sales team":repName(t);
-const mine=m=>m.from===me.id||m.to===me.id||(m.to==="ops"&&isOps())||(m.to==="sales"&&me.role==="rep");
-const lastRead=()=>+ls.get("msd.read."+me?.id,0);
-function unread(){return me?msgs.filter(m=>mine(m)&&m.from!==me.id&&m.at>lastRead()).length:0}
-function msgView(){
-  const keepTo=$("#mTo").value;$("#mTo").innerHTML=`<option value="ops">Operations</option><option value="sales">Sales team</option>`+team.people.filter(p=>p.id!==me.id).map(p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`).join("");
-  if(keepTo&&[...$("#mTo").options].some(o=>o.value===keepTo))$("#mTo").value=keepTo;else if(!isOps())$("#mTo").value="ops";
-  const M=msgs.filter(mine).sort((a,b)=>b.at-a.at);const lr=lastRead();
-  $("#mList").innerHTML=M.map(m=>{const l=byId[m.lead];return `<div class="msg${m.from===me.id?" out":""}${m.from!==me.id&&m.at>lr?" new":""}"><div class="mh"><b>${esc(repName(m.from))}</b> to ${esc(toLabel(m.to))}<small>${ago(m.at)}</small></div>${l?`<button type="button" class="tag" data-open="${esc(l.id)}">${esc(l.n)}</button>`:""}<p>${esc(m.body)}</p>${m.from!==me.id?`<button class="link" type="button" data-reply="${esc(m.from)}" data-rlead="${esc(m.lead||"")}">Reply</button>`:""}</div>`}).join("")||'<div class="empty">No messages yet. Ask operations a question about a lead, or send the team an update.</div>';
-  ls.set("msd.read."+me.id,Date.now());$("#msgN").textContent="";
-}
-$("#mForm").addEventListener("submit",async e=>{e.preventDefault();const body=$("#mBody").value.trim().slice(0,2000);if(!body)return;
-  const m={from:me.id,to:$("#mTo").value,lead:$("#mLead").value,body,at:Date.now()};$("#mSend").disabled=true;
-  try{const {data,error}=await sb.from("desk_msgs").insert({from_id:me.id,to_key:m.to,lead:m.lead||null,body}).select().single();if(error)throw error;
-    msgs.unshift({id:data.id,from:data.from_id,to:data.to_key,lead:data.lead||"",body:data.body,at:Date.parse(data.at)});
-    $("#mBody").value="";$("#mLead").value="";toast("Sent to "+toLabel(m.to));msgView()}catch(err){toast("Couldn't send. Try again.")}
-  $("#mSend").disabled=false});
-document.addEventListener("click",e=>{const r=e.target.closest("[data-reply]");if(r){$("#mTo").value=r.dataset.reply;$("#mLead").value=r.dataset.rlead;$("#mBody").focus();return}
-  if(e.target.closest("#askOps")){const id=cur?.id;$("#dlg").close();location.hash="#mail";setTimeout(()=>{$("#mTo").value=isOps()?$("#mTo").value:"ops";$("#mLead").value=id||"";$("#mBody").focus()},50)}});
+// ---------- team chat: rooms, direct messages, replies, mentions, reactions, pins, files, approvals ----------
+const ROOMS=[["all","Everyone","Company news and quick questions"],["sales","Sales","Sales team talk"],["approvals","Approvals","Ask management to approve a rate or terms"],["ops","Management","Operations only"]];
+const RKEYS=ROOMS.map(r=>r[0]);const EMOJI=["👍","✅","👀","🙏","❗","😂"];
+const FILE_OK=/^(application\/pdf|image\/(jpeg|png|gif|webp|heic)|text\/(plain|csv)|application\/vnd\.ms-excel|application\/vnd\.openxmlformats-officedocument\.(spreadsheetml\.sheet|wordprocessingml\.document)|application\/msword)$/;
+let chatOpened=false,reacts=[],reactSig="",chatRoom="",chatThread=null,chatLead="",chatFile=null,chatQ="",chatChan=null,chatSeen=null,chatSig="",chatEdit=null,chatSel=null,chatPins=false;
+const mapMsg=m=>({id:m.id,from:m.from_id,to:m.to_key,lead:m.lead||"",body:m.body||"",at:Date.parse(m.at),parent:m.parent||null,edited:!!m.edited_at,deleted:!!m.deleted,kind:m.kind||"msg",status:m.status||"",decidedBy:m.decided_by||"",decidedAt:m.decided_at?Date.parse(m.decided_at):0,pinned:!!m.pinned,mentions:m.mentions||[],file:m.file_path?{path:m.file_path,name:m.file_name||"file",type:m.file_type||"",size:m.file_size||0}:null});
+const roomOf=m=>RKEYS.includes(m.to)?m.to:"dm:"+(m.from===me.id?m.to:m.from);
+const roomTo=k=>k.startsWith("dm:")?k.slice(3):k;
+const roomOk=k=>k.startsWith("dm:")?team.people.some(p=>p.id===k.slice(3)&&!p.off&&p.id!==me.id):k!=="ops"||isOps();
+const roomName=k=>k.startsWith("dm:")?repName(k.slice(3)):(ROOMS.find(r=>r[0]===k)||[,k])[1];
+const roomLabel=k=>k.startsWith("dm:")?repName(k.slice(3)):"# "+roomName(k);
+const readKey=k=>"msd.r."+me.id+"."+k;
+const lastReadIn=k=>+ls.get(readKey(k),+ls.get("msd.read."+me.id,0));
+const markRead=k=>ls.set(readKey(k),Date.now());
+const visibleMsgs=()=>msgs.filter(m=>roomOk(roomOf(m)));
+function unreadIn(k){const lr=lastReadIn(k);return msgs.filter(m=>!m.deleted&&m.from!==me.id&&m.at>lr&&roomOf(m)===k).length}
+function mentionIn(k){const lr=lastReadIn(k);return msgs.some(m=>!m.deleted&&m.from!==me.id&&m.at>lr&&roomOf(m)===k&&m.mentions.includes(me.id))}
+function chatRooms(){const R=ROOMS.filter(r=>roomOk(r[0])).map(r=>r[0]);const P=team.people.filter(p=>!p.off&&p.id!==me.id).map(p=>"dm:"+p.id);return R.concat(P)}
+function unread(){if(!me)return 0;return chatRooms().reduce((s,k)=>s+unreadIn(k),0)}
+function anyMention(){return me?chatRooms().some(mentionIn):false}
+const initials=n=>String(n||"?").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+const avColor=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return `hsl(${Math.abs(h)%360} 55% 45%)`};
+const fsize=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
+const tShort=t=>new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+function dayLabel(t){const d=new Date(t),n=new Date();const k=x=>x.toDateString();if(k(d)===k(n))return"Today";const y=new Date(n);y.setDate(n.getDate()-1);if(k(d)===k(y))return"Yesterday";return d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}
+function fmtBody(s){let h=esc(s);h=h.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+  h=h.replace(/(^|[\s(])@([a-z0-9._-]{2,30})/g,(x,a,u)=>{const p=team.people.find(q=>q.username===u);return p?`${a}<b class="men${p.id===me.id?" me":""}" title="${esc(p.n)}">@${esc(p.n.split(" ")[0])}</b>`:x});return h.replace(/\n/g,"<br>")}
+function mentionIds(s){const ids=new Set();for(const x of s.matchAll(/(^|[\s(])@([a-z0-9._-]{2,30})/g)){const p=team.people.find(q=>q.username===x[2]&&!q.off);if(p&&p.id!==me.id)ids.add(p.id)}return [...ids]}
+// ----- file links (private, signed for one hour) -----
+const urlCache={};
+async function fileUrl(path){const c=urlCache[path];if(c&&c.exp>Date.now())return c.url;const {data,error}=await sb.storage.from("desk-files").createSignedUrl(path,3600);if(error)throw error;urlCache[path]={url:data.signedUrl,exp:Date.now()+3300e3};return data.signedUrl}
+function fillImages(root){root.querySelectorAll("img[data-img]:not([src])").forEach(async im=>{try{im.src=await fileUrl(im.dataset.img)}catch(e){im.replaceWith(Object.assign(document.createElement("span"),{className:"sub",textContent:"Picture not available"}))}})}
+// ----- one message -----
+function msgHTML(m,inThread){const own=m.from===me.id,l=byId[m.lead];const R={};for(const r of reacts)if(r.msg===m.id){(R[r.emoji]??=[]).push(r.person)}
+  const replies=inThread?[]:msgs.filter(x=>x.parent===m.id&&!x.deleted);
+  if(m.deleted)return `<div class="cm del" id="m-${esc(m.id)}"><div class="av" style="background:#aab5c4">${esc(initials(repName(m.from)))}</div><div class="cb"><div class="ch"><b>${esc(repName(m.from))}</b><small>${tShort(m.at)}</small></div><div class="ct gone">This message was deleted.</div>${replies.length?`<button type="button" class="crep" data-thread="${esc(m.id)}">${replies.length} repl${replies.length===1?"y":"ies"}</button>`:""}</div></div>`;
+  const f=m.file;const img=f&&/^image\/(jpeg|png|gif|webp)$/.test(f.type);
+  const appr=m.kind==="approval"?`<div class="appr ${m.status}"><b>${m.status==="approved"?"Approved":m.status==="declined"?"Declined":"Waiting for approval"}</b>${m.status!=="pending"&&m.decidedBy?`<small>by ${esc(repName(m.decidedBy))} · ${ago(m.decidedAt)}</small>`:""}${m.status==="pending"&&isOps()?`<span class="aacts"><button type="button" class="btn pri" data-decide="approved" data-mid="${esc(m.id)}">Approve</button><button type="button" class="btn" data-decide="declined" data-mid="${esc(m.id)}">Decline</button></span>`:""}</div>`:"";
+  const acts=`<div class="cact" role="toolbar" aria-label="Message actions"><button type="button" title="React" data-rpick="${esc(m.id)}">☺</button>${inThread?"":`<button type="button" title="Reply" data-thread="${esc(m.id)}">↩</button>`}${!m.parent?`<button type="button" title="${m.pinned?"Unpin":"Pin to the top"}" data-pin="${esc(m.id)}">${m.pinned?"📍":"📌"}</button>`:""}${own?`<button type="button" title="Edit" data-edit="${esc(m.id)}">✎</button>`:""}${own||isOps()?`<button type="button" title="Delete" data-del="${esc(m.id)}">🗑</button>`:""}</div>`;
+  const body=chatEdit===m.id?`<div class="cedit"><textarea id="eBody" maxlength="4000" rows="3">${esc(m.body)}</textarea><div class="row-btns"><button type="button" class="btn pri" data-esave="${esc(m.id)}">Save</button><button type="button" class="btn" data-ecancel>Cancel</button></div></div>`:(m.body?`<div class="ct">${fmtBody(m.body)}</div>`:"");
+  return `<div class="cm${own?" own":""}${m.mentions.includes(me.id)?" ment":""}${chatSel===m.id?" sel":""}" id="m-${esc(m.id)}" data-mid="${esc(m.id)}"><div class="av" style="background:${avColor(m.from)}">${esc(initials(repName(m.from)))}</div><div class="cb">
+    <div class="ch"><b>${esc(repName(m.from))}</b><small>${tShort(m.at)}</small>${m.edited?'<small>(edited)</small>':""}${m.pinned?'<small class="pinmark">📌 pinned</small>':""}</div>${appr}${body}
+    ${l?`<button type="button" class="ctag" data-open="${esc(l.id)}">🏢 ${esc(l.n)}</button>`:""}
+    ${f?(img?`<a class="cimgw" href="#" data-file="${esc(f.path)}"><img data-img="${esc(f.path)}" alt="${esc(f.name)}" loading="lazy"></a>`:`<button type="button" class="cfile" data-file="${esc(f.path)}"><span>📄</span><span><b>${esc(f.name)}</b><small>${fsize(f.size)}</small></span></button>`):""}
+    ${Object.keys(R).length?`<div class="creact">${EMOJI.filter(e=>R[e]).map(e=>`<button type="button" class="${R[e].includes(me.id)?"on":""}" data-react="${e}" data-mid="${esc(m.id)}" title="${esc(R[e].map(repName).join(", "))}">${e} ${R[e].length}</button>`).join("")}</div>`:""}
+    ${replies.length?`<button type="button" class="crep" data-thread="${esc(m.id)}">${replies.length} repl${replies.length===1?"y":"ies"} · last ${ago(Math.max(...replies.map(r=>r.at)))}</button>`:""}
+  </div>${acts}</div>`}
+function listHTML(M,inThread){let out="",day="",prev=null;for(const m of M){const d=dayLabel(m.at);if(d!==day&&!inThread){out+=`<div class="cday"><span>${d}</span></div>`;day=d;prev=null}
+  out+=msgHTML(m,inThread);prev=m}return out}
+// ----- the page -----
+function roomsHTML(){const q=x=>x;const R=ROOMS.filter(r=>roomOk(r[0]));const P=team.people.filter(p=>!p.off&&p.id!==me.id);
+  const item=(k,label,sub,dot)=>{const u=unreadIn(k),mn=mentionIn(k);return `<button type="button" class="croom${k===chatRoom?" on":""}${u?" unr":""}" data-room="${esc(k)}">${dot??""}<span class="rn">${label}</span>${mn?'<b class="rb at">@</b>':""}${u?`<b class="rb">${u}</b>`:""}${sub?`<small>${esc(sub)}</small>`:""}</button>`};
+  return `<div class="cgrp">Rooms</div>${R.map(r=>item(r[0],"# "+esc(r[1]))).join("")}<div class="cgrp">Direct messages</div>${P.map(p=>item("dm:"+p.id,esc(p.n),"",`<i class="pdot${Date.now()-(presence[p.id]||0)<5*6e4?" on":""}"></i>`)).join("")||'<p class="sub" style="padding:0 10px">No one else on the team yet.</p>'}`}
+function msgView(){if(!me)return;const C=$("#chat");if(!C)return;
+  if(!chatRoom||!roomOk(chatRoom))chatRoom=ls.get("msd.room."+me.id,"all");if(!roomOk(chatRoom))chatRoom="all";
+  const hdr=document.querySelector("header");if(hdr)document.documentElement.style.setProperty("--hdr",hdr.offsetHeight+"px");
+  $("#cRooms").innerHTML=roomsHTML();
+  const sig=JSON.stringify([chatRoom,chatThread,chatQ,chatEdit,chatSel,chatPins,msgs.length,msgs.reduce((s,m)=>s+(m.edited?1:0)+(m.deleted?2:0)+(m.pinned?4:0)+(m.status==="pending"?0:8),0),reactSig,team.people.length,LEADS.length,msgs[0]?.id]);
+  const list=$("#cList");const nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<80;
+  C.classList.toggle("inroom",chatOpened);C.classList.toggle("th",!!chatThread);
+  $("#cTitle").textContent=roomLabel(chatRoom);$("#cSub").textContent=chatRoom.startsWith("dm:")?"Direct message":(ROOMS.find(r=>r[0]===chatRoom)||[])[2]||"";
+  $("#cBody").placeholder=chatRoom==="approvals"&&!isOps()?"Ask for approval: company, lane, rate and why":"Message "+roomLabel(chatRoom);
+  $("#cApprNote").hidden=!(chatRoom==="approvals"&&!isOps());
+  const pins=msgs.filter(m=>m.pinned&&!m.deleted&&!m.parent&&roomOf(m)===chatRoom).sort((a,b)=>b.at-a.at);
+  $("#cPinN").textContent=pins.length||"";$("#cPins").hidden=!pins.length;$("#cPinned").hidden=!chatPins||!pins.length;
+  const force=chatSig==="__";if(sig!==chatSig){chatSig=sig;
+    $("#cPinned").innerHTML=pins.map(m=>`<button type="button" class="cpin" data-jump="${esc(m.id)}"><b>${esc(repName(m.from))}</b> ${esc((m.body||m.file?.name||"").slice(0,120))}</button>`).join("");
+    if(chatQ.length>=2){const q=chatQ.toLowerCase();const hits=visibleMsgs().filter(m=>!m.deleted&&((m.body||"").toLowerCase().includes(q)||repName(m.from).toLowerCase().includes(q)||(byId[m.lead]?.n||"").toLowerCase().includes(q)||(m.file?.name||"").toLowerCase().includes(q))).sort((a,b)=>b.at-a.at).slice(0,60);
+      list.innerHTML=`<div class="csearch"><b>${hits.length} result${hits.length===1?"":"s"}</b> for "${esc(chatQ)}" <button type="button" class="linkish" data-qclear>Clear</button></div>`+(hits.map(m=>`<button type="button" class="chit" data-jump="${esc(m.id)}"><small>${esc(roomLabel(roomOf(m)))} · ${esc(repName(m.from))} · ${ago(m.at)}</small><span>${esc((m.body||m.file?.name||"").slice(0,200))}</span></button>`).join("")||'<p class="sub" style="padding:12px">Nothing found.</p>')}
+    else{const M=msgs.filter(m=>!m.parent&&roomOf(m)===chatRoom).sort((a,b)=>a.at-b.at);
+      list.innerHTML=M.length?listHTML(M,false):`<div class="cempty"><b>${esc(roomLabel(chatRoom))}</b><p>No messages yet. Say hello, share a file, or tag a company.</p></div>`;
+      if(nearBottom||force)list.scrollTop=list.scrollHeight}
+    fillImages(list);
+    if(chatThread){const p=msgs.find(m=>m.id===chatThread);if(!p){chatThread=null}else{const Rp=msgs.filter(m=>m.parent===p.id).sort((a,b)=>a.at-b.at);
+      $("#thList").innerHTML=msgHTML(p,true)+`<div class="cday"><span>${Rp.length} repl${Rp.length===1?"y":"ies"}</span></div>`+listHTML(Rp,true);fillImages($("#thList"));$("#thList").scrollTop=$("#thList").scrollHeight}}
+    $("#cThread").hidden=!chatThread}
+  if(document.visibilityState==="visible"&&$("#v-messages").classList.contains("on")){markRead(chatRoom);const u=unread();$("#msgN").textContent=u?String(u):"";$("#msgN").classList.toggle("at",anyMention());$("#cRooms").innerHTML=roomsHTML()}
+  $("#cLeadChip").hidden=!chatLead;$("#cLeadChip span").textContent=chatLead?"🏢 "+(byId[chatLead]?.n||""):"";
+  $("#cFileChip").hidden=!chatFile;$("#cFileChip span").textContent=chatFile?"📎 "+chatFile.name+" · "+fsize(chatFile.size):"";
+  $("#cChips").hidden=!chatLead&&!chatFile}
+function openRoom(k){chatRoom=k;ls.set("msd.room."+me.id,k);chatThread=null;chatQ="";$("#cSearch").value="";chatPins=false;chatSel=null;chatOpened=true;chatSig="__";msgView();if(matchMedia("(min-width:761px)").matches)$("#cBody").focus()}
+// ----- sending -----
+async function uploadFile(file){if(file.size>10485760)throw new Error("big");const safe=file.name.replace(/[^A-Za-z0-9._-]+/g,"_").slice(-80)||"file";const path=`${me.id}/${crypto.randomUUID()}-${safe}`;
+  const {error}=await sb.storage.from("desk-files").upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;return {file_path:path,file_name:file.name.slice(0,120),file_type:file.type,file_size:file.size}}
+async function postMsg(o){const row={from_id:me.id,to_key:o.to,lead:o.lead||null,body:(o.body||"").slice(0,4000),parent:o.parent||null,kind:o.kind||"msg",status:o.kind==="approval"?"pending":null,mentions:mentionIds(o.body||""),...(o.fileRow||{})};
+  const {data,error}=await sb.from("desk_msgs").insert(row).select().single();if(error)throw error;const m=mapMsg(data);if(!msgs.some(x=>x.id===m.id))msgs.unshift(m);return m}
+async function sendMain(){const body=$("#cBody").value.trim();if(!body&&!chatFile){$("#cBody").focus();return}
+  const b=$("#cSend");b.disabled=true;try{let fileRow=null;if(chatFile){toast("Uploading "+chatFile.name+"…");fileRow=await uploadFile(chatFile)}
+    await postMsg({to:roomTo(chatRoom),lead:chatLead,body,fileRow,kind:chatRoom==="approvals"&&!isOps()?"approval":"msg"});
+    $("#cBody").value="";chatLead="";chatFile=null;$("#cBody").style.height="";chatSig="__";msgView()}
+  catch(e){toast(e.message==="big"?"That file is over 10 MB.":"Couldn't send. Check your connection and try again.")}finally{b.disabled=false}}
+async function sendReply(){const body=$("#thBody").value.trim();if(!body)return;const p=msgs.find(m=>m.id===chatThread);if(!p)return;const b=$("#thSend");b.disabled=true;
+  try{await postMsg({to:roomTo(roomOf(p)),body,parent:p.id});$("#thBody").value="";chatSig="";msgView()}catch(e){toast("Couldn't send. Try again.")}finally{b.disabled=false}}
+// ----- live updates -----
+let chatTimer=null;
+function chatSoon(){clearTimeout(chatTimer);chatTimer=setTimeout(chatRefresh,250)}
+async function chatRefresh(){if(!me)return;const [M,X]=await Promise.all([sb.from("desk_msgs").select("*").order("at",{ascending:false}).limit(2000),sb.from("desk_reacts").select("msg,person,emoji")]);if(M.error)return;
+  const before=new Set(msgs.map(m=>m.id));msgs=(M.data||[]).map(mapMsg);if(!X.error){reacts=X.data||[];reactSig=JSON.stringify(reacts)}
+  const open=$("#v-messages").classList.contains("on")&&document.visibilityState==="visible";
+  for(const m of msgs)if(!before.has(m.id)&&m.from!==me.id&&!m.deleted&&roomOk(roomOf(m))&&!(open&&roomOf(m)===chatRoom)){toast(`${repName(m.from)}${m.mentions.includes(me.id)?" mentioned you":""}${roomOf(m).startsWith("dm:")?"":" in "+roomLabel(roomOf(m))}: ${(m.body||m.file?.name||"").slice(0,60)}`);break}
+  chatSig="";if(open)msgView();const u=unread();$("#msgN").textContent=u?String(u):"";$("#msgN").classList.toggle("at",anyMention());document.title=(u?`(${u}) `:"")+"Metals Sales Desk"}
+function chatStart(){chatStop();try{chatChan=sb.channel("desk-chat").on("postgres_changes",{event:"*",schema:"public",table:"desk_msgs"},chatSoon).on("postgres_changes",{event:"*",schema:"public",table:"desk_reacts"},chatSoon).subscribe()}catch(e){}chatRefresh()}
+function chatStop(){if(chatChan){try{sb.removeChannel(chatChan)}catch(e){}chatChan=null}}
+// ----- events -----
+$("#cForm").addEventListener("submit",e=>{e.preventDefault();sendMain()});
+$("#thForm").addEventListener("submit",e=>{e.preventDefault();sendReply()});
+for(const id of ["cBody","thBody"]){const t=$("#"+id);
+  t.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(hover:hover)").matches&&!$("#cMention").classList.contains("on")){e.preventDefault();id==="cBody"?sendMain():sendReply()}
+    if($("#cMention").classList.contains("on")&&(e.key==="Enter"||e.key==="Tab")){const f=$("#cMention button");if(f){e.preventDefault();f.click()}}if(e.key==="Escape")$("#cMention").classList.remove("on")});
+  t.addEventListener("input",()=>{t.style.height="";t.style.height=Math.min(160,t.scrollHeight)+"px";mentionPop(t)})}
+function mentionPop(t){const pre=t.value.slice(0,t.selectionStart);const x=pre.match(/(^|[\s(])@([a-z0-9._-]*)$/i);const box=$("#cMention");
+  if(!x){box.classList.remove("on");return}const q=x[2].toLowerCase();const P=team.people.filter(p=>!p.off&&p.id!==me.id&&(p.username.startsWith(q)||p.n.toLowerCase().includes(q))).slice(0,6);
+  if(!P.length){box.classList.remove("on");return}box.innerHTML=P.map(p=>`<button type="button" data-men="${esc(p.username)}"><b>${esc(p.n)}</b> <small>@${esc(p.username)}</small></button>`).join("");box.dataset.for=t.id;
+  const r=t.getBoundingClientRect();box.style.left=Math.max(8,r.left)+"px";box.style.bottom=(innerHeight-r.top+6)+"px";box.style.width=Math.min(320,r.width)+"px";box.classList.add("on")}
+$("#cSearch").addEventListener("input",e=>{chatQ=e.target.value.trim();chatSig="";msgView()});
+$("#cAttach").addEventListener("click",()=>$("#cFile").click());
+$("#cFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>10485760){toast("That file is over 10 MB.");return}if(f.type&&!FILE_OK.test(f.type)){toast("Send PDFs, pictures, Word, Excel, CSV or text files.");return}chatFile=f;msgView()});
+$("#cTagBtn").addEventListener("click",()=>{const r=$("#cTagRow");r.hidden=!r.hidden;if(!r.hidden){const dl=$("#cCoList");if(+dl.dataset.n!==LEADS.length){dl.innerHTML=LEADS.map(l=>`<option value="${esc(l.n)}">${esc(l.c)}, ${esc(l.s)}</option>`).join("");dl.dataset.n=LEADS.length}$("#cTagIn").value="";$("#cTagIn").focus()}});
+$("#cTagIn").addEventListener("change",()=>{const v=$("#cTagIn").value.trim().toLowerCase();const l=LEADS.find(x=>x.n.toLowerCase()===v);if(l){chatLead=l.id;$("#cTagRow").hidden=true;msgView();$("#cBody").focus()}});
+$("#cBack").addEventListener("click",()=>{chatOpened=false;msgView()});
+$("#thClose").addEventListener("click",()=>{chatThread=null;chatSig="";msgView()});
+$("#cPins").addEventListener("click",()=>{chatPins=!chatPins;msgView()});
+function jumpTo(id){const m=msgs.find(x=>x.id===id);if(!m)return;const k=roomOf(m);if(k!==chatRoom||chatQ){chatRoom=k;ls.set("msd.room."+me.id,k);chatQ="";$("#cSearch").value=""}
+  chatThread=m.parent||null;chatPins=false;chatOpened=true;chatSig="";msgView();const el=document.getElementById("m-"+(m.parent||m.id));if(el){el.scrollIntoView({block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}}
+document.addEventListener("click",async e=>{const t=e.target;if(!t.closest)return;
+  let x;
+  if((x=t.closest("[data-room]"))){openRoom(x.dataset.room);return}
+  if((x=t.closest("[data-men]"))){const ta=$("#"+$("#cMention").dataset.for);const pos=ta.selectionStart;const pre=ta.value.slice(0,pos).replace(/@([a-z0-9._-]*)$/i,"@"+x.dataset.men+" ");ta.value=pre+ta.value.slice(pos);ta.focus();ta.selectionStart=ta.selectionEnd=pre.length;$("#cMention").classList.remove("on");return}
+  if(!t.closest("#cMention"))$("#cMention").classList.remove("on");
+  if(!t.closest("#chat,#cRpick"))return;
+  if((x=t.closest("[data-thread]"))){chatThread=x.dataset.thread;chatSig="";msgView();setTimeout(()=>$("#thBody").focus(),50);return}
+  if((x=t.closest("[data-jump]"))){jumpTo(x.dataset.jump);return}
+  if(t.closest("[data-qclear]")){chatQ="";$("#cSearch").value="";chatSig="";msgView();return}
+  if(t.closest("#cLeadX")){chatLead="";msgView();return}
+  if(t.closest("#cFileX")){chatFile=null;msgView();return}
+  if((x=t.closest("[data-file]"))){e.preventDefault();const w=window.open("","_blank");try{const u=await fileUrl(x.dataset.file);if(w)w.location=u;else location.href=u}catch(err){if(w)w.close();toast("Couldn't open that file.")}return}
+  if((x=t.closest("[data-rpick]"))){const id=x.dataset.rpick;const P=$("#cRpick");P.innerHTML=EMOJI.map(em=>`<button type="button" data-react="${em}" data-mid="${esc(id)}">${em}</button>`).join("");const r=x.getBoundingClientRect();P.style.top=Math.max(8,r.top-48)+"px";P.style.left=Math.max(8,Math.min(innerWidth-260,r.left-200))+"px";P.classList.add("on");return}
+  $("#cRpick").classList.remove("on");
+  if((x=t.closest("[data-react]"))){const id=x.dataset.mid,em=x.dataset.react;const has=reacts.some(r=>r.msg===id&&r.person===me.id&&r.emoji===em);
+    if(has){reacts=reacts.filter(r=>!(r.msg===id&&r.person===me.id&&r.emoji===em));chatSig="";msgView();const {error}=await sb.from("desk_reacts").delete().match({msg:id,person:me.id,emoji:em});if(error)toast("Couldn't remove that reaction.")}
+    else{reacts.push({msg:id,person:me.id,emoji:em});reactSig=JSON.stringify(reacts);chatSig="";msgView();const {error}=await sb.from("desk_reacts").insert({msg:id,person:me.id,emoji:em});if(error)toast("Couldn't add that reaction.")}chatSoon();return}
+  if((x=t.closest("[data-pin]"))){const m=msgs.find(y=>y.id===x.dataset.pin);if(!m)return;const {error}=await sb.rpc("desk_msg_pin",{p_id:m.id,p_on:!m.pinned});if(error){toast("Couldn't pin that message.");return}m.pinned=!m.pinned;chatSig="";msgView();toast(m.pinned?"Pinned to the top of "+roomLabel(roomOf(m)):"Unpinned");return}
+  if((x=t.closest("[data-edit]"))){chatEdit=x.dataset.edit;chatSig="";msgView();const ta=$("#eBody");if(ta){ta.focus();ta.selectionStart=ta.value.length}return}
+  if(t.closest("[data-ecancel]")){chatEdit=null;chatSig="";msgView();return}
+  if((x=t.closest("[data-esave]"))){const v=$("#eBody").value.trim();if(!v){toast("Type something, or delete the message instead.");return}const {error}=await sb.rpc("desk_msg_edit",{p_id:x.dataset.esave,p_body:v});if(error){toast("Couldn't save the change.");return}const m=msgs.find(y=>y.id===x.dataset.esave);if(m){m.body=v;m.edited=true}chatEdit=null;chatSig="";msgView();return}
+  if((x=t.closest("[data-del]"))){if(!confirm("Delete this message for everyone?"))return;const {error}=await sb.rpc("desk_msg_delete",{p_id:x.dataset.del});if(error){toast("Couldn't delete that message.");return}const m=msgs.find(y=>y.id===x.dataset.del);if(m){m.deleted=true;m.body="";m.file=null;m.pinned=false}chatSig="";msgView();return}
+  if((x=t.closest("[data-decide]"))){const st=x.dataset.decide;x.disabled=true;const {error}=await sb.rpc("desk_msg_decide",{p_id:x.dataset.mid,p_status:st});if(error){toast("Couldn't record that.");x.disabled=false;return}const m=msgs.find(y=>y.id===x.dataset.mid);if(m){m.status=st;m.decidedBy=me.id;m.decidedAt=Date.now()}chatSig="";msgView();toast(st==="approved"?"Approved":"Declined");return}
+  const cm=t.closest(".cm");if(cm&&!t.closest("a,button,textarea")&&matchMedia("(hover:none)").matches){chatSel=chatSel===cm.dataset.mid?null:cm.dataset.mid;chatSig="";msgView()}});
+// company page: discuss a company in team chat
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#askOps")){const id=cur?.id;$("#dlg").close();location.hash="#chat";setTimeout(()=>{chatLead=id||"";chatOpened=true;msgView();$("#cBody").focus()},60)}});
+// quotes: ask management to approve a low-margin quote
+$("#qAsk").addEventListener("click",async()=>{const d=qData();if(!qCheck(d))return;const l=byId[d.lead]||{};const b=$("#qAsk");b.disabled=true;
+  const body=`Approval needed: ${l.n||"Quote"}, ${d.origin} to ${d.dest}${d.commodity?", "+d.commodity:""}, ${d.equip}${d.weight?", "+d.weight.toLocaleString()+" lbs":""}.\nShipper all-in ${money(d.sell)}, carrier ${money(d.cost)}, margin ${d.mp}% (goal ${d.goal}%).${d.note?"\nNote: "+d.note:""}`;
+  try{await postMsg({to:"approvals",lead:d.lead,body,kind:"approval"});toast("Sent to Approvals in Team chat")}catch(err){toast("Couldn't send. Try again.")}finally{b.disabled=false}});
+addEventListener("resize",()=>{const h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--hdr",h.offsetHeight+"px")});
+
 
 // ---------- analysis ----------
 function hbars(rows,fmt,color){const mx=Math.max(1e-9,...rows.map(r=>r[1]));return rows.map(r=>`<div class="brow"><div class="t"><span>${esc(r[0])}</span><b>${fmt(r[1])}${r[2]!=null?` <small style="color:var(--mute);font-weight:400">${esc(r[2])}</small>`:""}</b></div><div class="track"><i style="width:${r[1]/mx*100}%;background:${color}"></i></div></div>`).join("")}
@@ -1273,7 +1489,7 @@ function qCalc(){const miles=qn("qMiles"),rpm=qn("qRpm"),line=miles*rpm;const ex
 function qRender(){const c=qCalc();legal();
   $("#qLine").textContent=money(c.line);$("#qMarginV").textContent=c.mp+"%";$("#qRpmV").textContent="$"+c.rpm.toFixed(2);
   for(const [k] of QX){const on=$("#qx_"+k).checked;$("#qxv_"+k).disabled=!on;$("#qxr_"+k).classList.toggle("need",on&&!qn("qxv_"+k))}
-  const ok=c.mp>=c.goal;
+  const ok=c.mp>=c.goal;if($("#qAsk"))$("#qAsk").hidden=isOps()||ok||!c.cost;
   $("#qOut").innerHTML=`<div><span>Carrier cost</span><b>${money(c.cost)}</b><small>${c.miles?"$"+(c.cost/c.miles).toFixed(2)+"/mi":""}</small></div><div class="${ok?"ok":"low"}"><span>Your margin</span><b>${money(c.mg)}</b><small>${c.mp}% · goal ${c.goal}%</small></div><div class="sell"><span>Shipper all-in</span><b>${money(c.sell)}</b><small>${c.miles?"$"+(c.sell/c.miles).toFixed(2)+"/mi":""}</small></div>`;
   $("#qMap").href=qv("qFrom")&&qv("qTo")?"https://www.google.com/maps/dir/"+encodeURIComponent(qv("qFrom"))+"/"+encodeURIComponent(qv("qTo")):"https://www.google.com/maps";
   const l=byId[qLead];$("#qWho").innerHTML=l?`<b>${esc(l.n)}</b> · ${esc(l.c)}, ${esc(l.s)} <button type="button" class="linkish" data-open="${esc(l.id)}">open</button>`:'<span class="sub" style="margin:0">Pick the company</span>'}
