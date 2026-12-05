@@ -427,6 +427,8 @@ table th{background:var(--panel2)}
 @media(max-width:1100px){.bar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand user" "nav nav"}.bar>nav{justify-content:flex-start;overflow-x:auto}}
 @media(max-width:700px){.bar{gap:4px 8px}.brand{font-size:15px;gap:7px;min-width:0;overflow:hidden}.brand i{width:20px;height:20px;flex:none;border-radius:6px}.user{gap:2px}.user .ico{width:34px;height:34px}.user .link{font-size:12.5px;padding:8px 3px}
 .view>.tools,.view .tools.ftr{display:grid;grid-template-columns:1fr 1fr}.view>.tools>input[type=search]{grid-column:1/-1}.view>.tools>*{min-width:0;width:100%}}
+.tvlist{display:flex;flex-direction:column;gap:6px;margin-top:10px}.tvrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:10px}.tvrow small{color:var(--mute);margin-left:6px}
+#tvCode{margin-top:10px}#tvCode[hidden]{display:none!important}.tvc{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.3em;letter-spacing:.12em;background:#fff;padding:2px 8px;border-radius:6px;border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -614,6 +616,10 @@ table th{background:var(--panel2)}
   <div class="head"><div><h1>Team and logins</h1><p>Who can sign in and what they see. Sales reps see only their own numbers, the leads, their follow-ups, team chat and templates. Operations sees everything. Add someone to get a username and a one-time setup code to give them. They use it once to choose their own password. If someone forgets their password, give them a new setup code.</p></div></div>
   <div class="banner" id="codeBox" style="display:none"></div><div class="people" id="people"></div>
   <div class="card" style="margin-top:16px"><h3>Add someone</h3><div class="tools" style="margin-top:10px"><input id="newName" placeholder="Full name" maxlength="40" aria-label="Full name"><input id="newUser" placeholder="Username (e.g. jsmith)" maxlength="30" autocapitalize="none" spellcheck="false" aria-label="Username"><select id="newRole" aria-label="Role"><option value="rep">Sales rep</option><option value="ops">Operations</option></select><button class="btn pri" id="addP" type="button">Add</button></div></div>
+  <div class="card" id="tvCard" style="margin-top:16px"><h3>TV screens</h3>
+    <p class="sub" style="margin:6px 0 0">Show today's numbers on an office TV. Add a screen to get its TV code. On the TV, open <b class="tvUrl">the TV board address</b> and type the code once. A TV only sees the totals on the board, never companies, contacts, quotes or chat.</p>
+    <div class="banner" id="tvCode" hidden></div><div id="tvList" class="tvlist"></div>
+    <div class="tools" style="margin-top:10px"><input id="tvName" placeholder="Screen name, e.g. Sales floor TV" maxlength="40" aria-label="Screen name"><button class="btn pri" id="tvAdd" type="button">Add TV screen</button><a class="btn" href="tv/" target="_blank" rel="noopener">Open the board here</a></div></div>
   
 </section>
 </main>
@@ -1594,6 +1600,20 @@ addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")
   if(session)startSession();else loginForm("login");
   sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"&&me){me=null;loginForm("login")}});
 })();
+
+// ----- TV screens (operations) -----
+const tvUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"tv/";
+function tvWhen(t){if(!t)return "never connected";const m=Math.round((Date.now()-Date.parse(t))/60000);return m<3?"on now":m<60?"seen "+m+" min ago":m<1440?"seen "+Math.round(m/60)+" hr ago":"seen "+new Date(t).toLocaleDateString()}
+async function tvLoad(){if(!isOps()||!$("#tvList"))return;document.querySelectorAll(".tvUrl").forEach(e=>e.textContent=tvUrl().replace(/^https?:\/\//,""));
+  const {data,error}=await sb.rpc("desk_tv_list");if(error){$("#tvList").innerHTML='<p class="sub">Couldn\'t load TV screens.</p>';return}
+  $("#tvList").innerHTML=data.length?data.map(t=>`<div class="tvrow"><span>📺 <b>${esc(t.name)}</b> <small>${tvWhen(t.last_seen)}</small></span><button type="button" class="btn" data-tvdel="${esc(t.id)}">Remove</button></div>`).join(""):'<p class="sub" style="margin:8px 0 0">No TV screens yet.</p>'}
+$("#tvAdd").addEventListener("click",async()=>{const b=$("#tvAdd");b.disabled=true;const name=$("#tvName").value.trim()||"Office TV";
+  const {data,error}=await sb.rpc("desk_tv_add",{p_name:name});b.disabled=false;if(error){toast("Couldn't add the screen.");return}
+  $("#tvName").value="";const box=$("#tvCode");box.hidden=false;
+  box.innerHTML=`<div><b>TV code for ${esc(name)}: <span class="tvc">${esc(data)}</span></b><br>On the TV, open <b>${esc(tvUrl().replace(/^https?:\/\//,""))}</b> and type this code. It's shown only once, so write it down now. Lost it? Remove the screen and add it again.</div>`;tvLoad()});
+document.addEventListener("click",async e=>{const x=e.target.closest&&e.target.closest("[data-tvdel]");if(!x)return;if(!confirm("Remove this TV screen? It will stop showing the board."))return;
+  const {error}=await sb.rpc("desk_tv_remove",{p_id:x.dataset.tvdel});if(error){toast("Couldn't remove it.");return}$("#tvCode").hidden=true;toast("TV screen removed");tvLoad()});
+new MutationObserver(()=>{if($("#v-team").classList.contains("on"))tvLoad()}).observe($("#v-team"),{attributes:true,attributeFilter:["class"]});
 }
 </script>
 </body>

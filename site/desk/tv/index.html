@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sales board</title>
+<style>
+:root{--bg:#0a1730;--card:#12234a;--card2:#183063;--line:#28407a;--ink:#f4f7fc;--mute:#9fb0d0;--red:#ff5a5f;--amb:#ffb020;--grn:#21c87a;--blue:#4c8dff;--org:#ff8a3d}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{overflow:hidden}body.idle{cursor:none}
+.wrap{height:100vh;display:grid;grid-template-rows:auto auto 1fr auto;gap:1.6vh;padding:2.2vh 2.2vw}
+header{display:flex;align-items:center;gap:1.4vw}
+.logo{width:2.6vw;height:2.6vw;min-width:28px;min-height:28px;border-radius:.7vw;background:linear-gradient(135deg,#ff9b3d,#ff6a2a)}
+.brand{font-size:clamp(18px,2.1vw,44px);font-weight:800;letter-spacing:-.01em}.brand small{display:block;font-size:.5em;font-weight:500;color:var(--mute);letter-spacing:0}
+.clock{margin-left:auto;text-align:right}.clock b{display:block;font-size:clamp(22px,3vw,64px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}.clock span{color:var(--mute);font-size:clamp(12px,1.05vw,22px)}
+.upd{font-size:clamp(12px,1vw,20px);color:var(--mute);text-align:right;min-width:12vw}.upd.off{color:var(--amb)}
+.gear{background:none;border:1px solid var(--line);color:var(--mute);border-radius:10px;padding:.5vh .7vw;font-size:clamp(12px,1vw,20px);cursor:pointer;opacity:0;transition:opacity .3s}body:not(.idle) .gear{opacity:1}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:1.2vw;padding:2vh 1.4vw;display:flex;flex-direction:column;gap:.8vh;min-width:0}
+.tile .k{font-size:clamp(13px,1.15vw,24px);color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.tile .v{font-size:clamp(34px,5.4vw,118px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:.38em;color:var(--mute);font-weight:600;margin-left:.3vw}
+.tile .s{font-size:clamp(12px,1.1vw,24px);color:var(--mute)}
+.bar{height:1.3vh;min-height:8px;border-radius:99px;background:#0b1836;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;transition:width .8s}
+.r{color:var(--red)}.a{color:var(--amb)}.g{color:var(--grn)}.bg-r{background:var(--red)}.bg-a{background:var(--amb)}.bg-g{background:var(--grn)}
+.mid{display:grid;grid-template-columns:2.2fr 1fr;gap:1.4vw;min-height:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:1.2vw;padding:2vh 1.4vw;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.panel h2{margin:0 0 1.4vh;font-size:clamp(14px,1.35vw,28px);font-weight:700;display:flex;align-items:baseline;gap:1vw}.panel h2 small{font-weight:500;color:var(--mute);font-size:.7em}
+.reps{display:flex;flex-direction:column;gap:1.5vh;overflow:hidden}
+.rep{display:grid;grid-template-columns:3vw minmax(0,15vw) 1fr 23vw;align-items:center;gap:1.2vw;font-size:clamp(14px,1.5vw,32px)}
+.rep .n{font-weight:800;color:var(--mute);text-align:center}.rep .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rep .bar{height:2.4vh;min-height:12px}.rep .st{text-align:right;color:var(--mute);font-size:.8em;white-space:nowrap;font-variant-numeric:tabular-nums}.rep .st b{color:var(--ink)}
+.appr{align-items:center;justify-content:center;text-align:center;gap:1vh}
+.appr .big{font-size:clamp(48px,7vw,150px);font-weight:800;line-height:1}.appr .big.none{color:var(--grn)}.appr .big.wait{color:var(--org)}
+.appr p{margin:0;font-size:clamp(13px,1.3vw,28px);color:var(--mute)}.appr p b{color:var(--ink)}
+.hours{background:var(--card);border:1px solid var(--line);border-radius:1.2vw;padding:1.6vh 1.4vw}
+.hours h2{margin:0 0 1vh;font-size:clamp(13px,1.15vw,24px);font-weight:700;display:flex;gap:1.6vw;align-items:center}
+.lg{display:inline-flex;align-items:center;gap:.4vw;font-weight:500;color:var(--mute);font-size:.85em}.lg i{width:.9vw;height:.9vw;min-width:9px;min-height:9px;border-radius:3px;display:inline-block}
+.hgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:.8vw;align-items:end;height:13vh}
+.hc{display:flex;flex-direction:column;align-items:center;gap:.6vh;height:100%;justify-content:flex-end}
+.hb{display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center}.hb i{width:28%;max-width:22px;border-radius:4px 4px 0 0;min-height:2px}
+.hc span{font-size:clamp(11px,.95vw,20px);color:var(--mute);font-variant-numeric:tabular-nums}.hc.now span{color:var(--ink);font-weight:800}.hc.now .hb{background:rgba(76,141,255,.12);border-radius:6px}
+.c1{background:var(--blue)}.c2{background:var(--amb)}.c3{background:var(--grn)}
+.empty{color:var(--mute);font-size:clamp(13px,1.3vw,26px)}
+/* sign in */
+.gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:5}
+.gate form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:34px;width:min(520px,92vw);display:flex;flex-direction:column;gap:14px}
+.gate h1{margin:0;font-size:28px}.gate p{margin:0;color:var(--mute);font-size:17px;line-height:1.45}
+.gate input{font:inherit;font-size:30px;letter-spacing:.18em;text-transform:uppercase;text-align:center;padding:14px;border-radius:12px;border:2px solid var(--line);background:#0b1836;color:var(--ink)}
+.gate input:focus{outline:none;border-color:var(--blue)}
+.gate button{font:inherit;font-size:22px;font-weight:700;padding:14px;border:0;border-radius:12px;background:var(--blue);color:#fff;cursor:pointer}
+.gate .err{color:var(--red);font-size:16px;min-height:1.2em}
+.menu{position:fixed;top:9vh;right:2.2vw;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;z-index:4;font-size:18px}
+.menu b{font-size:15px;color:var(--mute);font-weight:600}
+.menu button{font:inherit;text-align:left;background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 14px;cursor:pointer}.menu button.on{background:var(--blue);border-color:var(--blue)}
+.menu .out{color:var(--mute);margin-top:6px}
+[hidden]{display:none!important}
+@media (max-width:900px){header{flex-wrap:wrap}.clock{margin-left:auto}.upd{width:100%;text-align:left}.gear{display:none}body{overflow:auto}.wrap{height:auto}.tiles{grid-template-columns:repeat(2,1fr)}.mid{grid-template-columns:1fr}.rep{grid-template-columns:28px minmax(0,1fr) 1fr}.rep .st{grid-column:2/-1;text-align:left}.hgrid{height:110px}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" hidden><form id="gForm" autocomplete="off">
+  <h1>Sales board</h1>
+  <p>Type the TV code from Settings, Team. You only do this once on each TV.</p>
+  <input id="gCode" maxlength="12" autocapitalize="characters" spellcheck="false" aria-label="TV code" placeholder="TV CODE">
+  <div class="err" id="gErr"></div>
+  <button type="submit" id="gGo">Show the board</button>
+</form></div>
+
+<div class="wrap" id="board" hidden>
+  <header>
+    <div class="logo" aria-hidden="true"></div>
+    <div class="brand"><span id="bCo">Sales board</span><small id="bSub">Today's numbers</small></div>
+    <div class="clock"><b id="bTime">--:--</b><span id="bDate"></span></div>
+    <div class="upd" id="bUpd"></div>
+    <button class="gear" id="bGear" type="button" aria-label="Board settings">⚙ Settings</button>
+  </header>
+  <section class="tiles">
+    <div class="tile"><div class="k">Calls today</div><div class="v" id="tCalls">0</div><div class="bar"><i id="tCallsBar"></i></div><div class="s" id="tCallsS"></div></div>
+    <div class="tile"><div class="k">Quotes sent</div><div class="v" id="tQuotes">0</div><div class="s" id="tQuotesS"></div></div>
+    <div class="tile"><div class="k">Loads booked</div><div class="v" id="tBooked">0</div><div class="s" id="tBookedS"></div></div>
+    <div class="tile"><div class="k">Margin today</div><div class="v" id="tMargin">–</div><div class="bar"><i id="tMarginBar"></i></div><div class="s" id="tMarginS"></div></div>
+  </section>
+  <section class="mid">
+    <div class="panel"><h2>Rep leaderboard <small>calls toward today's goal</small></h2><div class="reps" id="reps"></div></div>
+    <div class="panel appr"><h2 style="margin:0">Approvals</h2><div class="big" id="aBig">0</div><p id="aSub"></p></div>
+  </section>
+  <section class="hours"><h2>Hour by hour <span class="lg"><i class="c1"></i>Calls</span><span class="lg"><i class="c2"></i>Quotes</span><span class="lg"><i class="c3"></i>Booked</span></h2><div class="hgrid" id="hgrid"></div></section>
+</div>
+
+<div class="menu" id="menu" hidden>
+  <b>Update the numbers</b>
+  <button type="button" data-every="30">Every 30 seconds</button>
+  <button type="button" data-every="300">Every 5 minutes</button>
+  <button type="button" data-every="3600">Every hour</button>
+  <button type="button" class="out" id="mOut">Use a different TV code</button>
+</div>
+
+<script src="../supabase.js"></script>
+<script>
+const SB_URL="https://yxpjitdqqodfyqxvwglv.supabase.co",SB_KEY="sb_publishable_jibRZ8TZlJvnEJGABG_Vbg_GGYHUhcg",TZ="America/Chicago";
+const $=s=>document.querySelector(s);
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const band=p=>p>=75?"g":p>=50?"a":"r";
+const money=n=>"$"+Math.round(n||0).toLocaleString("en-US");
+// a signed-in desk user can open the board without a code; a TV uses its code
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:"msd-auth"}});
+let code=ls.get("msdtv.code")||"",every=+(ls.get("msdtv.every")||30),last=0,data=null,timer=null,failing=false;
+const h=location.hash.match(/code=([A-Za-z0-9]+)/);if(h){code=h[1].toUpperCase();ls.set("msdtv.code",code);history.replaceState(null,"",location.pathname)}
+
+async function fetchBoard(){
+  const {data:d,error}=await sb.rpc("desk_tv_board",{p_code:code});
+  if(error){if(/bad code|not allowed/.test(error.message||"")){return {bad:true}}throw error}
+  return {d};
+}
+async function tick(){
+  clearTimeout(timer);
+  try{const r=await fetchBoard();
+    if(r.bad){if(code){ls.set("msdtv.code",null);code="";showGate("That TV code isn't working. It may have been removed. Ask operations for a new one.")}else showGate("");return}
+    data=r.d;last=Date.now();failing=false;showBoard();render()}
+  catch(e){failing=true;upd()}
+  timer=setTimeout(tick,failing?Math.min(every,30)*1000:every*1000)}
+function showGate(msg){$("#board").hidden=true;$("#menu").hidden=true;$("#gate").hidden=false;$("#gErr").textContent=msg||"";setTimeout(()=>$("#gCode").focus(),50)}
+function showBoard(){$("#gate").hidden=true;$("#board").hidden=false;wake()}
+$("#gForm").addEventListener("submit",async e=>{e.preventDefault();const c=$("#gCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length<6){$("#gErr").textContent="Type the whole code.";return}
+  $("#gGo").disabled=true;$("#gErr").textContent="";code=c;
+  try{const r=await fetchBoard();if(r.bad){code="";$("#gErr").textContent="That code doesn't match. Check it and try again.";return}ls.set("msdtv.code",c);data=r.d;last=Date.now();showBoard();render();clearTimeout(timer);timer=setTimeout(tick,every*1000)}
+  catch(err){code="";$("#gErr").textContent="Couldn't reach the desk. Check the internet and try again."}finally{$("#gGo").disabled=false}});
+
+function render(){const d=data;if(!d)return;
+  $("#bCo").textContent=d.company||"Sales board";$("#bSub").textContent="Today's numbers"+(d.screen?" · "+d.screen:"");
+  const goal=+d.callGoal||0,cp=goal?Math.round(100*d.calls/goal):0;
+  $("#tCalls").innerHTML=`${d.calls}${goal?`<small>/ ${goal}</small>`:""}`;$("#tCalls").className="v";
+  const cb=$("#tCallsBar");cb.style.width=Math.min(100,cp)+"%";cb.className="bg-"+band(cp);
+  $("#tCallsS").innerHTML=goal?`<span class="${band(cp)}">${cp}%</span> of today's goal`:"No daily goal set";
+  $("#tQuotes").textContent=d.quotes;$("#tQuotesS").textContent=d.quotes&&d.calls?Math.round(100*d.quotes/d.calls)+"% of calls turned into a quote":"Quotes saved today";
+  $("#tBooked").textContent=d.booked;$("#tBookedS").textContent=d.booked?money(d.revenue)+" in freight":"Loads booked today";
+  const mg=+d.marginGoal||15;
+  if(d.marginPct==null){$("#tMargin").innerHTML="–";$("#tMarginBar").style.width="0";$("#tMarginS").textContent=`Goal ${mg}% · shows after the first booked load`}
+  else{const mp=+d.marginPct,pg=Math.round(100*mp/mg);$("#tMargin").innerHTML=`${mp}<small>%</small>`;$("#tMargin").className="v "+band(pg);const mb=$("#tMarginBar");mb.style.width=Math.min(100,pg)+"%";mb.className="bg-"+band(pg);$("#tMarginS").textContent=`${money(d.marginAmt)} profit · goal ${mg}%`}
+  const R=d.reps||[];
+  $("#reps").innerHTML=R.length?R.slice(0,8).map((r,i)=>{const p=r.target?Math.round(100*r.calls/r.target):0;return `<div class="rep"><span class="n">${i+1}</span><span class="nm">${esc(r.name)}</span><div class="bar"><i class="bg-${band(p)}" style="width:${Math.min(100,p)}%"></i></div><span class="st"><b>${r.calls}</b> / ${r.target} calls · <b>${r.quotes}</b> quotes · <b>${r.booked}</b> booked</span></div>`}).join(""):`<div class="empty">No reps yet.</div>`;
+  const ap=(+d.apprPending||0)+(+d.apprInfo||0);$("#aBig").textContent=ap?ap:"✓";$("#aBig").className="big "+(ap?"wait":"none");
+  if(!ap)$("#aSub").textContent="Nothing waiting";
+  else{const mins=d.apprOldest?Math.max(0,Math.round((Date.now()-Date.parse(d.apprOldest))/60000)):0;const age=mins<60?mins+" min":Math.floor(mins/60)+" hr "+(mins%60)+" min";
+    $("#aSub").innerHTML=`waiting for management<br>oldest <b>${age}</b>${d.apprInfo?`<br><b>${d.apprInfo}</b> need more info from the rep`:""}`}
+  const H=d.hours||[];const mx=Math.max(1,...H.map(x=>Math.max(x.calls,x.quotes,x.booked)));const nowH=+new Intl.DateTimeFormat("en-US",{hour:"numeric",hourCycle:"h23",timeZone:TZ}).format(new Date());
+  $("#hgrid").innerHTML=H.map(x=>{const lab=x.h===12?"12p":x.h>12?(x.h-12)+"p":x.h+"a";const t=`${x.calls} calls, ${x.quotes} quotes, ${x.booked} booked`;
+    return `<div class="hc${x.h===nowH?" now":""}" title="${t}"><div class="hb"><i class="c1" style="height:${100*x.calls/mx}%"></i><i class="c2" style="height:${100*x.quotes/mx}%"></i><i class="c3" style="height:${100*x.booked/mx}%"></i></div><span>${lab}</span></div>`}).join("");
+  upd()}
+function upd(){const el=$("#bUpd");if(!last){el.textContent="";return}const s=Math.round((Date.now()-last)/1000);
+  const t=s<60?"just now":s<3600?Math.floor(s/60)+" min ago":Math.floor(s/3600)+" hr ago";
+  el.textContent=failing?"Offline, retrying… (updated "+t+")":"Updated "+t+" · "+({30:"every 30 sec",300:"every 5 min",3600:"every hour"}[every]||"");el.className="upd"+(failing?" off":"")}
+function clock(){const n=new Date();$("#bTime").textContent=n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:TZ});$("#bDate").textContent=n.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:TZ});upd()}
+setInterval(clock,1000);clock();
+// keep the TV awake
+let lock=null;async function wake(){try{if("wakeLock" in navigator&&!lock&&document.visibilityState==="visible"){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null})}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){wake();if(Date.now()-last>every*1000)tick()}});
+// settings menu and hiding the mouse pointer
+let idleT=null;function poke(){document.body.classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{if($("#menu").hidden)document.body.classList.add("idle")},4000)}
+["mousemove","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,poke,{passive:true}));poke();
+function marks(){document.querySelectorAll("[data-every]").forEach(b=>b.classList.toggle("on",+b.dataset.every===every))}
+$("#bGear").addEventListener("click",()=>{$("#menu").hidden=!$("#menu").hidden;marks()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-every]");if(b){every=+b.dataset.every;ls.set("msdtv.every",String(every));marks();$("#menu").hidden=true;tick();return}
+  if(e.target.closest("#mOut")){ls.set("msdtv.code",null);code="";$("#menu").hidden=true;$("#gCode").value="";clearTimeout(timer);showGate("");return}
+  if(!e.target.closest("#menu,#bGear"))$("#menu").hidden=true});
+tick();
+</script>
+</body>
+</html>
