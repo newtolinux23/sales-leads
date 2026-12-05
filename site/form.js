@@ -14,11 +14,12 @@ const CONFIG = { supabaseUrl: "https://yxpjitdqqodfyqxvwglv.supabase.co", supaba
     if(!d.name||d.name.trim().length<2) problems.push('your name');
     if(!/^\d{5}$/.test(d.zip||'')) problems.push('a 5-digit zip code');
     if((d.phone||'').replace(/\D/g,'').length<10) problems.push('a phone number');
+    if(d.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(d.email.trim())) problems.push('a valid email address (or leave it blank)');
     if(!f.consent.checked) problems.push('the agreement checkbox');
     if(problems.length){ msg.className='msg err'; msg.textContent='Please add '+problems.join(', ')+'.'; return; }
     const consentText=f.querySelector('.consent span').innerText;
     const row={trade:d.trade,service:d.service||null,urgency:d.urgency,details:d.details||null,name:d.name.trim(),zip:d.zip,
-      phone:d.phone,email:d.email||null,consent:true,consent_text:consentText,page:location.pathname,user_agent:navigator.userAgent};
+      phone:d.phone,email:(d.email||'').trim()||null,consent:true,consent_text:consentText,page:location.pathname,user_agent:navigator.userAgent};
     if(!CONFIG.supabaseUrl){ msg.className='msg err'; msg.textContent='This form is a preview and is not connected yet.'; console.log('Lead (not saved):',row); return; }
     const b=f.querySelector('button'); b.disabled=true; b.textContent='Sending...';
     try{
