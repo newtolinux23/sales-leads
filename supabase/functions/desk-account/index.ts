@@ -64,7 +64,6 @@ Deno.serve(async (req) => {
       return json({ ok: true, email: `${username}@${DOMAIN}` });
     }
 
-
     // everything below: operations only
     const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     const { data: u } = await admin.auth.getUser(jwt);
