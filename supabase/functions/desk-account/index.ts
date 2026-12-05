@@ -1,6 +1,7 @@
 // Metals Sales Desk account management: first-time setup with a one-time code,
 // and operations-only create / reset / remove. Uses the service role server-side only.
-// Reference copy of the deployed Supabase edge function "desk-account" (version 1, Dec 2026).
+// Source of the deployed Supabase edge function "desk-account". The first operations account was created
+// once by hand; there is no self-service "first admin" path.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const url = Deno.env.get("SUPABASE_URL")!;
@@ -58,18 +59,9 @@ Deno.serve(async (req) => {
         if (error) throw error;
         uid = data.user.id;
       }
-      await admin.from("desk_people").update({ user_id: uid, setup_hash: null, setup_expires: null }).eq("id", p.id);
+      const { error: e2 } = await admin.from("desk_people").update({ user_id: uid, setup_hash: null, setup_expires: null }).eq("id", p.id);
+      if (e2) throw e2;
       return json({ ok: true, email: `${username}@${DOMAIN}` });
-    }
-
-    if (action === "bootstrap") {
-      const { count } = await admin.from("desk_people").select("id", { count: "exact", head: true });
-      if ((count ?? 0) > 0) return json({ error: "Already set up" }, 403);
-      const username = cleanUser(b.username);
-      if (!validUser(username)) return json({ error: "Bad username" }, 400);
-      const { data, error } = await admin.from("desk_people").insert({ username, name: String(b.name || username).slice(0, 60), role: "ops" }).select("id").single();
-      if (error) throw error;
-      return json({ ok: true, code: await issueCode(data.id) });
     }
 
     // everything below: operations only
@@ -101,8 +93,12 @@ Deno.serve(async (req) => {
       if (id === me.id) return json({ error: "You can't remove yourself." }, 400);
       const { data: p } = await admin.from("desk_people").select("id,user_id").eq("id", id).maybeSingle();
       if (!p) return json({ error: "Not found" }, 404);
-      await admin.from("desk_people").update({ active: false, setup_hash: null, setup_expires: null }).eq("id", id);
-      if (p.user_id) await admin.auth.admin.deleteUser(p.user_id);
+      const { error: e1 } = await admin.from("desk_people").update({ active: false, setup_hash: null, setup_expires: null }).eq("id", id);
+      if (e1) throw e1;
+      if (p.user_id) {
+        const { error: e3 } = await admin.auth.admin.deleteUser(p.user_id);
+        if (e3 && !/not found/i.test(e3.message)) throw e3;
+      }
       return json({ ok: true });
     }
     return json({ error: "Unknown action" }, 400);

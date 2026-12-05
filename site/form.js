@@ -14,7 +14,7 @@ const CONFIG = { supabaseUrl: "https://yxpjitdqqodfyqxvwglv.supabase.co", supaba
     if(!d.name||d.name.trim().length<2) problems.push('your name');
     if(!/^\d{5}$/.test(d.zip||'')) problems.push('a 5-digit zip code');
     if((d.phone||'').replace(/\D/g,'').length<10) problems.push('a phone number');
-    if(d.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(d.email.trim())) problems.push('a valid email address (or leave it blank)');
+    if(d.email&&(!/^[A-Za-z0-9._%+'-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/.test(d.email.trim())||/\.\./.test(d.email))) problems.push('a valid email address (or leave it blank)');
     if(!f.consent.checked) problems.push('the agreement checkbox');
     if(problems.length){ msg.className='msg err'; msg.textContent='Please add '+problems.join(', ')+'.'; return; }
     const consentText=f.querySelector('.consent span').innerText;
