@@ -255,6 +255,29 @@ dialog.cpage{width:min(860px,calc(100vw - 24px))}
 .dtabs button.on{color:var(--ink);border-bottom-color:var(--hot)}.dtabs button span{color:var(--mute);font-weight:400}
 .pane{display:none;gap:14px}.pane.on{display:grid;animation:pop .25s both}
 @media(max-width:700px){.bar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand user" "nav nav"}.bar>nav{justify-content:flex-start}.user .me .role,.user .me b{display:none}dialog.cpage{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0;margin:0}}
+.qgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px;align-items:start}.qgrid .card{margin:0}
+.qcol{display:grid;gap:12px}.qcol h2{display:flex;align-items:center;gap:10px}.qcol .sub{margin:-6px 0 0}
+.qn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;font-size:14px;font-weight:700;flex:none}
+#qEmail{width:100%;resize:vertical;min-height:150px;font:inherit;font-size:14px}
+.qstat{margin:0;font-size:13px;color:var(--mute)}.qstat:empty{display:none}
+.qwho{font-size:14px}.qwho:empty{display:none}
+.qr2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.row-btns{display:flex;gap:8px;flex-wrap:wrap}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.qmap{justify-content:center;text-align:center}
+.legal{border-radius:12px;padding:10px 12px;display:grid;gap:2px;font-size:13.5px;border:1px solid var(--line);background:var(--panel2)}.legal span{color:var(--mute)}
+.legal.ok{border-color:color-mix(in srgb,var(--grn) 40%,var(--line));background:color-mix(in srgb,var(--grn) 8%,#fff)}.legal.ok b{color:var(--grn)}
+.legal.bad{border-color:color-mix(in srgb,var(--hot) 55%,var(--line));background:color-mix(in srgb,var(--hot) 9%,#fff)}.legal.bad b{color:var(--hot2)}.legal.bad span{color:var(--ink)}
+.qv{float:right;color:var(--ink)}.qcol input[type=range]{width:100%;accent-color:var(--pri)}
+.qline{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.qxs{display:grid;gap:6px}.qx{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center}.qx input[type=number]{padding:6px 8px}
+.qx.need input[type=number]{border-color:var(--hot);box-shadow:0 0 0 2px color-mix(in srgb,var(--hot) 25%,transparent)}
+.qout{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.qout div{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:2px;background:var(--panel2)}
+.qout span{font-size:12px;color:var(--mute)}.qout b{font-size:18px}.qout small{font-size:12px;color:var(--mute)}
+.qout .ok b{color:var(--grn)}.qout .low{border-color:color-mix(in srgb,var(--hot) 55%,var(--line))}.qout .low b{color:var(--hot2)}
+.qout .sell{background:var(--navy);border-color:var(--navy)}.qout .sell span,.qout .sell small{color:#c3cfe3}.qout .sell b{color:#fff;font-size:20px}
+.qacts{display:flex;flex-wrap:wrap;gap:8px}.qacts .btn{flex:1 1 auto}
+.qterms{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
+@media(max-width:1100px){.qgrid{grid-template-columns:1fr 1fr}.qgrid .qcol:last-child{grid-column:1/-1}}
+@media(max-width:700px){.qgrid{grid-template-columns:1fr}.qout{grid-template-columns:1fr}}
 
 /* ===== Theme: professional light with vibrant accents ===== */
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;
@@ -314,6 +337,14 @@ dialog::backdrop{background:rgba(13,27,54,.45)}
 .al.high{border-color:#ffc9b0;background:linear-gradient(90deg,#fff6f1,#fff 40%)}
 .chip{background:#fff}
 table th{background:var(--panel2)}
+
+/* ===== Fit and readability fixes ===== */
+.dtabs{top:0}
+.lead .ct a{overflow-wrap:anywhere;white-space:normal}
+.brand{white-space:nowrap}
+@media(max-width:1100px){.bar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand user" "nav nav"}.bar>nav{justify-content:flex-start;overflow-x:auto}}
+@media(max-width:700px){.bar{gap:4px 8px}.brand{font-size:15px;gap:7px;min-width:0;overflow:hidden}.brand i{width:20px;height:20px;flex:none;border-radius:6px}.user{gap:2px}.user .ico{width:34px;height:34px}.user .link{font-size:12.5px;padding:8px 3px}
+.view>.tools,.view .tools.ftr{display:grid;grid-template-columns:1fr 1fr}.view>.tools>input[type=search]{grid-column:1/-1}.view>.tools>*{min-width:0;width:100%}}
 </style>
 </head>
 <body>
@@ -371,8 +402,38 @@ table th{background:var(--panel2)}
   <div class="pipe" id="pipe"></div>
 </section>
 
+<section class="view" id="v-quotes">
+  <div class="head"><div><h1>Quotes</h1><p>Paste the shipper's email, check the load, set the price, then save and send.</p></div><div class="tools" style="margin:0"><button class="btn" type="button" id="qClear">Start a new quote</button></div></div>
+  <div class="qgrid">
+    <div class="card qcol"><h2><span class="qn">1</span>Shipper's request</h2><p class="sub">Paste the email. The desk picks out the lane, weight, size and dates. Check what it fills in.</p>
+      <textarea id="qEmail" rows="9" maxlength="6000" placeholder="From: Jane Smith &lt;jane@shipper.com&gt;&#10;Need a rate: 42,000 lbs steel coils, Birmingham, AL to Dallas, TX, pick up Tuesday"></textarea>
+      <div class="row-btns"><button class="btn pri" type="button" id="qRead">Fill in from email</button></div><p class="qstat" id="qStat" role="status"></p>
+      <label class="fl">Company<input id="qCo" list="qCoList" maxlength="120" placeholder="Start typing a company"><datalist id="qCoList"></datalist></label><div class="qwho" id="qWho"></div>
+      <label class="fl">Contact<input id="qContact" maxlength="80" placeholder="Name"></label>
+    </div>
+    <div class="card qcol"><h2><span class="qn">2</span>Load details</h2><p class="sub">Lane, freight and size. The legal check flags loads that need permits.</p>
+      <div class="qr2"><label class="fl">Origin<input id="qFrom" maxlength="80" placeholder="City, ST"></label><label class="fl">Destination<input id="qTo" maxlength="80" placeholder="City, ST"></label></div>
+      <div class="qr2"><label class="fl">Miles<input id="qMiles" type="number" min="0" max="6000" placeholder="0"></label><a class="btn qmap" id="qMap" href="https://www.google.com/maps" target="_blank" rel="noopener">Look up miles</a></div>
+      <label class="fl">Commodity<input id="qCom" maxlength="80" placeholder="Steel coils, beams, plate..."></label>
+      <div class="qr2"><label class="fl">Equipment<select id="qEquip"><option>48' Flatbed</option><option>53' Flatbed</option><option>Step deck</option><option>Conestoga</option><option>RGN / double drop</option><option>Dry van</option></select></label><label class="fl">Pickup date<input id="qPick" type="date"></label></div>
+      <div class="row3"><label class="fl">Weight (lbs)<input id="qWeight" type="number" min="0" max="250000" step="100"></label><label class="fl">Length (ft)<input id="qLength" type="number" min="0" max="200" step="0.5"></label><label class="fl">Width (ft)<input id="qWidth" type="number" min="0" max="30" step="0.1"></label></div>
+      <div class="legal" id="qLegal"></div>
+    </div>
+    <div class="card qcol"><h2><span class="qn">3</span>Price</h2><p class="sub">Carrier cost plus your margin gives the shipper's all-in rate.</p>
+      <label class="fl">Carrier rate per mile <b id="qRpmV" class="qv"></b><input id="qRpm" type="range" min="1" max="8" step="0.05" value="2.85"></label>
+      <div class="qline"><span>Linehaul to carrier</span><b id="qLine"></b></div>
+      <div class="qxs"><span class="sub" style="margin:0">Extras (what the carrier charges)</span><div class="qx" id="qxr_tarp"><label class="sw"><input type="checkbox" id="qx_tarp"> Tarps</label><input type="number" id="qxv_tarp" min="0" step="5" placeholder="Carrier $" aria-label="Tarps cost" disabled></div><div class="qx" id="qxr_chains"><label class="sw"><input type="checkbox" id="qx_chains"> Coil racks / chains</label><input type="number" id="qxv_chains" min="0" step="5" placeholder="Carrier $" aria-label="Coil racks / chains cost" disabled></div><div class="qx" id="qxr_permit"><label class="sw"><input type="checkbox" id="qx_permit"> Permits</label><input type="number" id="qxv_permit" min="0" step="5" placeholder="Carrier $" aria-label="Permits cost" disabled></div><div class="qx" id="qxr_pilot"><label class="sw"><input type="checkbox" id="qx_pilot"> Pilot car / escort</label><input type="number" id="qxv_pilot" min="0" step="5" placeholder="Carrier $" aria-label="Pilot car / escort cost" disabled></div></div>
+      <label class="fl">Margin <b id="qMarginV" class="qv"></b><input id="qMargin" type="range" min="0" max="40" step="1" value="15"></label>
+      <div class="qout" id="qOut"></div>
+      <label class="fl">Note for the shipper (optional)<input id="qNote" maxlength="600" placeholder="e.g. Driver will need 2 hours to tarp"></label>
+      <div class="qacts"><button class="btn pri" type="button" id="qSave">Save quote</button><button class="btn" type="button" id="qPrint">Quote sheet (PDF)</button><button class="btn" type="button" id="qMail">Email the quote</button><button class="btn" type="button" id="qPost">Copy load board post</button></div>
+    </div>
+  </div>
+  <div class="card"><h2>Recent quotes</h2><div id="qRecent"></div></div>
+</section>
+
 <section class="view" id="v-loads">
-  <div class="head"><div><h1>Quotes and loads</h1><p>Every quote sent and load booked, with lane, rate, carrier cost and margin. Add them from a company's page.</p></div>
+  <div class="head"><div><h1>Quotes and loads</h1><p>Every quote sent and load booked, with lane, rate, carrier cost and margin. New quotes start on the Quotes page.</p></div>
   <div class="tools" style="margin:0"><select id="lRep" class="ops" aria-label="Rep"></select><select id="lStat" aria-label="Status"><option value="">Any status</option><option value="quoted">Quoted</option><option value="booked">Booked</option><option value="delivered">Delivered</option><option value="lost">Lost</option><option value="cancelled">Cancelled</option></select><select id="lPer" aria-label="Period"><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="0" selected>All time</option></select><button class="btn ops" type="button" data-export="loads">Export</button></div></div>
   <div class="kpis" id="lKpis"></div>
   <div class="card" style="margin-bottom:16px"><div class="scroll"><table id="lTable"></table></div></div>
@@ -450,8 +511,12 @@ table th{background:var(--panel2)}
 </section>
 
 <section class="view" id="v-company">
-  <div class="head"><div><h1>Company info</h1><p>Details that appear in emails and texts, and demo settings.</p></div></div>
+  <div class="head"><div><h1>Company info</h1><p>Details that appear in emails, texts and quotes, and demo settings.</p></div></div>
   <div class="card" style="margin-bottom:16px"><h2>Brokerage</h2><div class="tools" style="margin-top:12px;align-items:end"><label class="fl" id="brokerRow" style="flex:1 1 280px">Company name (fills {broker} in templates)<input id="broker" maxlength="60" placeholder="Brokerage name"></label></div></div>
+  <div class="card" style="margin-bottom:16px"><h2>Quote terms</h2><p class="sub">These print on every quote sheet and email. Leave a box empty to leave that line out.</p>
+    <div class="qterms"><label class="fl">MC number<input id="qt_mc" maxlength="20" placeholder="MC#"></label><label class="fl">Quotes email<input id="qt_email" type="email" maxlength="80" placeholder="quotes@company.com"></label><label class="fl">Rate valid (hours)<input id="qt_valid" type="number" min="1" max="720" placeholder="24"></label><label class="fl">Free detention (hours)<input id="qt_detFree" type="number" min="0" max="24" step="0.5"></label><label class="fl">Detention per hour ($)<input id="qt_detRate" type="number" min="0" step="5"></label><label class="fl">Truck ordered not used ($)<input id="qt_tonu" type="number" min="0" step="25"></label><label class="fl">Layover per day ($)<input id="qt_layover" type="number" min="0" step="25"></label><label class="fl">Cargo insurance per load ($)<input id="qt_cargo" type="number" min="0" step="1000"></label></div>
+    <label class="fl" style="margin-top:10px">Other terms (one line)<input id="qt_extra" maxlength="300" placeholder="e.g. Payment terms: net 30"></label>
+    <div class="row-btns" style="margin-top:12px"><button class="btn pri" type="button" id="saveTerms">Save quote terms</button></div></div>
   <div class="card"><h2>Demo data</h2><p class="sub">Sample activity and the sample reps (Maya, Luis, Dana, Theo) are made up for demos. Only operations sees them, and they're never saved. The leads are real companies from public listings.</p><label class="sw" style="margin-top:8px"><input type="checkbox" id="sample"> Show sample activity</label></div>
 </section>
 
@@ -490,7 +555,7 @@ table th{background:var(--panel2)}
       <div class="addrow"><input id="ctName" maxlength="80" placeholder="Name" aria-label="Contact name"><input id="ctTitle" maxlength="80" placeholder="Title" aria-label="Title"><input id="ctPhone" maxlength="30" inputmode="tel" placeholder="Phone" aria-label="Phone"><input id="ctEmail" maxlength="120" type="email" placeholder="Email" aria-label="Email"><button class="btn" type="button" id="ctAdd">Add contact</button></div></div>
   <div class="pane" data-pane="lanes"><label class="fl">Lanes and account notes<textarea id="dLanes" maxlength="2000" rows="2" placeholder="Regular lanes, volumes, equipment, who decides, current carriers"></textarea></label><p class="sub">Saved when you click away.</p></div>
   <div class="pane" data-pane="loads"><p class="sub">Quotes sent and loads booked for this company. All of them are also on the Loads page.</p><div id="dLoads"></div>
-      <div class="addrow"><input id="ldFrom" maxlength="80" placeholder="Origin (city, ST)" aria-label="Origin"><input id="ldTo" maxlength="80" placeholder="Destination" aria-label="Destination"><select id="ldEq" aria-label="Equipment"><option>Flatbed</option><option>Step deck</option><option>Conestoga</option><option>RGN / lowboy</option><option>Dry van</option><option>Other</option></select><input id="ldCom" maxlength="80" placeholder="Commodity (e.g. coil)" aria-label="Commodity"><label class="fl" style="font-size:12px">Pickup<input type="date" id="ldPick"></label><input id="ldRate" type="number" min="0" step="25" inputmode="decimal" placeholder="Rate to shipper $" aria-label="Rate"><input id="ldCost" type="number" min="0" step="25" inputmode="decimal" placeholder="Carrier cost $" aria-label="Carrier cost"><select id="ldStat" aria-label="Status"><option value="quoted">Quoted</option><option value="booked">Booked</option><option value="delivered">Delivered</option></select><button class="btn" type="button" id="ldAdd">Save quote or load</button></div></div>
+      <div class="addrow"><button class="btn pri" type="button" id="ldNew">New quote for this company</button></div></div>
   <div class="pane" data-pane="tasks"><p class="sub">To-dos for this company. They also show on Follow-ups and on Home when due.</p><div id="dTasks"></div>
       <div class="addrow"><input id="tkTitle" maxlength="200" placeholder="e.g. Send carrier packet" aria-label="Task"><input type="date" id="tkDue" aria-label="Due"><label id="tkOwnerL" class="fl" style="font-size:12px">For<select id="tkOwner"></select></label><button class="btn" type="button" id="tkAdd">Add task</button></div></div>
   <div class="pane" data-pane="history"><h3 style="margin-top:0">Every interaction</h3><div class="hist" id="dHist"></div></div>
@@ -767,9 +832,9 @@ function pwDialog(){gate(`<h2>Change password</h2><form id="pwForm" class="pick"
 
 
 // ---------- layout: sections, sub-pages, home ----------
-const ROUTES={home:["v-home","home"],companies:["v-leads","sales"],pipeline:["v-pipeline","sales"],followups:["v-followups","sales"],templates:["v-templates","sales"],loads:["v-loads","loads"],performance:["v-dashboard","reports"],analysis:["v-analysis","reports"],report:["v-report","reports",1],mail:["v-messages","mail"],team:["v-team","settings",1],goals:["v-alerts","settings",1],company:["v-company","settings",1]};
+const ROUTES={home:["v-home","home"],companies:["v-leads","sales"],pipeline:["v-pipeline","sales"],quotes:["v-quotes","sales"],followups:["v-followups","sales"],templates:["v-templates","sales"],loads:["v-loads","loads"],performance:["v-dashboard","reports"],analysis:["v-analysis","reports"],report:["v-report","reports",1],mail:["v-messages","mail"],team:["v-team","settings",1],goals:["v-alerts","settings",1],company:["v-company","settings",1]};
 const ALIAS={dashboard:"home",leads:"companies",messages:"mail",alerts:"home"};
-const SUB={sales:[["companies","Companies"],["pipeline","Pipeline"],["followups","Follow-ups"],["templates","Templates"]],reports:[["performance","Performance"],["analysis","Analysis"],["report","Daily report",1]],settings:[["team","Team and logins"],["goals","Goals and alerts"],["company","Company info"]]};
+const SUB={sales:[["companies","Companies"],["pipeline","Pipeline"],["quotes","Quotes"],["followups","Follow-ups"],["templates","Templates"]],reports:[["performance","Performance"],["analysis","Analysis"],["report","Daily report",1]],settings:[["team","Team and logins"],["goals","Goals and alerts"],["company","Company info"]]};
 let curRoute="home";
 function route(){if(!me)return;let v=(location.hash||"#home").slice(1);if(ALIAS[v]){v=ALIAS[v];history.replaceState(null,"","#"+v)}
   if(!ROUTES[v]||(ROUTES[v][2]&&!isOps()))v="home";curRoute=v;const [view,sec]=ROUTES[v];
@@ -779,7 +844,7 @@ function route(){if(!me)return;let v=(location.hash||"#home").slice(1);if(ALIAS[
   $("#subnav").innerHTML=subs.length>1?subs.map(([k,l])=>`<a href="#${k}" class="${k===v?"on":""}">${l}${k==="followups"?'<b id="fuN2"></b>':""}</a>`).join(""):"";
   $("#subnav").hidden=subs.length<2;
   if(!$("#dlg").open)scrollTo({top:0});render()}
-const VIEWS={"v-home":()=>homeView(),"v-dashboard":()=>dash(),"v-leads":()=>leadsView(),"v-pipeline":()=>pipeView(),"v-loads":()=>loadsView(),"v-followups":()=>{},"v-alerts":()=>goalsView(),"v-report":()=>reportPage(),"v-team":()=>teamView(),"v-messages":()=>msgView(),"v-analysis":()=>anaView(),"v-templates":()=>tplView(),"v-company":()=>companyView()};
+const VIEWS={"v-home":()=>homeView(),"v-dashboard":()=>dash(),"v-leads":()=>leadsView(),"v-pipeline":()=>pipeView(),"v-loads":()=>loadsView(),"v-quotes":()=>quoteView(),"v-followups":()=>{},"v-alerts":()=>goalsView(),"v-report":()=>reportPage(),"v-team":()=>teamView(),"v-messages":()=>msgView(),"v-analysis":()=>anaView(),"v-templates":()=>tplView(),"v-company":()=>companyView()};
 function homeView(){const ops=isOps(),today=dkey(Date.now());const h=new Date().getHours();
   $("#hello").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", "+me.n.split(" ")[0];
   const A=ops?teamAlerts():[];
@@ -796,7 +861,7 @@ function homeView(){const ops=isOps(),today=dkey(Date.now());const h=new Date().
 }
 function goalsView(){$("#setIdle").value=team.settings.idle;$("#setTarget").value=team.settings.target;$("#setViews").value=team.settings.views;goalsFill()}
 function reportPage(){if(document.activeElement?.id!=="rTo")$("#rTo").value=team.settings.reportTo||"";reportView()}
-function companyView(){if(document.activeElement?.id!=="broker")$("#broker").value=team.settings.company||""}
+function companyView(){if(document.activeElement?.id!=="broker")$("#broker").value=team.settings.company||"";termsFill()}
 // company page tabs
 function dTab(k){document.querySelectorAll("#dlg [data-tab]").forEach(b=>{b.classList.toggle("on",b.dataset.tab===k);b.setAttribute("aria-selected",b.dataset.tab===k)});document.querySelectorAll("#dlg [data-pane]").forEach(p=>p.classList.toggle("on",p.dataset.pane===k));$("#dlg .dl").scrollTop=0}
 document.addEventListener("click",e=>{const t=e.target.closest("#dlg [data-tab]");if(t)dTab(t.dataset.tab)});
@@ -972,7 +1037,6 @@ const STAGES=[["new","New"],["contacted","Contacted"],["quoting","Quoting"],["tr
 const STAGE=Object.fromEntries(STAGES);const SIDX=Object.fromEntries(STAGES.map((s,i)=>[s[0],i]));
 const TAGS={hot:["Hot","var(--hot)"],warm:["Warm","var(--brass)"],cold:["Cold","var(--steel)"],dnc:["Do not contact","var(--gry)"]};
 const LSTAT={quoted:["Quoted","var(--brass)"],booked:["Booked","var(--hot)"],delivered:["Delivered","var(--grn)"],lost:["Lost","var(--gry)"],cancelled:["Cancelled","var(--gry)"]};
-const EQUIP=["Flatbed","Step deck","Conestoga","RGN / lowboy","Dry van","Other"];
 let accts={},contacts=[],loads=[],tasks=[];
 const mapLoad=v=>({...v,rate:+v.rate||0,cost:+v.cost||0,at:Date.parse(v.created_at)});
 const mapTask=v=>({...v,at:Date.parse(v.created_at)});
@@ -1016,7 +1080,7 @@ function crmLead(l,soft){if(!l)return;const id=l.id;const a=accts[id]||{};const 
   const C=contacts.filter(c=>c.lead===id);$("#ctN0").textContent=C.length?`(${C.length})`:"";
   $("#dCts").innerHTML=C.map(c=>`<div class="sub-row"><div><b>${esc(c.name)}</b>${c.title?`<small> · ${esc(c.title)}</small>`:""}<br><small>${c.phone?`<a href="tel:${esc(tel(c.phone))}">${esc(c.phone)}</a>`:""}${c.phone&&c.email?" · ":""}${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:""}</small></div><span class="acts">${c.phone?`<a class="btn" href="sms:${esc(tel(c.phone))}" aria-label="Text">${ICON.text}</a>`:""}${(c.created_by===me.id||isOps())?`<button class="btn" type="button" data-ctdel="${esc(c.id)}" aria-label="Delete contact">×</button>`:""}</span></div>`).join("")||'<small class="sub">No extra contacts yet. Add the shipping manager, plant manager or buyer.</small>';
   const LD=loads.filter(x=>x.lead===id).sort((a,b)=>b.at-a.at);const rv=LD.filter(isRev).reduce((s,x)=>s+x.rate,0);$("#ldN0").textContent=LD.length?`(${LD.length}${rv?", "+money(rv)+" booked":""})`:"";
-  $("#dLoads").innerHTML=LD.map(x=>`<div class="sub-row"><div><b>${esc(x.origin||"?")} → ${esc(x.dest||"?")}</b><small> · ${esc(x.equip||"")}${x.commodity?" · "+esc(x.commodity):""}</small><br><small>${money(x.rate)} rate${x.cost?` · ${money(x.cost)} carrier · <b style="color:var(--grn)">${money(margin(x))} margin</b>`:""}${x.pickup?" · pickup "+fmtDay(x.pickup):""} · ${esc(repName(x.rep))}</small></div><select data-lstat="${esc(x.id)}" aria-label="Status" ${x.rep===me.id||isOps()?"":"disabled"}>${Object.entries(LSTAT).map(([k,v])=>`<option value="${k}" ${k===x.status?"selected":""}>${v[0]}</option>`).join("")}</select></div>`).join("")||'<small class="sub">No quotes or loads yet.</small>';
+  $("#dLoads").innerHTML=LD.map(x=>`<div class="sub-row"><div>${x.quote_no?`<small>${esc(x.quote_no)}</small> `:""}<b>${esc(x.origin||"?")} → ${esc(x.dest||"?")}</b><small> · ${esc(x.equip||"")}${x.commodity?" · "+esc(x.commodity):""}</small><br><small>${money(x.rate)} rate${x.cost?` · ${money(x.cost)} carrier · <b style="color:var(--grn)">${money(margin(x))} margin</b>`:""}${x.pickup?" · pickup "+fmtDay(x.pickup):""} · ${esc(repName(x.rep))}</small></div><select data-lstat="${esc(x.id)}" aria-label="Status" ${x.rep===me.id||isOps()?"":"disabled"}>${Object.entries(LSTAT).map(([k,v])=>`<option value="${k}" ${k===x.status?"selected":""}>${v[0]}</option>`).join("")}</select></div>`).join("")||'<small class="sub">No quotes or loads yet.</small>';
   const T=tasks.filter(t=>t.lead===id).sort((a,b)=>(a.done-b.done)||((a.due||"9")<(b.due||"9")?-1:1));$("#tkN0").textContent=T.filter(t=>!t.done).length?`(${T.filter(t=>!t.done).length} open)`:"";
   $("#dTasks").innerHTML=T.map(taskRow).join("")||'<small class="sub">No tasks for this company.</small>';
   if(!soft){$("#tkOwner").innerHTML=team.people.filter(p=>!p.off).map(p=>`<option value="${esc(p.id)}" ${p.id===me.id?"selected":""}>${esc(p.id===me.id?"Me":p.n)}</option>`).join("");$("#tkOwnerL").style.display=isOps()?"":"none"}
@@ -1030,10 +1094,6 @@ $("#ctAdd").addEventListener("click",async()=>{const n=$("#ctName").value.trim()
   if(row.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(row.email)){toast("Check the email address");return}
   const {data,error}=await sb.from("desk_contacts").insert(row).select().single();if(error){toast("Couldn't add the contact");return}
   contacts.push(data);["#ctName","#ctTitle","#ctPhone","#ctEmail"].forEach(s=>$(s).value="");crmLead(cur,1);toast("Contact added")});
-$("#ldAdd").addEventListener("click",async()=>{const o=$("#ldFrom").value.trim(),d=$("#ldTo").value.trim(),rate=+$("#ldRate").value||0;if(!o||!d){toast("Add the origin and destination");return}if(!rate){toast("Add the rate");return}
-  const row={lead:cur.id,rep:me.id,origin:o.slice(0,80),dest:d.slice(0,80),equip:$("#ldEq").value,commodity:$("#ldCom").value.trim().slice(0,80)||null,pickup:$("#ldPick").value||null,rate,cost:+$("#ldCost").value||0,status:$("#ldStat").value};
-  const {data,error}=await sb.from("desk_loads").insert(row).select().single();if(error){toast("Couldn't save the quote");return}
-  loads.unshift(mapLoad(data));autoStage(cur.id,row.status==="quoted"?"quoted":"booked");["#ldFrom","#ldTo","#ldCom","#ldPick","#ldRate","#ldCost"].forEach(s=>$(s).value="");crmLead(cur,1);render();toast(row.status==="quoted"?"Quote saved":"Load saved")});
 $("#tkAdd").addEventListener("click",async()=>{const t=$("#tkTitle").value.trim();if(!t){toast("Type the task");return}const owner=isOps()?$("#tkOwner").value:me.id;
   const {data,error}=await sb.from("desk_tasks").insert({lead:cur.id,owner,title:t.slice(0,200),due:$("#tkDue").value||null,created_by:me.id}).select().single();if(error){toast("Couldn't add the task");return}
   tasks.push(mapTask(data));$("#tkTitle").value="";$("#tkDue").value="";crmLead(cur,1);render();toast("Task added")});
@@ -1060,7 +1120,7 @@ function loadsView(){const who=isOps()?$("#lRep").value:me.id;const st=$("#lStat
   const q=L.filter(x=>x.status==="quoted"),b=L.filter(isRev),lost=L.filter(x=>x.status==="lost");const rev=b.reduce((s,x)=>s+x.rate,0),mg=b.reduce((s,x)=>s+margin(x),0);const decided=b.length+lost.length;
   const K=[["Open quotes",money(q.reduce((s,x)=>s+x.rate,0)),q.length+" quote"+(q.length===1?"":"s")],["Loads booked",b.length,b.filter(x=>x.status==="delivered").length+" delivered"],["Revenue",money(rev),b.length?"avg "+money(rev/b.length)+" per load":"none yet",1],["Gross margin",money(mg),rev?Math.round(mg/rev*100)+"% of revenue":""],["Quote win rate",decided?Math.round(b.length/decided*100)+"%":"–",decided?b.length+" won of "+decided+" decided":"no decisions yet"]];
   $("#lKpis").innerHTML=K.map(k=>`<div class="kpi${k[3]?" hot":""}"><span class="l">${k[0]}</span><span class="fig-n">${esc(k[1])}</span><span class="d">${esc(k[2])}</span></div>`).join("");
-  $("#lTable").innerHTML=`<thead><tr><th>Company</th><th>Lane</th><th>Equipment</th><th>Pickup</th><th>Rate</th><th>Carrier</th><th>Margin</th><th>Status</th>${isOps()?"<th>Rep</th>":""}<th>Added</th></tr></thead><tbody>`+(V.map(x=>`<tr><td><button type="button" class="linkish" data-open="${esc(x.lead)}">${esc(byId[x.lead]?.n||"Company")}</button></td><td>${esc(x.origin||"")} → ${esc(x.dest||"")}</td><td>${esc(x.equip||"")}</td><td>${x.pickup?fmtDay(x.pickup):""}</td><td>${money(x.rate)}</td><td>${x.cost?money(x.cost):""}</td><td style="color:var(--grn)">${x.cost?money(margin(x)):""}</td><td><select data-lstat="${esc(x.id)}" aria-label="Status" ${x.rep===me.id||isOps()?"":"disabled"}>${Object.entries(LSTAT).map(([k,v])=>`<option value="${k}" ${k===x.status?"selected":""}>${v[0]}</option>`).join("")}</select></td>${isOps()?`<td>${esc(repName(x.rep))}</td>`:""}<td>${ago(x.at)}</td></tr>`).join("")||`<tr><td colspan="10" style="text-align:center;color:var(--mute)">No quotes or loads yet. Open a company and add one under "Quotes and loads".</td></tr>`)+"</tbody>";
+  $("#lTable").innerHTML=`<thead><tr><th>Quote</th><th>Company</th><th>Lane</th><th>Equipment</th><th>Pickup</th><th>Rate</th><th>Carrier</th><th>Margin</th><th>Status</th>${isOps()?"<th>Rep</th>":""}<th>Added</th></tr></thead><tbody>`+(V.map(x=>`<tr><td>${esc(x.quote_no||"")}</td><td><button type="button" class="linkish" data-open="${esc(x.lead)}">${esc(byId[x.lead]?.n||"Company")}</button></td><td>${esc(x.origin||"")} → ${esc(x.dest||"")}</td><td>${esc(x.equip||"")}</td><td>${x.pickup?fmtDay(x.pickup):""}</td><td>${money(x.rate)}</td><td>${x.cost?money(x.cost):""}</td><td style="color:var(--grn)">${x.cost?money(margin(x)):""}</td><td><select data-lstat="${esc(x.id)}" aria-label="Status" ${x.rep===me.id||isOps()?"":"disabled"}>${Object.entries(LSTAT).map(([k,v])=>`<option value="${k}" ${k===x.status?"selected":""}>${v[0]}</option>`).join("")}</select></td>${isOps()?`<td>${esc(repName(x.rep))}</td>`:""}<td>${ago(x.at)}</td></tr>`).join("")||`<tr><td colspan="11" style="text-align:center;color:var(--mute)">No quotes or loads yet. Make one on the Quotes page.</td></tr>`)+"</tbody>";
   const C={};for(const x of b){(C[x.lead]??=0);C[x.lead]+=x.rate}const top=Object.entries(C).sort((a,b)=>b[1]-a[1]).slice(0,8);
   $("#lTop").innerHTML=top.length?hbars(top.map(t=>[byId[t[0]]?.n||"Company",t[1],null]),money,"var(--hot)"):'<p class="sub">Book a load to see your top customers here.</p>';
 }
@@ -1167,6 +1227,110 @@ setInterval(()=>{const s=$("#gStamp");if(s&&me)s.textContent="Updated "+ago(gUpd
 $("#saveGoals").addEventListener("click",()=>{const c=(id,lo,hi)=>Math.min(hi,Math.max(lo,Math.round(+$(id).value||0)));team.settings={...team.settings,connGoal:c("#gConn",1,100),fuGoal:c("#gFu",1,100),winGoal:c("#gWin",1,100),marginGoal:c("#gMargin",1,100),revGoal:c("#gRev",100,100000000)};saveSettings().then(()=>toast("Goals saved"))});
 function goalsFill(){$("#gConn").value=gset("connGoal");$("#gFu").value=gset("fuGoal");$("#gWin").value=gset("winGoal");$("#gMargin").value=gset("marginGoal");$("#gRev").value=gset("revGoal")}
 
+
+// ---------- quotes: read a shipper email, check the load, price it, send it ----------
+const QEQUIP=["48' Flatbed","53' Flatbed","Step deck","Conestoga","RGN / double drop","Dry van"];
+const QX=[["tarp","Tarps"],["chains","Coil racks / chains"],["permit","Permits"],["pilot","Pilot car / escort"]];
+const qv=id=>$("#"+id).value.trim();const qn=id=>Math.max(0,+$("#"+id).value||0);
+let qLead="",qAddr="",qSaved=null;
+function qTerms(){return team.settings.quote||{}}
+// --- read the email with plain rules ---
+function readEmail(t){const R={},s=t.replace(/\r/g,""),lo=s.toLowerCase();
+  const num=x=>+String(x).replace(/,/g,"");
+  let m;
+  if((m=s.match(/(\d{1,3}(?:,\d{3})+|\d{4,6})\s*(?:lbs?\b|pounds|#)/i)))R.weight=num(m[1]);
+  else if((m=s.match(/(\d{1,3}(?:\.\d)?)\s*k\s*(?:lbs?\b|pounds)/i)))R.weight=Math.round(num(m[1])*1000);
+  else if((m=s.match(/(\d{1,2}(?:\.\d+)?)\s*(?:tons?)\b/i)))R.weight=Math.round(num(m[1])*2000);
+  if((m=s.match(/length\s*[:\-]?\s*(\d{1,3}(?:\.\d)?)\s*(?:ft|feet|foot|'|’)?/i))||(m=s.match(/(\d{2,3}(?:\.\d)?)\s*(?:ft|feet|foot|'|’)\s*(?:long|length)/i))||(m=s.match(/(\d{2,3})\s*(?:ft|feet|')\b/i)))R.length=num(m[1]);
+  if((m=s.match(/width\s*[:\-]?\s*(\d{1,2}(?:\.\d+)?)\s*(?:ft|feet|foot|'|’)?/i))||(m=s.match(/(\d{1,2}(?:\.\d+)?)\s*(?:ft|feet|foot|'|’)\s*wide/i)))R.width=num(m[1]);
+  const place="([A-Z][A-Za-z.' -]{1,30},?\\s*[A-Z]{2}(?:\\s+\\d{5})?)";
+  const lab=(names)=>{const re=new RegExp("(?:^|\\n)\\s*[-•*]?\\s*(?:"+names+")\\s*[:\\-]\\s*([^\\n|]+)","i");const x=s.match(re);return x?x[1].trim().replace(/\s+$/,""):""};
+  R.origin=lab("origin|pickup|pick up|pick-up|ship from|shipper location|loading at|from location");
+  R.dest=lab("destination|dest|deliver to|delivery|consignee|ship to|drop");
+  if(!R.origin||!R.dest){const x=s.match(new RegExp(place+"\\s+(?:to|->|→|-)\\s+"+place));if(x){R.origin=R.origin||x[1].trim();R.dest=R.dest||x[2].trim()}}
+  R.commodity=lab("commodity|cargo|product|material|freight");
+  if(!R.commodity){const K=[["hot-rolled coil","Hot-rolled steel coils"],["cold-rolled","Cold-rolled steel coils"],["coil","Steel coils"],["i-beam","Structural steel beams"],["beam","Structural steel beams"],["rebar","Rebar"],["plate","Steel plate"],["pipe","Pipe"],["tube","Tube"],["extrusion","Aluminum extrusions"],["sheet","Sheet metal"],["scrap","Scrap metal"],["angle","Steel angle"],["channel","Steel channel"],["bar","Steel bar"]];for(const [k,v] of K)if(lo.includes(k)){R.commodity=v;break}}
+  if(/conestoga|rolling tarp|100% dry|must stay dry|keep dry/.test(lo))R.equip="Conestoga";else if(/\brgn\b|lowboy|double drop/.test(lo))R.equip="RGN / double drop";else if(/step ?deck|stepdeck/.test(lo))R.equip="Step deck";else if(/\bdry van\b|\bvan\b/.test(lo)&&!/flatbed/.test(lo))R.equip="Dry van";else if(/53\s*(?:'|ft|foot)\s*flat/.test(lo)||(R.length>48&&R.length<=53))R.equip="53' Flatbed";else R.equip="48' Flatbed";
+  R.x={tarp:/tarp/.test(lo)&&!/no tarps?|tarps? not|without tarp/.test(lo)&&R.equip!=="Conestoga",chains:/coil rack|chains|coil/.test(lo),permit:/permit|overweight|over weight|overlength|over length|oversize|over-dimensional|\bod\b/.test(lo),pilot:/pilot car|escort/.test(lo)};
+  if((m=s.match(/(\d{2,4})\s*(?:mi|miles)\b/i)))R.miles=num(m[1]);
+  const fu=parseSpeech(s.replace(/^from:.*$/gim,"")).fu;if(fu)R.pickup=fu;
+  if((m=s.match(/^from:\s*"?([^<"\n]+?)"?\s*<([^>]+)>/im))){R.contact=m[1].trim();R.email=m[2].trim()}
+  const dom=(R.email||"").split("@")[1]?.toLowerCase();
+  let lead=dom&&!/gmail|yahoo|outlook|hotmail|aol|icloud/.test(dom)?LEADS.find(l=>(l.e||"").toLowerCase().endsWith("@"+dom)||(l.w||"").toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").startsWith(dom.replace(/^www\./,""))):null;
+  if(!lead)lead=LEADS.filter(l=>l.n.length>4).find(l=>lo.includes(l.n.toLowerCase().replace(/,? (inc|llc|co|corp|company|ltd)\.?$/,"")));
+  if(lead)R.lead=lead.id;
+  return R}
+function legal(){const w=qn("qWeight"),L=qn("qLength"),W=+$("#qWidth").value||0;const F=[];
+  if(w>48000)F.push(`Overweight: ${w.toLocaleString()} lbs is over the usual 48,000 lb flatbed limit`);
+  if(L>53)F.push(`Overlength: ${L} ft is longer than 53 ft`);
+  if(W>8.5)F.push(`Overwidth: ${W} ft is wider than 8.5 ft`);
+  $("#qLegal").className="legal "+(F.length?"bad":"ok");$("#qLegal").innerHTML=F.length?`<b>Permits likely needed</b>${F.map(f=>`<span>${esc(f)}</span>`).join("")}`:(w||L||W?"<b>Legal load</b><span>Within standard weight and size limits</span>":"<b>Load size</b><span>Add weight and size to check permits</span>");
+  return F}
+// --- pricing ---
+function qCalc(){const miles=qn("qMiles"),rpm=qn("qRpm"),line=miles*rpm;const ex={};let exT=0;for(const [k] of QX){const on=$("#qx_"+k).checked;const v=on?qn("qxv_"+k):0;ex[k]=on?v:null;exT+=v}
+  const cost=Math.round(line+exT);const mp=Math.min(60,Math.max(0,+$("#qMargin").value||0));const sell=mp<100?Math.round(cost/(1-mp/100)/5)*5:cost;const mg=sell-cost;
+  return {miles,rpm,line:Math.round(line),ex,exT,cost,mp,sell,mg,goal:gset("marginGoal")}}
+function qRender(){const c=qCalc();legal();
+  $("#qLine").textContent=money(c.line);$("#qMarginV").textContent=c.mp+"%";$("#qRpmV").textContent="$"+c.rpm.toFixed(2);
+  for(const [k] of QX){const on=$("#qx_"+k).checked;$("#qxv_"+k).disabled=!on;$("#qxr_"+k).classList.toggle("need",on&&!qn("qxv_"+k))}
+  const ok=c.mp>=c.goal;
+  $("#qOut").innerHTML=`<div><span>Carrier cost</span><b>${money(c.cost)}</b><small>${c.miles?"$"+(c.cost/c.miles).toFixed(2)+"/mi":""}</small></div><div class="${ok?"ok":"low"}"><span>Your margin</span><b>${money(c.mg)}</b><small>${c.mp}% · goal ${c.goal}%</small></div><div class="sell"><span>Shipper all-in</span><b>${money(c.sell)}</b><small>${c.miles?"$"+(c.sell/c.miles).toFixed(2)+"/mi":""}</small></div>`;
+  $("#qMap").href=qv("qFrom")&&qv("qTo")?"https://www.google.com/maps/dir/"+encodeURIComponent(qv("qFrom"))+"/"+encodeURIComponent(qv("qTo")):"https://www.google.com/maps";
+  const l=byId[qLead];$("#qWho").innerHTML=l?`<b>${esc(l.n)}</b> · ${esc(l.c)}, ${esc(l.s)} <button type="button" class="linkish" data-open="${esc(l.id)}">open</button>`:'<span class="sub" style="margin:0">Pick the company</span>'}
+function qFill(R){qAddr=R.email||"";if(R.lead)qSetLead(R.lead);if(R.contact)$("#qContact").value=R.contact;if(R.origin)$("#qFrom").value=R.origin;if(R.dest)$("#qTo").value=R.dest;if(R.miles)$("#qMiles").value=R.miles;if(R.commodity)$("#qCom").value=R.commodity;if(R.equip){$("#qEquip").value=R.equip}
+  if(R.weight)$("#qWeight").value=R.weight;if(R.length)$("#qLength").value=R.length;if(R.width)$("#qWidth").value=R.width;if(R.pickup)$("#qPick").value=R.pickup;
+  if(R.x)for(const [k] of QX)$("#qx_"+k).checked=!!R.x[k];if(R.weight>48000||R.length>53||R.width>8.5)$("#qx_permit").checked=true;qRender();
+  const got=[R.lead&&"company",R.origin&&"origin",R.dest&&"destination",R.commodity&&"commodity",R.weight&&"weight",R.length&&"length",R.pickup&&"pickup date"].filter(Boolean);
+  const miss=[!R.origin&&"origin",!R.dest&&"destination",!R.weight&&"weight",!R.miles&&"miles"].filter(Boolean);
+  $("#qStat").textContent=got.length?`Filled in ${got.join(", ")}.${miss.length?" Still need: "+miss.join(", ")+".":""} Check everything before sending.`:"Couldn't find load details in that text. Fill them in below."}
+function qSetLead(id){qLead=id||"";$("#qCo").value=byId[id]?.n||"";const l=byId[id];if(l&&!$("#qContact").value&&l.ct)$("#qContact").value=l.ct;qRender()}
+function qClear(){["qEmail","qContact","qFrom","qTo","qMiles","qCom","qWeight","qLength","qWidth","qPick","qNote","qCo"].forEach(i=>$("#"+i).value="");qLead="";$("#qEquip").value=QEQUIP[0];$("#qRpm").value=2.85;$("#qMargin").value=gset("marginGoal");for(const [k] of QX){$("#qx_"+k).checked=false;$("#qxv_"+k).value=""}$("#qStat").textContent="";qAddr="";qSaved=null;qRender()}
+function quoteView(){if(!$("#qCoList").dataset.n||+$("#qCoList").dataset.n!==LEADS.length){$("#qCoList").innerHTML=LEADS.map(l=>`<option value="${esc(l.n)}">${esc(l.c)}, ${esc(l.s)}</option>`).join("");$("#qCoList").dataset.n=LEADS.length}
+  if(!$("#qMargin").dataset.set){$("#qMargin").value=gset("marginGoal");$("#qMargin").dataset.set=1}qRender();
+  const Q=(isOps()?loads:loads.filter(x=>x.rep===me.id)).filter(x=>x.quote_no).slice(0,15);
+  $("#qRecent").innerHTML=Q.length?`<div class="scroll"><table><thead><tr><th>Quote</th><th>Company</th><th>Lane</th><th>Shipper all-in</th><th>Margin</th><th>Status</th><th></th></tr></thead><tbody>${Q.map(x=>`<tr><td>${esc(x.quote_no)}</td><td><button type="button" class="linkish" data-open="${esc(x.lead)}">${esc(byId[x.lead]?.n||"")}</button></td><td>${esc(x.origin||"")} → ${esc(x.dest||"")}</td><td>${money(x.rate)}</td><td>${x.rate?Math.round((x.rate-x.cost)/x.rate*100)+"%":""}</td><td><span class="chip" style="color:${LSTAT[x.status][1]}">${LSTAT[x.status][0]}</span></td><td><button class="btn" type="button" data-qcopy="${esc(x.id)}">Quote again</button></td></tr>`).join("")}</tbody></table></div>`:'<p class="sub">Saved quotes show here. "Quote again" reloads a lane for a repeat shipment.</p>'}
+$("#qCo").addEventListener("change",()=>{const v=qv("qCo").toLowerCase();const l=LEADS.find(x=>x.n.toLowerCase()===v);if(l)qSetLead(l.id);else{qLead="";qRender()}});
+$("#qRead").addEventListener("click",()=>{const t=$("#qEmail").value;if(!t.trim()){$("#qStat").textContent="Paste the shipper's email first.";return}qFill(readEmail(t))});
+$("#qClear").addEventListener("click",qClear);
+$("#qEquip").addEventListener("change",qRender);
+document.addEventListener("input",e=>{if(e.target.closest("#v-quotes .qcol"))qRender()});
+document.addEventListener("change",e=>{if(e.target.closest("#v-quotes .qcol"))qRender()});
+function qData(){const c=qCalc();return {...c,lead:qLead,contact:qv("qContact"),origin:qv("qFrom"),dest:qv("qTo"),commodity:qv("qCom"),equip:$("#qEquip").value,weight:qn("qWeight"),length:+$("#qLength").value||0,width:+$("#qWidth").value||0,pickup:$("#qPick").value,note:qv("qNote")}}
+function qCheck(d){const miss=[!d.lead&&"company",!d.origin&&"origin",!d.dest&&"destination",!d.miles&&"miles",!d.rpm&&"carrier rate per mile"].filter(Boolean);if(miss.length){toast("Add: "+miss.join(", "));return false}
+  const open=QX.filter(([k])=>$("#qx_"+k).checked&&!qn("qxv_"+k)).map(x=>x[1].toLowerCase());if(open.length){toast("Enter a cost for "+open.join(" and ")+", or untick it");return false}return true}
+
+$("#qSave").addEventListener("click",async()=>{const d=qData();if(!qCheck(d))return;const b=$("#qSave");b.disabled=true;
+  const row={lead:d.lead,rep:me.id,status:"quoted",origin:d.origin.slice(0,80),dest:d.dest.slice(0,80),equip:d.equip,commodity:d.commodity.slice(0,80)||null,pickup:d.pickup||null,rate:d.sell,cost:d.cost,note:d.note.slice(0,600)||null,contact:d.contact.slice(0,80)||null,miles:Math.round(d.miles),weight:Math.round(d.weight)||null,length_ft:d.length||null,width_ft:d.width||null,rpm:d.rpm,margin_pct:d.mp,extras:d.ex};
+  const {data,error}=await sb.from("desk_loads").insert(row).select().single();b.disabled=false;if(error){toast("Couldn't save the quote. Try again.");return}
+  loads.unshift(mapLoad(data));qSaved=data;autoStage(d.lead,"quoted");toast(`Saved quote ${data.quote_no}`);quoteView()});
+function qTermsList(){const t=qTerms();const L=[`Rate valid for ${+t.valid||24} hours and subject to truck availability at booking.`];
+  if(t.detFree&&t.detRate)L.push(`Detention: ${t.detFree} hours free at shipper and receiver, then ${money(t.detRate)} per hour.`);
+  if(t.tonu)L.push(`Truck ordered not used (canceled after dispatch): ${money(t.tonu)}.`);if(t.layover)L.push(`Layover: ${money(t.layover)} per day.`);
+  if(t.cargo)L.push(`Cargo insurance: ${money(t.cargo)} per load. Higher coverage on request before loading.`);if(t.extra)L.push(String(t.extra));return L}
+const qNo=()=>qSaved&&qSaved.lead===qLead?qSaved.quote_no:"Draft";
+$("#qPrint").addEventListener("click",()=>{const d=qData();if(!qCheck(d))return;const t=qTerms(),l=byId[d.lead]||{},co=team.settings.company||"[Company name]";
+  const lines=[["Linehaul, "+d.equip+", "+d.miles.toLocaleString()+" miles",d.sell-Object.values(d.ex).reduce((s,v)=>s+(v||0),0)]].concat(QX.filter(([k])=>d.ex[k]!=null).map(([k,n])=>[n,d.ex[k]]));
+  const w=window.open("","_blank");if(!w){toast("Allow pop-ups to print the quote");return}
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Quote ${esc(qNo())} - ${esc(l.n||"")}</title><style>body{font:14px/1.5 Inter,Arial,sans-serif;color:#0f1b2d;margin:40px;max-width:760px}h1{font-size:26px;margin:0}header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #2457f5;padding-bottom:14px;margin-bottom:20px}.k{color:#5d6b7e;font-size:12px;text-transform:uppercase;letter-spacing:.06em}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{padding:9px 6px;border-bottom:1px solid #e1e7f0;text-align:left}td:last-child,th:last-child{text-align:right}.tot td{font-weight:700;font-size:17px;border-bottom:0;border-top:2px solid #0f1b2d}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 30px}ul{padding-left:18px;color:#36455a;font-size:12.5px}@media print{body{margin:18mm}}</style></head><body>
+  <header><div><h1>${esc(co)}</h1><div>${t.mc?"MC# "+esc(t.mc)+" · ":""}${esc(me.n)}${me.phone?" · "+esc(me.phone):""}${t.email?" · "+esc(t.email):""}</div></div><div style="text-align:right"><div class="k">Freight quote</div><b style="font-size:18px">${esc(qNo())}</b><div>${new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</div></div></header>
+  <div class="grid"><div><div class="k">Prepared for</div><b>${esc(l.n||"")}</b><br>${esc(d.contact||"")}</div><div><div class="k">Pickup</div>${d.pickup?esc(fmtDay(d.pickup)):"To be scheduled"}</div>
+  <div><div class="k">Origin</div>${esc(d.origin)}</div><div><div class="k">Destination</div>${esc(d.dest)}</div>
+  <div><div class="k">Commodity</div>${esc(d.commodity||"")}</div><div><div class="k">Equipment and size</div>${esc(d.equip)}${d.weight?" · "+d.weight.toLocaleString()+" lbs":""}${d.length?" · "+d.length+" ft":""}${d.width?" x "+d.width+" ft":""}</div></div>
+  <table><thead><tr><th>Charge</th><th>Amount (USD)</th></tr></thead><tbody>${lines.map(x=>`<tr><td>${esc(x[0])}</td><td>${money(x[1])}</td></tr>`).join("")}<tr class="tot"><td>Total all-in</td><td>${money(d.sell)}</td></tr></tbody></table>
+  ${d.note?`<p><b>Notes:</b> ${esc(d.note)}</p>`:""}<div class="k">Terms</div><ul>${qTermsList().map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  <script>window.onload=()=>setTimeout(()=>print(),200)<\/script></body></html>`);w.document.close()});
+$("#qMail").addEventListener("click",()=>{const d=qData();if(!qCheck(d))return;const l=byId[d.lead]||{};const first=(d.contact||"").split(" ")[0]||"there";const co=team.settings.company||"[company name]";
+  const body=`Hi ${first},\n\nThank you for the opportunity. Here is our all-in rate:\n\n${d.origin} to ${d.dest}\n${d.commodity?d.commodity+", ":""}${d.weight?d.weight.toLocaleString()+" lbs, ":""}${d.equip}${d.pickup?"\nPickup: "+fmtDay(d.pickup):""}\n\nAll-in rate: ${money(d.sell)}${QX.some(([k])=>d.ex[k]!=null)?" (includes "+QX.filter(([k])=>d.ex[k]!=null).map(x=>x[1].toLowerCase()).join(", ")+")":""}\n\n${qTermsList().join("\n")}\n\nReply to this email or call me to book, and I'll get a truck confirmed.\n\nBest regards,\n\n${me.n}\n${co}${qTerms().mc?"\nMC# "+qTerms().mc:""}${me.phone?"\n"+me.phone:""}`;
+  const subj=`Quote ${qNo()}: ${d.origin} to ${d.dest}`;const nm=(d.contact||"").toLowerCase();const to=qAddr||(contacts.find(c=>c.lead===d.lead&&c.email&&nm&&c.name.toLowerCase()===nm)||{}).email||l.e||"";const a=document.createElement("a");a.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;a.click()});
+$("#qPost").addEventListener("click",async()=>{const d=qData();if(!d.origin||!d.dest){toast("Add origin and destination");return}
+  const ex=QX.filter(([k])=>$("#qx_"+k).checked).map(x=>x[1]).join(", ");
+  const txt=`${d.equip.toUpperCase()} | ${d.origin} to ${d.dest}${d.miles?" | "+d.miles.toLocaleString()+" mi":""}${d.weight?" | "+d.weight.toLocaleString()+" lbs":""}${d.length?" | "+d.length+" ft":""}${d.width?" x "+d.width+" ft":""}${d.commodity?" | "+d.commodity:""}${ex?" | "+ex:""}${d.pickup?" | Pickup "+fmtDay(d.pickup):""}${d.cost?" | Pay "+money(d.cost):""} | Call ${me.n}${me.phone?" "+me.phone:""}${qTerms().mc?" | MC# "+qTerms().mc:""}`;
+  try{allowCopy=true;await navigator.clipboard.writeText(txt);toast("Load board post copied. It leaves out the shipper and your margin.")}catch(e){toast("Copy was blocked")}finally{allowCopy=false}});
+document.addEventListener("click",e=>{const c=e.target.closest("[data-qcopy]");if(c){const x=loads.find(y=>y.id===c.dataset.qcopy);if(!x)return;qClear();qSetLead(x.lead);$("#qContact").value=x.contact||"";$("#qFrom").value=x.origin||"";$("#qTo").value=x.dest||"";$("#qMiles").value=x.miles||"";$("#qCom").value=x.commodity||"";$("#qEquip").value=QEQUIP.includes(x.equip)?x.equip:QEQUIP[0];$("#qWeight").value=x.weight||"";$("#qLength").value=x.length_ft||"";$("#qWidth").value=x.width_ft||"";if(x.rpm)$("#qRpm").value=x.rpm;if(x.margin_pct!=null)$("#qMargin").value=x.margin_pct;for(const [k] of QX){const v=x.extras?.[k];$("#qx_"+k).checked=v!=null;$("#qxv_"+k).value=v??""}qRender();scrollTo({top:0,behavior:"smooth"});toast("Lane loaded. Update the pickup date and price.");return}
+  if(e.target.closest("#ldNew")){const id=cur?.id;$("#dlg").close();location.hash="#quotes";setTimeout(()=>{qClear();qSetLead(id)},60)}});
+// company info: quote terms
+function termsFill(){const t=qTerms();for(const k of ["mc","email","valid","detFree","detRate","tonu","layover","cargo","extra"]){const el=$("#qt_"+k);if(el&&document.activeElement!==el)el.value=t[k]??""}}
+$("#saveTerms").addEventListener("click",()=>{const t={};for(const k of ["mc","email","extra"])t[k]=$("#qt_"+k).value.trim().slice(0,k==="extra"?300:80);for(const k of ["valid","detFree","detRate","tonu","layover","cargo"]){const v=+$("#qt_"+k).value;if(v>0)t[k]=Math.min(10000000,v)}team.settings={...team.settings,quote:t};saveSettings().then(()=>toast("Quote terms saved"))});
 
 // ---------- protection ----------
 let allowCopy=false,views=0,viewsSaved=0;
