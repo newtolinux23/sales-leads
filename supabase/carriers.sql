@@ -17,7 +17,6 @@ create policy "members edit carriers" on public.desk_carriers for update to auth
 -- only operations can set or clear "Do not use"
 create or replace function public.desk_carrier_dnu_guard() returns trigger language plpgsql security definer set search_path to 'public' as $$
 begin if new.dnu is distinct from old.dnu and not desk_is_ops() then new.dnu := old.dnu; end if; return new; end $$;
-drop trigger if exists desk_carrier_dnu_guard on public.desk_carriers;
 create trigger desk_carrier_dnu_guard before update on public.desk_carriers for each row execute function public.desk_carrier_dnu_guard();
 create policy "members read reviews" on public.desk_carrier_reviews for select to authenticated using (desk_me() is not null);
 create policy "rate as yourself" on public.desk_carrier_reviews for insert to authenticated with check (rep = desk_me());
