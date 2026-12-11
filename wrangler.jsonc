@@ -5,5 +5,7 @@
   "name": "sales-leads",
   "compatibility_date": "2026-11-01",
   "main": "src/worker.js",
+  // Lets Cloudflare build a preview for each pull request.
+  "previews": {},
   "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": true }
 }
