@@ -1,6 +1,9 @@
 {
-  // Cloudflare serves the static website in ./site
+  // Cloudflare serves the static website in ./site.
+  // src/worker.js runs first so desk.fewerscreen.com and quotes.fewerscreen.com
+  // each show the right part of the site.
   "name": "sales-leads",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./site" }
+  "main": "src/worker.js",
+  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": true }
 }
