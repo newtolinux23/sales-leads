@@ -462,6 +462,32 @@ td.crbad{color:var(--hot2);font-weight:600}
 .rcg .mkt{border-style:dashed;background:transparent}.rcg .mkt b{font-size:15px;color:var(--mute)}
 @media(max-width:900px){.rcg{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.crk{grid-template-columns:1fr 1fr}.crq{grid-template-columns:1fr}}
+
+@media(min-width:1500px){.wrap{max-width:1480px}}
+.view>.head:has(#hello){padding-bottom:16px;margin-bottom:20px}#v-home .head h1{font-size:clamp(26px,3vw,34px)}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;display:grid;gap:4px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.tile .tl{font-size:13px;color:var(--mute);font-weight:500}.tile .tv{font-size:28px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .tv.ok{color:var(--grn)}.tile .tv.mid{color:var(--brass)}.tile .tv.low{color:var(--hot2)}.tile .tv.none{color:var(--mute)}
+.tile .tb{position:relative;height:6px;border-radius:6px;background:var(--panel2);margin-top:4px;overflow:visible}.tile .tb i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:currentColor}
+.tile .tb b{position:absolute;top:-3px;width:2px;height:12px;background:var(--ink);border-radius:1px}.tile small{font-size:12px;color:var(--mute)}
+.home3{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start;margin-top:16px}.home3 .card{margin:0}
+.home3.solo{grid-template-columns:minmax(0,1fr)}
+.tteam{width:100%;border-collapse:collapse;font-size:14px}.tteam th{font-size:12px;font-weight:600;color:var(--mute);text-align:left;padding:6px 8px;background:var(--panel2)}
+.tteam td{text-align:left;white-space:normal;padding:10px 8px;border-top:1px solid var(--line);vertical-align:middle}.tteam td.n{white-space:nowrap}.tteam .nm{font-weight:600;white-space:nowrap}.show-s{display:none}
+.tbar{display:flex;align-items:center;gap:8px;min-width:120px}.tbar span{flex:1;height:8px;border-radius:8px;background:var(--panel2);overflow:hidden}.tbar span i{display:block;height:100%;border-radius:8px}
+.tbar b{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.flag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;margin:2px 4px 2px 0;white-space:nowrap}
+.flag.high{color:var(--hot2);background:color-mix(in srgb,var(--hot) 12%,#fff)}.flag.med{color:var(--brass);background:color-mix(in srgb,var(--brass) 12%,#fff)}.flag.ok{color:var(--grn);background:color-mix(in srgb,var(--grn) 10%,#fff)}
+.dl2{display:grid}.dl2 .due{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;padding:9px 0;gap:10px}.dl2 .due .dot{margin-top:0}
+.dl2 .due b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dl2 .due small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl2 .due.late small{color:var(--mute)}.dl2 .due .when{font-size:12px;font-weight:600;color:var(--hot2);white-space:nowrap}.dl2 .due .when.t{color:var(--brass)}
+.pstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}.ps{display:grid;gap:2px;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2);color:var(--ink)}.ps b{font-size:22px;font-variant-numeric:tabular-nums}.ps span{font-size:12px;color:var(--mute)}.ps:hover{border-color:var(--steel)}.ps.active b{color:var(--grn)}.ps.quoting b,.ps.trial b{color:var(--steel)}.ps.lost b{color:var(--gry)}
+@media(max-width:700px){.pstrip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.hhead h2{margin:0}.hhead a{font-size:14px}
+@media(max-width:1200px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){.home3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{padding:10px 12px}.tile .tv{font-size:22px}.tteam .hide-s{display:none}.tteam .show-s{display:block;white-space:normal}.tteam .show-s:empty{display:none}.tteam .tbar{min-width:0}.tteam .tbar span{display:none}}
 </style>
 </head>
 <body>
@@ -478,9 +504,12 @@ td.crbad{color:var(--hot2);font-weight:600}
 <section class="view" id="v-home">
   <div class="head"><div><h1 id="hello">Today</h1><p id="helloSub"></p></div></div>
   <div class="alerts mine" id="myAlerts"></div>
-  <div class="gwrap"><div class="ghead"><h2 style="margin:0" id="gTitle">Live operations</h2><span class="live"><i></i><span id="gStamp">Updated just now</span></span></div><div class="gauges" id="gauges"></div></div>
-  <div class="home2"><div class="card"><h2>Due today <span id="dueN" style="color:var(--mute);font-weight:400"></span></h2><p class="sub">Follow-ups and tasks due today or overdue</p><div class="duelist" id="dueList"></div><a class="btn" href="#followups" id="dueMore" style="margin-top:10px">See all follow-ups</a></div><div class="card ops"><h2>Needs action now</h2><p class="sub">Exceptions to handle first, most urgent on top</p><div class="alerts" id="nowList"></div></div></div>
-  <div class="card ops" style="margin-bottom:16px"><h2>Reps today</h2><p class="sub">Touches logged against each rep's daily goal</p><div class="gauges" id="repGauges"></div></div>
+  <div class="gwrap"><div class="ghead"><h2 style="margin:0" id="gTitle">Live operations</h2><span class="live"><i></i><span id="gStamp">Updated just now</span></span></div><div class="tiles" id="gauges"></div></div>
+  <div class="home3" id="home3">
+    <div class="card ops" id="teamCard"><div class="hhead"><h2>Team today</h2><a href="#performance">Performance</a></div><p class="sub">Each rep's touches against their daily goal, and anything that needs you.</p><div class="scroll"><table class="tteam" id="teamToday"></table></div>
+      <div class="hhead" style="margin-top:18px"><h2>Pipeline</h2><a href="#pipeline">Open pipeline</a></div><div class="pstrip" id="pStrip"></div></div>
+    <div class="card"><div class="hhead"><h2>Due today <span id="dueN" style="color:var(--mute);font-weight:400"></span></h2><a href="#followups" id="dueMore">See all</a></div><p class="sub">Follow-ups and tasks due today or overdue</p><div class="duelist dl2" id="dueList"></div></div>
+  </div>
 </section>
 
 <section class="view" id="v-dashboard">
@@ -998,8 +1027,8 @@ function homeView(){const ops=isOps(),today=dkey(Date.now());const h=new Date().
   const T=tasks.filter(t=>!t.done&&t.due&&t.due<=today&&(ops||t.owner===me.id));
   const rows=F.map(x=>({late:x.fu<today,when:x.fu,lead:x.lead,what:OUT[x.out].l+(x.note?": "+x.note:""),who:x.rep,kind:"Follow-up"})).concat(T.map(t=>({late:t.due<today,when:t.due,lead:t.lead,what:t.title,who:t.owner,kind:"Task"}))).sort((a,b)=>a.when<b.when?-1:1);
   $("#dueN").textContent=rows.length?`(${rows.length})`:"";
-  $("#dueList").innerHTML=rows.slice(0,12).map(r=>`<div class="due${r.late?" late":""}"><span class="dot" style="background:${r.late?"var(--hot)":"var(--brass)"}"></span><div><b>${r.lead&&byId[r.lead]?`<button type="button" class="linkish" data-open="${esc(r.lead)}">${esc(byId[r.lead].n)}</button>`:esc(r.kind)}</b><small>${esc(r.kind)} · ${r.late?"overdue since "+fmtDay(r.when):"today"}${ops?" · "+esc(repName(r.who)):""}</small><span class="what">${esc(r.what)}</span></div></div>`).join("")||'<div class="empty">Nothing due today. Nice.</div>';
-  $("#dueMore").hidden=rows.length<=12;
+  $("#dueList").innerHTML=rows.slice(0,7).map(r=>{const d=Math.round((Date.parse(today)-Date.parse(r.when))/864e5);return `<div class="due${r.late?" late":""}"><span class="dot" style="background:${r.late?"var(--hot)":"var(--brass)"}"></span><div><b>${r.lead&&byId[r.lead]?`<button type="button" class="linkish" data-open="${esc(r.lead)}">${esc(byId[r.lead].n)}</button>`:esc(r.kind)}</b><small>${esc(r.what)}${ops?" · "+esc(repName(r.who)):""}</small></div><span class="when${r.late?"":" t"}">${r.late?d+"d late":"Today"}</span></div>`}).join("")||'<div class="empty">Nothing due today. Nice.</div>';
+  $("#dueMore").hidden=false;$("#dueMore").textContent=rows.length>7?`See all ${rows.length}`:"See all";
 }
 function goalsView(){$("#setIdle").value=team.settings.idle;$("#setTarget").value=team.settings.target;$("#setViews").value=team.settings.views;goalsFill()}
 function reportPage(){if(document.activeElement?.id!=="rTo")$("#rTo").value=team.settings.reportTo||"";reportView()}
@@ -1498,6 +1527,23 @@ function gauge(o){// o: {v,max,label,val,sub,goal}
     ${ticks}${gp!=null?`<line x1="${cx+Math.cos(ga)*(R-9)}" y1="${cy-Math.sin(ga)*(R-9)}" x2="${cx+Math.cos(ga)*(R+11)}" y2="${cy-Math.sin(ga)*(R+11)}" stroke="var(--ink)" stroke-width="2.5"><title>Goal</title></line>`:""}
     <g class="gneedle" style="--rot:${-90+pct*180}deg;transform-origin:${cx}px ${cy}px"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R+16}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g><circle cx="${cx}" cy="${cy}" r="6" fill="var(--ink)"/>
   </svg><b class="gv" style="color:${col}">${esc(o.val)}</b><span class="gl">${esc(o.label)}</span><small>${esc(o.sub||"")}</small></div>`}
+
+function pipeStrip(){const last=lastByLead();const C={};for(const l of LEADS){const k=stageOf(l.id,last);C[k]=(C[k]||0)+1}
+  return STAGES.map(([k,l])=>`<a href="#pipeline" class="ps ${k}"><b>${(C[k]||0).toLocaleString()}</b><span>${esc(l.replace(" customer",""))}</span></a>`).join("")}
+// compact goal tile: value colored against the goal, a thin bar with the goal marked
+function tile(o){const none=o.val==="–";const ratio=o.goal?o.v/o.goal:1;const cls=none?"none":ratio>=1?"ok":ratio>=.6?"mid":"low";
+  const pct=o.max?Math.min(100,o.v/o.max*100):0,gp=o.max&&o.goal?Math.min(100,o.goal/o.max*100):null;
+  const col=cls==="ok"?"var(--grn)":cls==="mid"?"var(--brass)":cls==="low"?"var(--hot2)":"var(--gry)";
+  return `<div class="tile"><span class="tl">${esc(o.label)}</span><span class="tv ${cls}">${esc(o.val)}</span><span class="tb" style="color:${col}"><i style="width:${none?0:pct}%"></i>${gp!=null?`<b style="left:calc(${gp}% - 1px)" title="Goal"></b>`:""}</span><small>${esc(o.sub||"")}</small></div>`}
+// one row per rep: today vs goal, yesterday, overdue, last seen, and short flags from the alerts
+function teamRows(R,today){const lw=lastWorkday();
+  const rows=R.map(p=>{const n=all().filter(x=>x.rep===p.id&&dkey(x.at)===today).length,t=+p.target||+team.settings.target||20;const y=all().filter(x=>x.rep===p.id&&dkey(x.at)===lw).length;
+    const od=all().filter(x=>x.rep===p.id&&x.fu&&!x.done&&x.fu<today).length;const A=alertsFor(p).filter(a=>!/ touches on /.test(a.t)&&!/overdue follow-up/.test(a.t));
+    const fl=A.map(a=>{let t=a.t.replace(p.n+" ","").replace(/^has never opened the app$/,"Never signed in").replace(/^hasn't opened the app in (\d+) days?$/,(m,d)=>"Away "+d+(d==="1"?" day":" days")).replace(/^has (\d+) logs? missing details$/,"$1 incomplete logs").replace(/^has logged nothing today$/,"Nothing logged today").replace(/^opened (\d+) lead records today$/,"Opened $1 records today").replace(/^hasn't set up their sign-in yet$/,"No sign-in yet").replace(/^has /,"");return `<span class="flag ${a.sev}" title="${esc(a.d)}">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span>`}).join("");
+    const pc=Math.min(100,n/t*100),col=n>=t?"var(--grn)":pc>=60?"var(--brass)":"var(--hot)";const hi=A.filter(a=>a.sev==="high").length;
+    return {hi,n,html:`<tr><td class="nm">${esc(p.n)}<div class="show-s">${fl}</div></td><td><div class="tbar"><span><i style="width:${pc}%;background:${col}"></i></span><b>${n} / ${t}</b></div></td><td class="n hide-s">${y} / ${t}</td><td class="n">${od?`<a href="#followups" style="color:${od>=5?"var(--hot2)":"var(--brass)"};font-weight:600">${od}</a>`:"0"}</td><td class="n hide-s">${seen(p.id)?ago(seen(p.id)):"never"}</td><td class="hide-s">${fl||(od?"":'<span class="flag ok">On track</span>')}</td></tr>`}});
+  rows.sort((a,b)=>b.hi-a.hi||a.n-b.n);
+  return rows.length?`<thead><tr><th>Rep</th><th>Touches today</th><th class="hide-s">${esc(fmtDay(lw))}</th><th>Overdue</th><th class="hide-s">Last seen</th><th class="hide-s">Needs attention</th></tr></thead><tbody>${rows.map(r=>r.html).join("")}</tbody>`:'<tbody><tr><td class="sub">Add reps on the Team page.</td></tr></tbody>'}
 let gUpdated=Date.now();
 function gaugeView(){const ops=isOps();const today=dkey(Date.now());const mine=x=>ops||x.rep===me.id;
   const T=all().filter(x=>dkey(x.at)===today&&mine(x));const R=reps().filter(p=>!p.off);const target=ops?R.reduce((s,p)=>s+(+p.target||+team.settings.target||20),0):(+me.target||+team.settings.target||20);
@@ -1516,9 +1562,9 @@ function gaugeView(){const ops=isOps();const today=dkey(Date.now());const mine=x
     {v:winP,max:100,goal:gset("winGoal"),label:"Quote win rate, 30 days",val:won+lost?Math.round(winP)+"%":"–",sub:won+lost?`${won} won · ${lost} lost`:"no decided quotes yet"},
     {v:rev,max:Math.max(revGoal,rev),goal:revGoal*day/dim,label:"Revenue this month",val:money(rev),sub:`goal ${money(revGoal)} · on pace ${money(revGoal*day/dim)}`},
     {v:mgP,max:Math.max(30,mgP),goal:gset("marginGoal"),label:"Gross margin, month",val:mgBase?Math.round(mgP)+"%":"–",sub:mgBase?money(mg)+" margin":`goal ${gset("marginGoal")}%`}];
-  $("#gauges").innerHTML=G.map(gauge).join("");
-  if(ops){$("#repGauges").innerHTML=R.map(p=>{const n=all().filter(x=>x.rep===p.id&&dkey(x.at)===today).length,t=+p.target||+team.settings.target||20;return gauge({v:n,max:Math.max(t,n),goal:t,label:p.n,val:n+" / "+t,sub:"last seen "+ago(seen(p.id))})}).join("")||'<p class="sub">Add reps on the Team page.</p>';
-    const A=teamAlerts();$("#nowList").innerHTML=alertHTML(A)||'<div class="empty">Nothing needs action right now.</div>'}
+  $("#gauges").innerHTML=G.map(tile).join("");
+  $("#home3").classList.toggle("solo",!ops);
+  if(ops){$("#teamToday").innerHTML=teamRows(R,today);$("#pStrip").innerHTML=pipeStrip()}
   $("#gTitle").textContent=ops?"Live operations":"My day";gUpdated=Date.now();$("#gStamp").textContent="Updated just now · refreshes every 30 seconds";
 }
 setInterval(()=>{const s=$("#gStamp");if(s&&me)s.textContent="Updated "+ago(gUpdated)+" · refreshes every 30 seconds"},15000);
