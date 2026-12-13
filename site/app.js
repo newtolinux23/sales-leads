@@ -199,13 +199,13 @@ async function loadAll(first){
   real=(G.data||[]).map(mapLog);
   msgs=(M.data||[]).map(mapMsg);
   for(const r of R.data||[]){presence[r.person]=Date.parse(r.at);viewsMap[r.person]={day:r.view_day||"",n:r.views||0}}
-  crmApply(A.data,C.data,LO.data,T.data);
+  crmApply(A.data,C.data,LO.data,T.data);if(await crLoad())changed=true;
   {const RX=await sb.from("desk_reacts").select("msg,person,emoji");if(!RX.error){const rs=JSON.stringify(RX.data||[]);if(rs!==reactSig){reactSig=rs;reacts=RX.data||[];changed=true}}}
   if(!first&&LD.data){let add=0;for(const r of LD.data)if(!byId[r.id]){addLeadLocal(r.id,r.data);add++}if(add)initLeadUI()}
   if(first){LEADS=(LD.data||[]).map(r=>({...r.data,id:r.id})).sort((a,b)=>a.id<b.id?-1:1);byId=Object.fromEntries(LEADS.map(l=>[l.id,l]));initLeadUI();sample=buildSample()}
   return changed;
 }
-function gate(html){$("#gbox").innerHTML='<div class="brand"><i></i>Metals Sales Desk</div>'+html;$("#gate").hidden=false}
+function gate(html){$("#gbox").innerHTML='<div class="brand"><i></i>Sales Desk</div><div style="font-size:12px;opacity:.65;margin:-4px 0 10px">by FewerScreen</div>'+html;$("#gate").hidden=false}
 function loginForm(mode,msg,pre){
   const setup=mode==="setup";
   gate(`<h2>${setup?"Set up your account":"Sign in"}</h2>${setup?"<p>Enter the username and setup code you were given, then choose your password.</p>":""}
@@ -263,9 +263,9 @@ function pwDialog(){gate(`<h2>Change password</h2><form id="pwForm" class="pick"
 
 
 // ---------- layout: sections, sub-pages, home ----------
-const ROUTES={home:["v-home","home"],companies:["v-leads","sales"],pipeline:["v-pipeline","sales"],quotes:["v-quotes","sales"],followups:["v-followups","sales"],templates:["v-templates","sales"],loads:["v-loads","loads"],performance:["v-dashboard","reports"],analysis:["v-analysis","reports"],report:["v-report","reports",1],chat:["v-messages","mail"],team:["v-team","settings",1],goals:["v-alerts","settings",1],company:["v-company","settings",1]};
+const ROUTES={home:["v-home","home"],companies:["v-leads","sales"],pipeline:["v-pipeline","sales"],quotes:["v-quotes","sales"],followups:["v-followups","sales"],templates:["v-templates","sales"],loads:["v-loads","loads"],carriers:["v-carriers","loads"],performance:["v-dashboard","reports"],analysis:["v-analysis","reports"],report:["v-report","reports",1],chat:["v-messages","mail"],team:["v-team","settings",1],goals:["v-alerts","settings",1],company:["v-company","settings",1]};
 const ALIAS={dashboard:"home",leads:"companies",messages:"chat",mail:"chat",alerts:"home"};
-const SUB={sales:[["companies","Companies"],["pipeline","Pipeline"],["quotes","Quotes"],["followups","Follow-ups"],["templates","Templates"]],reports:[["performance","Performance"],["analysis","Analysis"],["report","Daily report",1]],settings:[["team","Team and logins"],["goals","Goals and alerts"],["company","Company info"]]};
+const SUB={loads:[["loads","Quotes and loads"],["carriers","Carriers"]],sales:[["companies","Companies"],["pipeline","Pipeline"],["quotes","Quotes"],["followups","Follow-ups"],["templates","Templates"]],reports:[["performance","Performance"],["analysis","Analysis"],["report","Daily report",1]],settings:[["team","Team and logins"],["goals","Goals and alerts"],["company","Company info"]]};
 let curRoute="home";
 function route(){if(!me)return;let v=(location.hash||"#home").slice(1);if(ALIAS[v]){v=ALIAS[v];history.replaceState(null,"","#"+v)}
   if(!ROUTES[v]||(ROUTES[v][2]&&!isOps()))v="home";curRoute=v;const [view,sec]=ROUTES[v];
@@ -275,7 +275,7 @@ function route(){if(!me)return;let v=(location.hash||"#home").slice(1);if(ALIAS[
   $("#subnav").innerHTML=subs.length>1?subs.map(([k,l])=>`<a href="#${k}" class="${k===v?"on":""}">${l}${k==="followups"?'<b id="fuN2"></b>':""}</a>`).join(""):"";
   $("#subnav").hidden=subs.length<2;
   if(!$("#dlg").open)scrollTo({top:0});render()}
-const VIEWS={"v-home":()=>homeView(),"v-dashboard":()=>dash(),"v-leads":()=>leadsView(),"v-pipeline":()=>pipeView(),"v-loads":()=>loadsView(),"v-quotes":()=>quoteView(),"v-followups":()=>{},"v-alerts":()=>goalsView(),"v-report":()=>reportPage(),"v-team":()=>teamView(),"v-messages":()=>msgView(),"v-analysis":()=>anaView(),"v-templates":()=>tplView(),"v-company":()=>companyView()};
+const VIEWS={"v-home":()=>homeView(),"v-dashboard":()=>dash(),"v-leads":()=>leadsView(),"v-pipeline":()=>pipeView(),"v-loads":()=>loadsView(),"v-carriers":()=>crView(),"v-quotes":()=>quoteView(),"v-followups":()=>{},"v-alerts":()=>goalsView(),"v-report":()=>reportPage(),"v-team":()=>teamView(),"v-messages":()=>msgView(),"v-analysis":()=>anaView(),"v-templates":()=>tplView(),"v-company":()=>companyView()};
 function homeView(){const ops=isOps(),today=dkey(Date.now());const h=new Date().getHours();
   $("#hello").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", "+me.n.split(" ")[0];
   const A=ops?teamAlerts():[];
@@ -287,8 +287,8 @@ function homeView(){const ops=isOps(),today=dkey(Date.now());const h=new Date().
   const T=tasks.filter(t=>!t.done&&t.due&&t.due<=today&&(ops||t.owner===me.id));
   const rows=F.map(x=>({late:x.fu<today,when:x.fu,lead:x.lead,what:OUT[x.out].l+(x.note?": "+x.note:""),who:x.rep,kind:"Follow-up"})).concat(T.map(t=>({late:t.due<today,when:t.due,lead:t.lead,what:t.title,who:t.owner,kind:"Task"}))).sort((a,b)=>a.when<b.when?-1:1);
   $("#dueN").textContent=rows.length?`(${rows.length})`:"";
-  $("#dueList").innerHTML=rows.slice(0,12).map(r=>`<div class="due${r.late?" late":""}"><span class="dot" style="background:${r.late?"var(--hot)":"var(--brass)"}"></span><div><b>${r.lead&&byId[r.lead]?`<button type="button" class="linkish" data-open="${esc(r.lead)}">${esc(byId[r.lead].n)}</button>`:esc(r.kind)}</b><small>${esc(r.kind)} · ${r.late?"overdue since "+fmtDay(r.when):"today"}${ops?" · "+esc(repName(r.who)):""}</small><span class="what">${esc(r.what)}</span></div></div>`).join("")||'<div class="empty">Nothing due today. Nice.</div>';
-  $("#dueMore").hidden=rows.length<=12;
+  $("#dueList").innerHTML=rows.slice(0,7).map(r=>{const d=Math.round((Date.parse(today)-Date.parse(r.when))/864e5);return `<div class="due${r.late?" late":""}"><span class="dot" style="background:${r.late?"var(--hot)":"var(--brass)"}"></span><div><b>${r.lead&&byId[r.lead]?`<button type="button" class="linkish" data-open="${esc(r.lead)}">${esc(byId[r.lead].n)}</button>`:esc(r.kind)}</b><small>${esc(r.what)}${ops?" · "+esc(repName(r.who)):""}</small></div><span class="when${r.late?"":" t"}">${r.late?d+"d late":"Today"}</span></div>`}).join("")||'<div class="empty">Nothing due today. Nice.</div>';
+  $("#dueMore").hidden=false;$("#dueMore").textContent=rows.length>7?`See all ${rows.length}`:"See all";
 }
 function goalsView(){$("#setIdle").value=team.settings.idle;$("#setTarget").value=team.settings.target;$("#setViews").value=team.settings.views;goalsFill()}
 function reportPage(){if(document.activeElement?.id!=="rTo")$("#rTo").value=team.settings.reportTo||"";reportView()}
@@ -511,7 +511,7 @@ async function chatRefresh(){if(!me)return;const [M,X]=await Promise.all([sb.fro
   const before=new Set(msgs.map(m=>m.id));msgs=(M.data||[]).map(mapMsg);if(!X.error){reacts=X.data||[];reactSig=JSON.stringify(reacts)}
   const open=$("#v-messages").classList.contains("on")&&document.visibilityState==="visible";
   for(const m of msgs)if(!before.has(m.id)&&m.from!==me.id&&!m.deleted&&roomOk(roomOf(m))&&!(open&&roomOf(m)===chatRoom)){toast(`${repName(m.from)}${m.mentions.includes(me.id)?" mentioned you":""}${roomOf(m).startsWith("dm:")?"":" in "+roomLabel(roomOf(m))}: ${(m.body||m.file?.name||"").slice(0,60)}`);break}
-  chatSig="";if(open)msgView();const u=unread();$("#msgN").textContent=u?String(u):"";$("#msgN").classList.toggle("at",anyMention());document.title=(u?`(${u}) `:"")+"Metals Sales Desk"}
+  chatSig="";if(open)msgView();const u=unread();$("#msgN").textContent=u?String(u):"";$("#msgN").classList.toggle("at",anyMention());document.title=(u?`(${u}) `:"")+"Sales Desk"}
 function chatStart(){chatStop();try{chatChan=sb.channel("desk-chat").on("postgres_changes",{event:"*",schema:"public",table:"desk_msgs"},chatSoon).on("postgres_changes",{event:"*",schema:"public",table:"desk_reacts"},chatSoon).subscribe()}catch(e){}chatRefresh()}
 function chatStop(){if(chatChan){try{sb.removeChannel(chatChan)}catch(e){}chatChan=null}}
 // ----- events -----
@@ -757,7 +757,7 @@ function loadsView(){const who=isOps()?$("#lRep").value:me.id;const st=$("#lStat
   const q=L.filter(x=>x.status==="quoted"),b=L.filter(isRev),lost=L.filter(x=>x.status==="lost");const rev=b.reduce((s,x)=>s+x.rate,0),MG=mgSum(b),mg=MG.m;const decided=b.length+lost.length;
   const K=[["Open quotes",money(q.reduce((s,x)=>s+x.rate,0)),q.length+" quote"+(q.length===1?"":"s")],["Loads booked",b.length,b.filter(x=>x.status==="delivered").length+" delivered"],["Revenue",money(rev),b.length?"avg "+money(rev/b.length)+" per load":"none yet",1],["Gross margin",money(mg),MG.b?Math.round(MG.p)+"% on "+b.filter(x=>x.cost).length+" costed loads":"add carrier costs"],["Quote win rate",decided?Math.round(b.length/decided*100)+"%":"–",decided?b.length+" won of "+decided+" decided":"no decisions yet"]];
   $("#lKpis").innerHTML=K.map(k=>`<div class="kpi${k[3]?" hot":""}"><span class="l">${k[0]}</span><span class="fig-n">${esc(k[1])}</span><span class="d">${esc(k[2])}</span></div>`).join("");
-  $("#lTable").innerHTML=`<thead><tr><th>Quote</th><th>Company</th><th>Lane</th><th>Equipment</th><th>Pickup</th><th>Rate</th><th>Carrier</th><th>Margin</th><th>Status</th>${isOps()?"<th>Rep</th>":""}<th>Added</th><th></th></tr></thead><tbody>`+(V.map(x=>`<tr><td>${esc(x.quote_no||"")}</td><td><button type="button" class="linkish" data-open="${esc(x.lead)}">${esc(byId[x.lead]?.n||"Company")}</button></td><td>${esc(x.origin||"")} → ${esc(x.dest||"")}</td><td>${esc(x.equip||"")}</td><td>${x.pickup?fmtDay(x.pickup):""}</td><td>${money(x.rate)}</td><td>${x.cost?money(x.cost):""}</td><td>${mText(x)}</td><td><select data-lstat="${esc(x.id)}" aria-label="Status" ${canEditLoad(x)?"":"disabled"}>${Object.entries(LSTAT).map(([k,v])=>`<option value="${k}" ${k===x.status?"selected":""}>${v[0]}</option>`).join("")}</select></td>${isOps()?`<td>${esc(repName(x.rep))}</td>`:""}<td>${ago(x.at)}</td><td>${canEditLoad(x)?`<button class="btn" type="button" data-ledit="${esc(x.id)}">Edit</button>`:""}</td></tr>`).join("")||`<tr><td colspan="12" style="text-align:center;color:var(--mute)">No quotes or loads yet. Make one on the Quotes page.</td></tr>`)+"</tbody>";
+  $("#lTable").innerHTML=`<thead><tr><th>Quote</th><th>Company</th><th>Lane</th><th>Pickup</th><th>Rate</th><th>Carrier pay</th><th>Margin</th><th>Status and carrier</th>${isOps()?"<th>Rep</th>":""}<th>Added</th><th></th></tr></thead><tbody>`+(V.map(x=>`<tr><td>${esc(x.quote_no||"")}</td><td><button type="button" class="linkish" data-open="${esc(x.lead)}">${esc(byId[x.lead]?.n||"Company")}</button></td><td>${esc(x.origin||"")} → ${esc(x.dest||"")}${x.equip?`<br><small class="sub" style="margin:0">${esc(x.equip)}</small>`:""}</td><td>${x.pickup?fmtDay(x.pickup):""}</td><td>${money(x.rate)}</td><td>${x.cost?money(x.cost):""}</td><td>${mText(x)}</td><td><select data-lstat="${esc(x.id)}" aria-label="Status" ${canEditLoad(x)?"":"disabled"}>${Object.entries(LSTAT).map(([k,v])=>`<option value="${k}" ${k===x.status?"selected":""}>${v[0]}</option>`).join("")}</select>${crCell(x)}</td>${isOps()?`<td>${esc(repName(x.rep))}</td>`:""}<td>${ago(x.at)}</td><td>${canEditLoad(x)?`<button class="btn" type="button" data-ledit="${esc(x.id)}">Edit</button>`:""}</td></tr>`).join("")||`<tr><td colspan="11" style="text-align:center;color:var(--mute)">No quotes or loads yet. Make one on the Quotes page.</td></tr>`)+"</tbody>";
   const C={};for(const x of b){(C[x.lead]??=0);C[x.lead]+=x.rate}const top=Object.entries(C).sort((a,b)=>b[1]-a[1]).slice(0,8);
   $("#lTop").innerHTML=top.length?hbars(top.map(t=>[byId[t[0]]?.n||"Company",t[1],null]),money,"var(--hot)"):'<p class="sub">Book a load to see your top customers here.</p>';
 }
@@ -801,7 +801,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-export]");
 // ---------- daily report ----------
 const pl=(n,w,ws)=>n+" "+(n===1?w:(ws||w+"s"));
 function reportText(day){const D=real.filter(x=>dkey(x.at)===day),LD=loads.filter(x=>dkey(x.at)===day),today=dkey(Date.now());const R=team.people.filter(p=>p.role==="rep"&&!p.off);
-  const lines=[`Daily sales report, ${fmtDay(day)}`,`${team.settings.company||"Metals Sales Desk"}`,"",`Team: ${pl(D.length,"touch","touches")}, ${pl(D.filter(x=>OUT[x.out].g!=="none").length,"conversation")}, ${pl(D.filter(x=>x.out==="meet").length,"meeting")}, ${pl(D.filter(x=>x.out==="quote").length+LD.filter(x=>x.status==="quoted").length,"quote")}, ${pl(LD.filter(isRev).length,"load")} booked (${money(LD.filter(isRev).reduce((s,x)=>s+x.rate,0))}).`,""];
+  const lines=[`Daily sales report, ${fmtDay(day)}`,`${team.settings.company||"Sales Desk"}`,"",`Team: ${pl(D.length,"touch","touches")}, ${pl(D.filter(x=>OUT[x.out].g!=="none").length,"conversation")}, ${pl(D.filter(x=>x.out==="meet").length,"meeting")}, ${pl(D.filter(x=>x.out==="quote").length+LD.filter(x=>x.status==="quoted").length,"quote")}, ${pl(LD.filter(isRev).length,"load")} booked (${money(LD.filter(isRev).reduce((s,x)=>s+x.rate,0))}).`,""];
   for(const p of R){const X=D.filter(x=>x.rep===p.id),Y=LD.filter(x=>x.rep===p.id);const od=real.filter(x=>x.rep===p.id&&x.fu&&!x.done&&x.fu<today).length,ot=tasks.filter(t=>t.owner===p.id&&!t.done&&t.due&&t.due<today).length;
     lines.push(`${p.n}: ${X.length} of ${p.target||team.settings.target} touches (${pl(X.filter(x=>x.ch==="call").length,"call")}, ${pl(X.filter(x=>x.ch==="email").length,"email")}, ${pl(X.filter(x=>x.ch==="text").length,"text")}), ${pl(X.filter(x=>OUT[x.out].g!=="none").length,"conversation")}, ${pl(X.filter(x=>x.out==="meet").length,"meeting")}, ${pl(Y.filter(isRev).length,"load")} booked. Overdue: ${pl(od,"follow-up")}, ${pl(ot,"task")}. Last seen ${ago(presence[p.id])}.`)}
   const wins=LD.filter(isRev);if(wins.length){lines.push("","Loads booked:");wins.forEach(x=>lines.push(`- ${byId[x.lead]?.n||"Company"}: ${x.origin} to ${x.dest}, ${money(x.rate)}${x.cost?" ("+money(margin(x))+" margin)":""}, ${repName(x.rep)}`))}
@@ -838,6 +838,23 @@ function gauge(o){// o: {v,max,label,val,sub,goal}
     ${ticks}${gp!=null?`<line x1="${cx+Math.cos(ga)*(R-9)}" y1="${cy-Math.sin(ga)*(R-9)}" x2="${cx+Math.cos(ga)*(R+11)}" y2="${cy-Math.sin(ga)*(R+11)}" stroke="var(--ink)" stroke-width="2.5"><title>Goal</title></line>`:""}
     <g class="gneedle" style="--rot:${-90+pct*180}deg;transform-origin:${cx}px ${cy}px"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R+16}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g><circle cx="${cx}" cy="${cy}" r="6" fill="var(--ink)"/>
   </svg><b class="gv" style="color:${col}">${esc(o.val)}</b><span class="gl">${esc(o.label)}</span><small>${esc(o.sub||"")}</small></div>`}
+
+function pipeStrip(){const last=lastByLead();const C={};for(const l of LEADS){const k=stageOf(l.id,last);C[k]=(C[k]||0)+1}
+  return STAGES.map(([k,l])=>`<a href="#pipeline" class="ps ${k}"><b>${(C[k]||0).toLocaleString()}</b><span>${esc(l.replace(" customer",""))}</span></a>`).join("")}
+// compact goal tile: value colored against the goal, a thin bar with the goal marked
+function tile(o){const none=o.val==="–";const ratio=o.goal?o.v/o.goal:1;const cls=none?"none":ratio>=1?"ok":ratio>=.6?"mid":"low";
+  const pct=o.max?Math.min(100,o.v/o.max*100):0,gp=o.max&&o.goal?Math.min(100,o.goal/o.max*100):null;
+  const col=cls==="ok"?"var(--grn)":cls==="mid"?"var(--brass)":cls==="low"?"var(--hot2)":"var(--gry)";
+  return `<div class="tile"><span class="tl">${esc(o.label)}</span><span class="tv ${cls}">${esc(o.val)}</span><span class="tb" style="color:${col}"><i style="width:${none?0:pct}%"></i>${gp!=null?`<b style="left:calc(${gp}% - 1px)" title="Goal"></b>`:""}</span><small>${esc(o.sub||"")}</small></div>`}
+// one row per rep: today vs goal, yesterday, overdue, last seen, and short flags from the alerts
+function teamRows(R,today){const lw=lastWorkday();
+  const rows=R.map(p=>{const n=all().filter(x=>x.rep===p.id&&dkey(x.at)===today).length,t=+p.target||+team.settings.target||20;const y=all().filter(x=>x.rep===p.id&&dkey(x.at)===lw).length;
+    const od=all().filter(x=>x.rep===p.id&&x.fu&&!x.done&&x.fu<today).length;const A=alertsFor(p).filter(a=>!/ touches on /.test(a.t)&&!/overdue follow-up/.test(a.t));
+    const fl=A.map(a=>{let t=a.t.replace(p.n+" ","").replace(/^has never opened the app$/,"Never signed in").replace(/^hasn't opened the app in (\d+) days?$/,(m,d)=>"Away "+d+(d==="1"?" day":" days")).replace(/^has (\d+) logs? missing details$/,"$1 incomplete logs").replace(/^has logged nothing today$/,"Nothing logged today").replace(/^opened (\d+) lead records today$/,"Opened $1 records today").replace(/^hasn't set up their sign-in yet$/,"No sign-in yet").replace(/^has /,"");return `<span class="flag ${a.sev}" title="${esc(a.d)}">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span>`}).join("");
+    const pc=Math.min(100,n/t*100),col=n>=t?"var(--grn)":pc>=60?"var(--brass)":"var(--hot)";const hi=A.filter(a=>a.sev==="high").length;
+    return {hi,n,html:`<tr><td class="nm">${esc(p.n)}<div class="show-s">${fl}</div></td><td><div class="tbar"><span><i style="width:${pc}%;background:${col}"></i></span><b>${n} / ${t}</b></div></td><td class="n hide-s">${y} / ${t}</td><td class="n">${od?`<a href="#followups" style="color:${od>=5?"var(--hot2)":"var(--brass)"};font-weight:600">${od}</a>`:"0"}</td><td class="n hide-s">${seen(p.id)?ago(seen(p.id)):"never"}</td><td class="hide-s">${fl||(od?"":'<span class="flag ok">On track</span>')}</td></tr>`}});
+  rows.sort((a,b)=>b.hi-a.hi||a.n-b.n);
+  return rows.length?`<thead><tr><th>Rep</th><th>Touches today</th><th class="hide-s">${esc(fmtDay(lw))}</th><th>Overdue</th><th class="hide-s">Last seen</th><th class="hide-s">Needs attention</th></tr></thead><tbody>${rows.map(r=>r.html).join("")}</tbody>`:'<tbody><tr><td class="sub">Add reps on the Team page.</td></tr></tbody>'}
 let gUpdated=Date.now();
 function gaugeView(){const ops=isOps();const today=dkey(Date.now());const mine=x=>ops||x.rep===me.id;
   const T=all().filter(x=>dkey(x.at)===today&&mine(x));const R=reps().filter(p=>!p.off);const target=ops?R.reduce((s,p)=>s+(+p.target||+team.settings.target||20),0):(+me.target||+team.settings.target||20);
@@ -856,9 +873,9 @@ function gaugeView(){const ops=isOps();const today=dkey(Date.now());const mine=x
     {v:winP,max:100,goal:gset("winGoal"),label:"Quote win rate, 30 days",val:won+lost?Math.round(winP)+"%":"–",sub:won+lost?`${won} won · ${lost} lost`:"no decided quotes yet"},
     {v:rev,max:Math.max(revGoal,rev),goal:revGoal*day/dim,label:"Revenue this month",val:money(rev),sub:`goal ${money(revGoal)} · on pace ${money(revGoal*day/dim)}`},
     {v:mgP,max:Math.max(30,mgP),goal:gset("marginGoal"),label:"Gross margin, month",val:mgBase?Math.round(mgP)+"%":"–",sub:mgBase?money(mg)+" margin":`goal ${gset("marginGoal")}%`}];
-  $("#gauges").innerHTML=G.map(gauge).join("");
-  if(ops){$("#repGauges").innerHTML=R.map(p=>{const n=all().filter(x=>x.rep===p.id&&dkey(x.at)===today).length,t=+p.target||+team.settings.target||20;return gauge({v:n,max:Math.max(t,n),goal:t,label:p.n,val:n+" / "+t,sub:"last seen "+ago(seen(p.id))})}).join("")||'<p class="sub">Add reps on the Team page.</p>';
-    const A=teamAlerts();$("#nowList").innerHTML=alertHTML(A)||'<div class="empty">Nothing needs action right now.</div>'}
+  $("#gauges").innerHTML=G.map(tile).join("");
+  $("#home3").classList.toggle("solo",!ops);
+  if(ops){$("#teamToday").innerHTML=teamRows(R,today);$("#pStrip").innerHTML=pipeStrip()}
   $("#gTitle").textContent=ops?"Live operations":"My day";gUpdated=Date.now();$("#gStamp").textContent="Updated just now · refreshes every 30 seconds";
 }
 setInterval(()=>{const s=$("#gStamp");if(s&&me)s.textContent="Updated "+ago(gUpdated)+" · refreshes every 30 seconds"},15000);
@@ -914,7 +931,7 @@ function qRender(){const c=qCalc();legal();
   const ok=c.mpReal>=c.goal;if($("#qAsk"))$("#qAsk").hidden=ok||!c.cost;
   $("#qOut").innerHTML=`<div><span>Carrier cost</span><b>${money(c.cost)}</b><small>${c.miles?"$"+(c.cost/c.miles).toFixed(2)+"/mi":""}</small></div><div class="${ok?"ok":"low"}"><span>Your margin</span><b>${money(c.mg)}</b><small>${c.mpReal.toFixed(1)}% after rounding · goal ${c.goal}%</small></div><div class="sell"><span>Shipper all-in</span><b>${money(c.sell)}</b><small>${c.miles?"$"+(c.sell/c.miles).toFixed(2)+"/mi":""}</small></div>`;
   $("#qMap").href=qv("qFrom")&&qv("qTo")?"https://www.google.com/maps/dir/"+encodeURIComponent(qv("qFrom"))+"/"+encodeURIComponent(qv("qTo")):"https://www.google.com/maps";
-  const l=byId[qLead];$("#qWho").innerHTML=l?`<b>${esc(l.n)}</b> · ${esc(l.c)}, ${esc(l.s)} <button type="button" class="linkish" data-open="${esc(l.id)}">open</button>`:'<span class="sub" style="margin:0">Pick the company</span>'}
+  const l=byId[qLead];$("#qWho").innerHTML=l?`<b>${esc(l.n)}</b> · ${esc(l.c)}, ${esc(l.s)} <button type="button" class="linkish" data-open="${esc(l.id)}">open</button>`:'<span class="sub" style="margin:0">Pick the company</span>';rcView(c)}
 function qFill(R){qAddr=R.email||"";if(R.lead)qSetLead(R.lead);if(R.contact)$("#qContact").value=R.contact;if(R.origin)$("#qFrom").value=R.origin;if(R.dest)$("#qTo").value=R.dest;if(R.miles)$("#qMiles").value=R.miles;if(R.commodity)$("#qCom").value=R.commodity;if(R.equip){$("#qEquip").value=R.equip}
   if(R.weight)$("#qWeight").value=R.weight;if(R.length)$("#qLength").value=R.length;if(R.width)$("#qWidth").value=R.width;if(R.pickup)$("#qPick").value=R.pickup;
   if(R.x)for(const [k] of QX)$("#qx_"+k).checked=!!R.x[k];if(R.weight>48000||R.length>53||R.width>8.5)$("#qx_permit").checked=true;qRender();
@@ -985,4 +1002,149 @@ addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")
   if(session)startSession();else loginForm("login");
   sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"&&me){me=null;loginForm("login")}});
 })();
+
+// ----- TV screens (operations) -----
+const tvUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"tv/";
+function tvWhen(t){if(!t)return "never connected";const m=Math.round((Date.now()-Date.parse(t))/60000);return m<3?"on now":m<60?"seen "+m+" min ago":m<1440?"seen "+Math.round(m/60)+" hr ago":"seen "+new Date(t).toLocaleDateString()}
+async function tvLoad(){if(!isOps()||!$("#tvList"))return;document.querySelectorAll(".tvUrl").forEach(e=>e.textContent=tvUrl().replace(/^https?:\/\//,""));
+  const {data,error}=await sb.rpc("desk_tv_list");if(error){$("#tvList").innerHTML='<p class="sub">Couldn\'t load TV screens.</p>';return}
+  $("#tvList").innerHTML=data.length?data.map(t=>`<div class="tvrow"><span>📺 <b>${esc(t.name)}</b> <small>${tvWhen(t.last_seen)}</small></span><button type="button" class="btn" data-tvdel="${esc(t.id)}">Remove</button></div>`).join(""):'<p class="sub" style="margin:8px 0 0">No TV screens yet.</p>'}
+$("#tvAdd").addEventListener("click",async()=>{const b=$("#tvAdd");b.disabled=true;const name=$("#tvName").value.trim()||"Office TV";
+  const {data,error}=await sb.rpc("desk_tv_add",{p_name:name});b.disabled=false;if(error){toast("Couldn't add the screen.");return}
+  $("#tvName").value="";const box=$("#tvCode");box.hidden=false;
+  box.innerHTML=`<div><b>TV code for ${esc(name)}: <span class="tvc">${esc(data)}</span></b><br>On the TV, open <b>${esc(tvUrl().replace(/^https?:\/\//,""))}</b> and type this code. It's shown only once, so write it down now. Lost it? Remove the screen and add it again.</div>`;tvLoad()});
+document.addEventListener("click",async e=>{const x=e.target.closest&&e.target.closest("[data-tvdel]");if(!x)return;if(!confirm("Remove this TV screen? It will stop showing the board."))return;
+  const {error}=await sb.rpc("desk_tv_remove",{p_id:x.dataset.tvdel});if(error){toast("Couldn't remove it.");return}$("#tvCode").hidden=true;toast("TV screen removed");tvLoad()});
+new MutationObserver(()=>{if($("#v-team").classList.contains("on"))tvLoad()}).observe($("#v-team"),{attributes:true,attributeFilter:["class"]});
+// ---------- carriers: scorecards for trucking companies and drivers ----------
+let carriers=[],reviews=[],crReady=false,crSig="",crCur=null,crLoadId=null,lsLoadId=null;
+const CRF=[["pu_on_time","Picked up on time",1],["del_on_time","Delivered on time",1],["calls_kept","Kept check calls",1],["fell_off","Fell off after booking",0],["rate_hike","Asked for more money after booking",0],["damage","Damage or claim",0]];
+const CRB={g:["Good","var(--grn)"],y:["Watch","var(--brass)"],r:["Problem","var(--hot2)"],n:["New","var(--gry)"],x:["Do not use","var(--hot2)"]};
+const LOST_WHY=["Our price was too high","They went with another broker","They used their own trucks","We couldn't find a truck","Shipper cancelled the load","Other"];
+async function crLoad(){const [C,R]=await Promise.all([sb.from("desk_carriers").select("*").order("name"),sb.from("desk_carrier_reviews").select("*").order("at",{ascending:false}).limit(5000)]);
+  crReady=!C.error&&!R.error;const s=JSON.stringify([C.data,R.data]);if(s===crSig)return false;crSig=s;
+  carriers=crReady?C.data||[]:[];reviews=crReady?(R.data||[]).map(r=>({...r,t:Date.parse(r.at)})):[];return true}
+const crById=id=>carriers.find(c=>c.id===id);
+// score: share of good marks across every answered question; badge also looks at the last 90 days
+function crScore(R,dnu){const o={n:R.length,good:0,ans:0,k:{}};for(const [f,,pos] of CRF){const a=R.filter(r=>r[f]!==null&&r[f]!==undefined);const yes=a.filter(r=>r[f]).length;o.k[f]={yes,ans:a.length};o.ans+=a.length;o.good+=pos?yes:a.length-yes}
+  o.score=o.ans?Math.round(o.good/o.ans*100):null;const R90=R.filter(r=>r.t>Date.now()-90*864e5);const bad=R90.filter(r=>r.fell_off||r.damage).length,hike=R90.filter(r=>r.rate_hike).length;
+  o.b=dnu?"x":R.length<3||o.score===null?"n":o.score<75||bad>=2?"r":o.score<90||bad||hike?"y":"g";return o}
+const crBadge=(o,big)=>`<span class="cbadge ${o.b==="x"?"dnu":o.b}${big?" big":""}"><i></i>${CRB[o.b][0]}${o.score!==null&&o.b!=="n"?` <b>${o.score}</b>`:""}</span>`;
+const crOf=id=>{const c=crById(id);return crScore(reviews.filter(r=>r.carrier===id),c?.dnu)};
+const pct=(k)=>k.ans?Math.round(k.yes/k.ans*100)+"%":"–";
+function crView(){const q=($("#crQ").value||"").toLowerCase().trim(),f=$("#crF").value;
+  if(!crReady){$("#crKpis").innerHTML="";$("#crTable").innerHTML='<tbody><tr><td class="sub" style="text-align:center">Carrier scorecards are being switched on. Check back shortly.</td></tr></tbody>';return}
+  const rows=carriers.map(c=>({c,o:crOf(c.id),last:Math.max(0,...reviews.filter(r=>r.carrier===c.id).map(r=>r.t)),used:loads.filter(x=>x.carrier_id===c.id).length}));
+  const all=crScore(reviews);const red=rows.filter(r=>r.o.b==="r"||r.o.b==="x").length;
+  const K=[["Carriers",carriers.length,rows.filter(r=>r.o.b==="g").length+" in good standing"],["Loads rated",reviews.length,reviews.filter(r=>r.t>Date.now()-30*864e5).length+" in the last 30 days"],["On-time delivery",pct(all.k.del_on_time),"across all carriers"],["Problems",red,red?"carriers to avoid or watch closely":"none right now",red?1:0]];
+  $("#crKpis").innerHTML=K.map(k=>`<div class="kpi${k[3]?" hot":""}"><span class="l">${k[0]}</span><span class="fig-n">${esc(String(k[1]))}</span><span class="d">${esc(k[2])}</span></div>`).join("");
+  const order={x:0,r:1,y:2,n:3,g:4};
+  const V=rows.filter(r=>(!f||r.o.b===f||(f==="r"&&r.o.b==="x"))&&(!q||(r.c.name+" "+(r.c.mc||"")+" "+(r.c.dot||"")).toLowerCase().includes(q))).sort((a,b)=>order[a.o.b]-order[b.o.b]||(b.last-a.last));
+  $("#crTable").innerHTML=`<thead><tr><th>Carrier</th><th>Standing</th><th>Loads</th><th>On-time pickup</th><th>On-time delivery</th><th>Check calls</th><th>Fell off</th><th>Rate hikes</th><th>Damage</th><th>Last load</th></tr></thead><tbody>`+(V.map(({c,o,last,used})=>`<tr><td><button type="button" class="linkish" data-cr="${esc(c.id)}">${esc(c.name)}</button>${c.mc?`<br><small class="sub" style="margin:0">MC ${esc(c.mc)}</small>`:""}</td><td>${crBadge(o)}</td><td>${Math.max(used,o.n)}</td><td>${pct(o.k.pu_on_time)}</td><td>${pct(o.k.del_on_time)}</td><td>${pct(o.k.calls_kept)}</td><td class="${o.k.fell_off.yes?"crbad":""}">${o.k.fell_off.yes}</td><td class="${o.k.rate_hike.yes?"crbad":""}">${o.k.rate_hike.yes}</td><td class="${o.k.damage.yes?"crbad":""}">${o.k.damage.yes}</td><td>${last?ago(last):"–"}</td></tr>`).join("")||`<tr><td colspan="10" style="text-align:center;color:var(--mute)">${carriers.length?"No carriers match.":"No carriers yet. Add one here, or pick a carrier when a load is booked on the Loads page."}</td></tr>`)+"</tbody>"}
+["#crQ","#crF"].forEach(s=>$(s).addEventListener("input",crView));
+// carrier page (dialog)
+function crOpen(id){crCur=id||null;const c=crById(id)||{};const o=id?crOf(id):null;const ops=isOps();
+  const R=reviews.filter(r=>r.carrier===id);const D={};for(const r of R){const k=(r.driver||"").trim();if(!k)continue;(D[k.toLowerCase()]??={n:k,R:[]}).R.push(r)}
+  $("#crBox").innerHTML=`<div class="top"><h2>${id?esc(c.name):"Add a carrier"}</h2>${o?crBadge(o,1):""}<button class="x" type="button" data-crx aria-label="Close">×</button></div>
+  ${o?`<div class="crk">${CRF.map(([f,l,pos])=>`<div class="${!pos&&o.k[f].yes?"bad":""}"><span>${l}</span><b>${pos?pct(o.k[f]):o.k[f].yes}</b><small>${pos?`${o.k[f].yes} of ${o.k[f].ans}`:o.k[f].yes===1?"time":"times"}</small></div>`).join("")}</div>`:""}
+  <div class="row2"><label class="fl">Company name<input id="crName" maxlength="120" value="${esc(c.name||"")}"></label><label class="fl">Dispatcher<input id="crCt" maxlength="80" value="${esc(c.contact||"")}"></label></div>
+  <div class="row2"><label class="fl">MC number<input id="crMc" maxlength="12" inputmode="numeric" value="${esc(c.mc||"")}"></label><label class="fl">DOT number<input id="crDot" maxlength="12" inputmode="numeric" value="${esc(c.dot||"")}"></label></div>
+  <div class="row2"><label class="fl">Phone<input id="crPh" maxlength="30" inputmode="tel" value="${esc(c.phone||"")}"></label><label class="fl">Email<input id="crEm" type="email" maxlength="120" value="${esc(c.email||"")}"></label></div>
+  <label class="fl">Notes<textarea id="crNote" rows="2" maxlength="1000" placeholder="Equipment, lanes they like, anything to know">${esc(c.notes||"")}</textarea></label>
+  ${ops?`<label class="sw"><input type="checkbox" id="crDnu" ${c.dnu?"checked":""}> Do not use this carrier</label>`:c.dnu?'<p class="crwarn">Management marked this carrier "Do not use".</p>':""}
+  <div class="crfm"><b>Authority check</b><span>Coming soon: checks their operating authority, insurance and safety rating from the MC number.</span></div>
+  ${id?`<h3>Drivers</h3>${Object.values(D).map(d=>{const s=crScore(d.R);return `<div class="sub-row"><div><b>${esc(d.n)}</b><br><small>${d.R.length} load${d.R.length===1?"":"s"} · on-time delivery ${pct(s.k.del_on_time)}</small></div>${crBadge(s)}</div>`}).join("")||'<p class="sub">Driver names show here once loads are rated.</p>'}
+  <h3>Recent loads</h3>${R.slice(0,8).map(r=>{const x=loads.find(y=>y.id===r.load);return `<div class="sub-row"><div><b>${x?esc((x.origin||"?")+" → "+(x.dest||"?")):"Load"}</b><small> · ${ago(r.t)}${r.driver?" · "+esc(r.driver):""}</small><br><small>${CRF.filter(([f])=>r[f]!==null&&r[f]!==undefined).map(([f,l,pos])=>`<span class="${(pos?r[f]:!r[f])?"okm":"badm"}">${(pos?r[f]:!r[f])?"✓":"✗"} ${pos?l:l.replace(" after booking","")}</span>`).join(" ")}</small>${r.note?`<br><small>${esc(r.note)}</small>`:""}</div></div>`}).join("")||'<p class="sub">No rated loads yet.</p>'}`:""}
+  <div class="err" id="crErr"></div><div class="acts"><button class="btn pri" type="button" data-crsave>${id?"Save changes":"Add carrier"}</button></div>`;
+  if(!$("#crDlg").open)$("#crDlg").showModal()}
+async function crSave(){const name=$("#crName").value.trim();if(!name){$("#crErr").textContent="Add the company name.";return null}
+  const row={name,contact:$("#crCt").value.trim(),mc:$("#crMc").value.replace(/\D/g,""),dot:$("#crDot").value.replace(/\D/g,""),phone:$("#crPh").value.trim(),email:$("#crEm").value.trim(),notes:$("#crNote").value.trim(),updated_at:new Date().toISOString()};
+  if(isOps()&&$("#crDnu"))row.dnu=$("#crDnu").checked;
+  const dup=carriers.find(c=>c.id!==crCur&&(c.name.toLowerCase()===name.toLowerCase()||(row.mc&&c.mc===row.mc)));if(dup){$("#crErr").textContent=`${dup.name} is already on the list.`;return null}
+  const r=crCur?await sb.from("desk_carriers").update(row).eq("id",crCur).select().single():await sb.from("desk_carriers").insert({...row,created_by:me.id}).select().single();
+  if(r.error){$("#crErr").textContent="Couldn't save. Try again.";return null}crSig="";await crLoad();toast(crCur?"Carrier saved":"Carrier added");return r.data}
+document.addEventListener("click",async e=>{const t=e.target;if(!t.closest)return;let x;
+  if((x=t.closest("[data-cr]"))){e.preventDefault();crOpen(x.dataset.cr);return}
+  if(t.closest("#crAdd")){crOpen(null);setTimeout(()=>$("#crName").focus(),50);return}
+  if(t.closest("[data-crx]")){$("#crDlg").close();return}
+  if(t.closest("[data-crsave]")){const d=await crSave();if(d){$("#crDlg").close();render()}return}
+  if((x=t.closest("[data-ldcr]"))){ldOpen(x.dataset.ldcr);return}
+  if(t.closest("[data-ldx]")){$("#ldDlg").close();return}
+  if(t.closest("[data-ldsave]")){await ldSave();return}
+  if(t.closest("[data-lsx]")){$("#lsDlg").close();return}
+  if(t.closest("[data-lssave]")){await lsSave();return}});
+// carrier on a load: who is hauling it, and how did it go
+function crCell(x){if(!["booked","delivered","cancelled"].includes(x.status)&&!x.carrier_id)return "";const c=crById(x.carrier_id);const can=x.rep===me.id||isOps();
+  const rated=reviews.some(r=>r.load===x.id&&r.carrier===x.carrier_id);
+  if(!c)return can&&x.status!=="cancelled"?`<div class="lcr"><button type="button" class="btn sm" data-ldcr="${esc(x.id)}">Add carrier</button></div>`:"";
+  return `<div class="lcr"><button type="button" class="linkish" data-cr="${esc(c.id)}">${esc(c.name)}</button>${crBadge(crOf(c.id))}${x.status==="delivered"&&!rated&&can?`<button type="button" class="btn sm warn" data-ldcr="${esc(x.id)}">Rate this load</button>`:can?`<button type="button" class="linkish small" data-ldcr="${esc(x.id)}">${rated?"Edit rating":"Change carrier"}</button>`:""}</div>`}
+function ldOpen(id){crLoadId=id;const x=loads.find(y=>y.id===id);if(!x)return;const c=crById(x.carrier_id);const rv=reviews.find(r=>r.load===id&&r.carrier===x.carrier_id)||{};
+  const after=x.status==="delivered"||x.status==="cancelled";
+  $("#ldBox").innerHTML=`<div class="top"><h2>Carrier for ${esc(x.quote_no||"this load")}</h2><button class="x" type="button" data-ldx aria-label="Close">×</button></div>
+  <p class="sub">${esc(x.origin||"?")} → ${esc(x.dest||"?")} · ${esc(byId[x.lead]?.n||"")}${x.pickup?" · pickup "+fmtDay(x.pickup):""}</p>
+  <div class="row2"><label class="fl">Carrier<input id="ldCr" list="ldCrList" maxlength="120" placeholder="Start typing, or a new name" value="${esc(c?.name||"")}"><datalist id="ldCrList">${carriers.map(c=>`<option value="${esc(c.name)}">${c.mc?"MC "+esc(c.mc):""}${c.dnu?" · DO NOT USE":""}</option>`).join("")}</datalist></label><label class="fl">MC number (new carrier)<input id="ldMc" maxlength="12" inputmode="numeric" placeholder="Optional"></label></div>
+  <p class="crwarn" id="ldWarn" hidden></p>
+  <div class="row2"><label class="fl">Driver<input id="ldDrv" maxlength="80" placeholder="Name" value="${esc(x.driver||rv.driver||"")}"></label><label class="fl">Driver phone<input id="ldDph" maxlength="30" inputmode="tel" value="${esc(x.driver_phone||"")}"></label></div>
+  <h3>How did it go?</h3><p class="sub">${after?"Answer what you know. Skip anything that doesn't apply.":"You can rate this now or after delivery."}</p>
+  <div class="crq">${CRF.map(([f,l])=>`<div><span>${l}</span><span class="seg" role="radiogroup" aria-label="${l}"><button type="button" data-yn="${f}" data-v="1" class="${rv[f]===true?"on":""}">Yes</button><button type="button" data-yn="${f}" data-v="0" class="${rv[f]===false?"on":""}">No</button></span></div>`).join("")}</div>
+  <label class="fl">Note (optional)<input id="ldNote" maxlength="500" placeholder="e.g. Driver tarped well, but no call at pickup" value="${esc(rv.note||"")}"></label>
+  <div class="err" id="ldErr"></div><div class="acts"><button class="btn pri" type="button" data-ldsave>Save</button></div>`;
+  ldWarn();if(!$("#ldDlg").open)$("#ldDlg").showModal()}
+function ldWarn(){const v=($("#ldCr")?.value||"").trim().toLowerCase();const c=carriers.find(c=>c.name.toLowerCase()===v);const w=$("#ldWarn");if(!w)return;
+  if(c){const o=crOf(c.id);w.hidden=!(o.b==="r"||o.b==="x"||o.b==="y");w.className="crwarn"+(o.b==="y"?" y":"");w.textContent=o.b==="x"?`Management marked ${c.name} "Do not use".`:o.b==="r"?`${c.name} has a problem record: on-time delivery ${pct(o.k.del_on_time)}, fell off ${o.k.fell_off.yes}, damage ${o.k.damage.yes}.`:`Watch ${c.name}: on-time delivery ${pct(o.k.del_on_time)}, rate hikes ${o.k.rate_hike.yes}, fell off ${o.k.fell_off.yes}.`;$("#ldMc").disabled=true;$("#ldMc").value=c.mc||""}
+  else{w.hidden=true;$("#ldMc").disabled=false}}
+document.addEventListener("input",e=>{if(e.target.id==="ldCr")ldWarn()});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-yn]");if(!b)return;const on=b.classList.contains("on");b.parentElement.querySelectorAll("button").forEach(x=>x.classList.remove("on"));if(!on)b.classList.add("on")});
+async function ldSave(){const x=loads.find(y=>y.id===crLoadId);if(!x)return;const name=$("#ldCr").value.trim();if(!name){$("#ldErr").textContent="Pick or type the carrier.";return}
+  let c=carriers.find(c=>c.name.toLowerCase()===name.toLowerCase());
+  if(!c){const r=await sb.from("desk_carriers").insert({name,mc:$("#ldMc").value.replace(/\D/g,""),created_by:me.id}).select().single();if(r.error){$("#ldErr").textContent="Couldn't add that carrier.";return}c=r.data;carriers.push(c)}
+  const A={};for(const [f] of CRF){const on=document.querySelector(`#ldBox [data-yn="${f}"].on`);A[f]=on?on.dataset.v==="1":null}
+  const any=Object.values(A).some(v=>v!==null)||$("#ldNote").value.trim();const driver=$("#ldDrv").value.trim();
+  const upd={carrier_id:A.fell_off?null:c.id,driver:A.fell_off?null:driver,driver_phone:A.fell_off?null:$("#ldDph").value.trim(),updated_at:new Date().toISOString()};
+  const loadChanged=upd.carrier_id!==(x.carrier_id||null)||upd.driver!==(x.driver||"")||upd.driver_phone!==(x.driver_phone||"");
+  if(loadChanged||!x.carrier_id){if(!canEditLoad(x)){if(!any){$("#ldErr").textContent="Closed loads can only be changed by operations.";return}}
+    else{const u=await sb.from("desk_loads").update(upd).eq("id",x.id);if(u.error){$("#ldErr").textContent="Couldn't save. Try again.";return}Object.assign(x,upd)}}
+  if(any){const row={carrier:c.id,load:x.id,driver,...A,note:$("#ldNote").value.trim(),rep:me.id};const r=await sb.from("desk_carrier_reviews").upsert(row,{onConflict:"load,carrier"});if(r.error){$("#ldErr").textContent="Saved the carrier, but couldn't save the rating.";return}}
+  crSig="";await crLoad();$("#ldDlg").close();toast(A.fell_off?`${c.name} marked as fell off. Pick a new carrier.`:any?"Rating saved":"Carrier saved");render()}
+// lost quotes: why, and what the other side charged
+function lsOpen(id){lsLoadId=id;const x=loads.find(y=>y.id===id);if(!x)return;const e=x.extras||{};
+  $("#lsBox").innerHTML=`<div class="top"><h2>Why did we lose ${esc(x.quote_no||"it")}?</h2><button class="x" type="button" data-lsx aria-label="Close">×</button></div>
+  <p class="sub">${esc(x.origin||"?")} → ${esc(x.dest||"?")} · we quoted ${money(x.rate)}${x.miles?` ($${(x.rate/x.miles).toFixed(2)}/mi)`:""}</p>
+  <label class="fl">Reason<select id="lsWhy"><option value="">Pick one</option>${LOST_WHY.map(w=>`<option ${e.lost_reason===w?"selected":""}>${w}</option>`).join("")}</select></label>
+  <label class="fl">Their all-in rate, if you know it<input id="lsRate" type="number" min="0" step="25" placeholder="$" value="${e.comp_rate||""}"></label>
+  <p class="sub">This feeds the rate check on the Quotes page, so next time you know what it takes to win this lane.</p>
+  <div class="acts"><button class="btn" type="button" data-lsx>Skip</button><button class="btn pri" type="button" data-lssave>Save</button></div>`;$("#lsDlg").showModal()}
+async function lsSave(){const x=loads.find(y=>y.id===lsLoadId);if(!x)return;const ex={...(x.extras||{}),lost_reason:$("#lsWhy").value||null,comp_rate:+$("#lsRate").value||null};
+  const {error}=await sb.from("desk_loads").update({extras:ex,updated_at:new Date().toISOString()}).eq("id",x.id);if(error){toast("Couldn't save that.");return}x.extras=ex;$("#lsDlg").close();toast("Saved. Thanks, that helps future quotes.");render()}
+document.addEventListener("change",e=>{const s=e.target.closest&&e.target.closest("[data-lstat]");if(!s)return;const id=s.dataset.lstat;
+  setTimeout(()=>{const x=loads.find(y=>y.id===id);if(!x||x.status!==s.value)return;
+    if(x.status==="lost")lsOpen(id);else if(crReady&&x.status==="booked"&&!x.carrier_id)ldOpen(id);else if(crReady&&x.status==="delivered"&&x.carrier_id&&!reviews.some(r=>r.load===id&&r.carrier===x.carrier_id))ldOpen(id)},700)});
+// ---------- rate check on the Quotes page ----------
+const stOf=s=>{const m=String(s||"").toUpperCase().match(/\b([A-Z]{2})\b(?:\s*\d{5})?\s*$/);return m?m[1]:""};
+const cityOf=s=>String(s||"").split(",")[0].trim().toLowerCase();
+function rcView(c){const B=$("#qRate");if(!B)return;const o=stOf(qv("qFrom")),d=stOf(qv("qTo"));
+  if(!o||!d){B.innerHTML=`<h2>Rate check</h2><p class="sub">Add the origin and destination (City, ST) to see what this lane has paid before.</p>`;return}
+  const H=loads.filter(x=>x.miles>0&&x.rate>0&&stOf(x.origin)===o&&stOf(x.dest)===d&&x.id!==qSaved?.id);
+  const same=H.filter(x=>cityOf(x.origin)===cityOf(qv("qFrom"))&&cityOf(x.dest)===cityOf(qv("qTo"))).length;
+  const W=H.filter(isRev),L=H.filter(x=>x.status==="lost"),LC=L.filter(x=>x.extras?.comp_rate>0);
+  const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0,f2=v=>"$"+v.toFixed(2);
+  const wS=avg(W.map(x=>x.rate/x.miles)),wC=avg(W.filter(x=>x.cost>0).map(x=>x.cost/x.miles)),wM=avg(W.filter(x=>x.cost>0).map(x=>(x.rate-x.cost)/x.rate*100));
+  const cR=avg(LC.map(x=>x.extras.comp_rate/x.miles));
+  const my=c.miles?c.sell/c.miles:0,myC=c.miles?c.cost/c.miles:0;
+  let v=["n","Not enough history yet","Save and track a few quotes on this lane and the desk will compare them here."];
+  if(my&&(W.length||LC.length)){const ref=W.length?wS:cR;const diff=Math.round((my-ref)/ref*100);
+    if(LC.length&&my>cR*1.02)v=["r","Higher than the rates that beat us",`Your ${f2(my)}/mi is above the ${f2(cR)}/mi that won ${LC.length===1?"a lost quote":LC.length+" lost quotes"} on this lane.`];
+    else if(diff>7)v=["y",`${diff}% above what has won here`,`Shippers have paid about ${f2(wS)}/mi on this lane. You're at ${f2(my)}/mi.`];
+    else if(diff<-7)v=["b",`${-diff}% below what has won here`,`Shippers have paid about ${f2(ref)}/mi. You may have room to raise the price.`];
+    else v=["g","In range",`Your ${f2(my)}/mi is close to the ${f2(ref)}/mi that has won on this lane.`]}
+  const cNote=myC&&wC?`this quote: ${f2(myC)}/mi`:"";
+  B.innerHTML=`<div class="rchead"><h2>Rate check <small>${esc(o)} → ${esc(d)}</small></h2><span class="sub" style="margin:0">${H.length?`${H.length} past quote${H.length===1?"":"s"} on this lane${same?`, ${same} from the same cities`:""}`:"No past quotes on this lane yet"}</span></div>
+  <div class="rcv ${v[0]}"><b>${esc(v[1])}</b><span>${esc(v[2])}</span></div>
+  <div class="rcg">
+    <div><span>Won on this lane</span><b>${W.length?f2(wS)+"/mi":"–"}</b><small>${W.length?`${W.length} load${W.length===1?"":"s"} · avg margin ${Math.round(wM)}%`:"no booked loads yet"}</small></div>
+    <div><span>Carrier pay on this lane</span><b>${wC?f2(wC)+"/mi":"–"}</b><small>${cNote||"what we paid trucks before"}</small></div>
+    <div><span>Lost to others at</span><b>${LC.length?f2(cR)+"/mi":"–"}</b><small>${L.length?`${L.length} lost · ${LC.length} with their rate`:"no lost quotes yet"}</small></div>
+    <div class="mkt"><span>Market rate</span><b>Not connected</b><small>From Truckstop Rate Insights, once your account is linked.</small></div>
+  </div>`}
+
 }

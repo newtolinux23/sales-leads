@@ -1,7 +1,15 @@
 {
-  // Cloudflare serves the Metals Sales Desk CRM from ./site (index.html at /). The old Collin Home Quotes
-  // site was moved to ./collin-home-quotes and is not served from here.
+  // Cloudflare serves the Sales Desk CRM from ./site (index.html at /, TV board at /tv/).
+  // src/worker.js redirects legacy /desk and /desk/* paths cleanly to root.
+  // The old Collin Home Quotes site was moved to ./collin-home-quotes and is not served from here.
   "name": "sales-leads",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./site" }
+  "main": "src/worker.js",
+  // Lets Cloudflare build a preview for each pull request.
+  "previews": {},
+  // FewerScreen address (fewerscreen.com DNS lives in this Cloudflare account).
+  "routes": [
+    { "pattern": "desk.fewerscreen.com", "custom_domain": true }
+  ],
+  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": true }
 }

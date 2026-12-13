@@ -51,7 +51,16 @@
   const DEST = ["Houston, TX", "Dallas, TX", "Memphis, TN", "Kansas City, MO", "Birmingham, AL", "Denver, CO", "Phoenix, AZ", "Jackson, MS", "St. Louis, MO", "Laredo, TX"];
   const EQUIP = ["48' Flatbed", "48' Flatbed", "53' Flatbed", "Step deck", "Conestoga"];
   const COMM = ["Hot-rolled steel coils", "Structural steel beams", "Rebar", "Steel plate", "Pipe", "Aluminum extrusions", "Scrap metal"];
-  const loads = [], logs = [], accounts = [], tasks = [], contacts = [], msgs = [];
+  const loads = [], logs = [], accounts = [], tasks = [], contacts = [], msgs = [], reviews = [];
+  const carriers = [
+    { id: "cr-1", name: "Ironhorse Flatbed LLC", mc: "842190", dot: "3104821", contact: "Ray Kowalski", phone: "(214) 555-0181", email: "dispatch@ironhorseflatbed.example.com", notes: "Strong on TX-AL and TX-TN coil lanes, carries coil racks.", dnu: false, created_by: OPS.id, created_at: iso(now - 85 * DAY), updated_at: iso(now - 5 * DAY) },
+    { id: "cr-2", name: "Red Mesa Open Deck", mc: "915402", dot: "3481920", contact: "Tessa Morales", phone: "(713) 555-0182", email: "ops@redmesa.example.com", notes: "Reliable step-deck and Conestoga fleet.", dnu: false, created_by: OPS.id, created_at: iso(now - 70 * DAY), updated_at: iso(now - 8 * DAY) },
+    { id: "cr-3", name: "Sunbelt Heavy Haul", mc: "774128", dot: "2910445", contact: "Garrett Vance", phone: "(918) 555-0183", email: "dispatch@sunbelthaul.example.com", notes: "Good equipment, occasional check-call delays.", dnu: false, created_by: "p-r1", created_at: iso(now - 60 * DAY), updated_at: iso(now - 12 * DAY) },
+    { id: "cr-4", name: "Cimarron Freight Lines", mc: "663901", dot: "2754109", contact: "Nadia Brooks", phone: "(405) 555-0184", email: "loads@cimarronfreight.example.com", notes: "Late twice last quarter; watch rate confirmations.", dnu: false, created_by: "p-r2", created_at: iso(now - 50 * DAY), updated_at: iso(now - 4 * DAY) },
+    { id: "cr-5", name: "Piney Woods Transport", mc: "590314", dot: "2499812", contact: "Walt Henderson", phone: "(318) 555-0185", email: "dispatch@pineywoods.example.com", notes: "Fell off two coil loads after dispatch.", dnu: true, created_by: OPS.id, created_at: iso(now - 45 * DAY), updated_at: iso(now - 2 * DAY) },
+    { id: "cr-6", name: "Brazos Steel Carriers", mc: "981204", dot: "3912044", contact: "Elena Park", phone: "(214) 555-0186", email: "dispatch@brazoscarriers.example.com", notes: "New carrier onboarding.", dnu: false, created_by: "p-r3", created_at: iso(now - 10 * DAY), updated_at: iso(now - 2 * DAY) },
+  ];
+  const DRIVERS = ["Carlos Vega", "Boone Mitchell", "Derrick Hayes", "Tomasz Nowak", "Andre Scott", "Luke Pittman"];
   let qn = 1040;
 
   const stageFor = (i) => (i < 6 ? "active" : i < 11 ? "trial" : i < 18 ? "quoting" : i < 27 ? "contacted" : i < 30 ? "lost" : "new");
@@ -74,7 +83,17 @@
       let status = st === "active" ? (age > 6 ? "delivered" : pick(["booked", "booked", "delivered"])) : st === "trial" ? pick(["booked", "delivered"]) : st === "quoting" ? "quoted" : "lost";
       if (st === "active" && rnd() < 0.12) status = pick(["quoted", "cancelled"]);
       const at = now - age * DAY;
-      loads.push({ id: uid("l"), lead: l.id, rep, status, origin: `${l.data.c}, ${l.data.s}`, dest: pick(DEST), equip: pick(EQUIP), commodity: pick(COMM), pickup: dkey(at + between(1, 4) * DAY), rate, cost, note: null, created_at: iso(at), updated_at: iso(at + DAY), quote_no: "Q-" + (++qn), contact: l.data.ct, miles, weight: Math.round(between(32, 47)) * 1000, length_ft: pick([40, 45, 48]), width_ft: 8.5, rpm, margin_pct: mp, extras });
+      if (status === "lost") { extras.lost_reason = "Our price was too high"; extras.comp_rate = Math.round(rate * 0.93 / 25) * 25; }
+      const hauler = (status === "booked" || status === "delivered") ? carriers[loads.length % 5] : null;
+      const drv = hauler ? pick(DRIVERS) : null;
+      const loadObj = { id: uid("l"), lead: l.id, rep, status, origin: `${l.data.c}, ${l.data.s}`, dest: pick(DEST), equip: pick(EQUIP), commodity: pick(COMM), pickup: dkey(at + between(1, 4) * DAY), rate, cost, note: null, created_at: iso(at), updated_at: iso(at + DAY), quote_no: "Q-" + (++qn), contact: l.data.ct, miles, weight: Math.round(between(32, 47)) * 1000, length_ft: pick([40, 45, 48]), width_ft: 8.5, rpm, margin_pct: mp, extras, carrier_id: hauler ? hauler.id : null, driver: drv, driver_phone: hauler ? "(214) 555-019" + (loads.length % 10) : null };
+      loads.push(loadObj);
+      if (hauler && status === "delivered") {
+        const good = hauler.id === "cr-1" || hauler.id === "cr-2";
+        const watch = hauler.id === "cr-3";
+        const bad = hauler.id === "cr-4" || hauler.id === "cr-5";
+        reviews.push({ id: uid("rv"), carrier: hauler.id, load: loadObj.id, driver: drv, pu_on_time: good ? true : watch ? rnd() < 0.85 : rnd() < 0.5, del_on_time: good ? true : watch ? rnd() < 0.85 : rnd() < 0.5, calls_kept: good ? true : watch ? rnd() < 0.7 : rnd() < 0.45, fell_off: hauler.id === "cr-5" ? true : bad && rnd() < 0.35, rate_hike: watch ? rnd() < 0.25 : bad && rnd() < 0.5, damage: hauler.id === "cr-5" && rnd() < 0.4, note: good ? "Smooth pickup and clean tarping." : bad ? "Late arrival and poor dispatch updates." : "", rep, at: iso(at + 2 * DAY) });
+      }
       if (status !== "quoted" && status !== "lost") logs.push({ id: uid("g"), lead: l.id, rep, ch: "call", out: "won", note: "Booked the load", fu: null, val: rate, at: iso(at), done: false, done_at: null });
       if (status === "quoted") logs.push({ id: uid("g"), lead: l.id, rep, ch: "email", out: "quote", note: "Sent the all-in rate", fu: dkey(at + 3 * DAY), val: 0, at: iso(at), done: false, done_at: null });
     }
@@ -105,12 +124,14 @@
     msgs.push({ id: uid("m"), from_id: from, to_key: to, lead: null, body, at: iso(now - (4 - i) * 36e5), parent: null, kind: to === "approvals" ? "approval" : "msg", status: to === "approvals" ? "pending" : null, mentions: [], pinned: i === 0 });
   });
 
+  const tvScreens = [{ id: "tv-1", name: "Sales floor TV (demo)", created_at: iso(now - 14 * DAY), last_seen: iso(now - 60e3) }];
   const DB = {
     desk_people: [OPS, ...REPS].map((p, i) => ({ ...p, created_at: iso(now - (90 - i) * DAY) })),
     desk_kv: [{ key: "settings", value: { idle: 1, target: 20, views: 80, company: "Lone Star Metals Logistics (demo)", revGoal: 180000, marginGoal: 15, connGoal: 30, fuGoal: 90, winGoal: 40, quote: { mc: "000000 (demo)", email: "quotes@example.com", valid: 24, detFree: 2, detRate: 75, tonu: 250 } } }],
     desk_leads: leads, desk_logs: logs, desk_msgs: msgs, desk_reacts: [],
     desk_presence: REPS.map((r, i) => ({ person: r.id, at: iso(now - [20, 95, 300, 2900][i] * 6e4), view_day: today, views: 10 + i * 4 })),
     desk_accounts: accounts, desk_contacts: contacts, desk_loads: loads, desk_tasks: tasks,
+    desk_carriers: carriers, desk_carrier_reviews: reviews,
   };
   const PK = { desk_accounts: "lead", desk_kv: "key", desk_presence: "person", desk_leads: "id" };
 
@@ -123,9 +144,11 @@
     desk_tasks: () => ({ id: uid("t"), created_at: iso(Date.now()), done: false }),
     desk_contacts: () => ({ id: uid("c"), created_at: iso(Date.now()) }),
     desk_msgs: () => ({ id: uid("m"), at: iso(Date.now()), kind: "msg", mentions: [] }),
+    desk_carriers: () => ({ id: uid("cr"), dnu: false, created_at: iso(Date.now()), updated_at: iso(Date.now()) }),
+    desk_carrier_reviews: () => ({ id: uid("rv"), at: iso(Date.now()) }),
   };
   function query(table) {
-    const st = { op: "select", filters: [], order: null, range: null, limit: null, one: null, payload: null, returning: false };
+    const st = { op: "select", filters: [], order: null, range: null, limit: null, one: null, payload: null, conflict: null, returning: false };
     const rows = () => (DB[table] ||= []);
     const match = (r) => st.filters.every((f) => f(r));
     const run = () => {
@@ -137,10 +160,10 @@
           if (st.range) out = out.slice(st.range[0], st.range[1] + 1);
           if (st.limit != null) out = out.slice(0, st.limit);
         } else if (st.op === "insert" || st.op === "upsert") {
-          const pk = PK[table] || "id";
+          const cols = st.conflict ? st.conflict.split(",").map((c) => c.trim()) : [PK[table] || "id"];
           out = [].concat(st.payload).map((r0) => {
             const r = { ...(DEFAULTS[table]?.() || {}), ...clone(r0) };
-            const i = rows().findIndex((x) => r[pk] != null && x[pk] === r[pk]);
+            const i = rows().findIndex((x) => cols.every((c) => r[c] != null && x[c] === r[c]));
             if (i >= 0) { if (st.op === "insert") throw new Error("duplicate key"); rows()[i] = { ...rows()[i], ...r }; return rows()[i]; }
             rows().push(r); return r;
           });
@@ -157,7 +180,7 @@
     const b = {
       select() { if (st.op !== "select") st.returning = true; return b; },
       insert(p) { st.op = "insert"; st.payload = p; return b; },
-      upsert(p) { st.op = "upsert"; st.payload = p; return b; },
+      upsert(p, o) { st.op = "upsert"; st.payload = p; st.conflict = o?.onConflict || null; return b; },
       update(p) { st.op = "update"; st.payload = p; return b; },
       delete() { st.op = "delete"; return b; },
       eq(c, v) { st.filters.push((r) => r[c] === v); return b; },
@@ -184,10 +207,13 @@
     desk_msg_pin: ({ p_id, p_on }) => { const m = msg(p_id); if (m) m.pinned = p_on ?? !m.pinned; },
     desk_msg_decide: ({ p_id, p_status, p_note }) => { const m = msg(p_id); if (m) Object.assign(m, { status: p_status, decided_by: OPS.id, decided_at: iso(Date.now()), decide_note: p_note || null }); },
     desk_msg_ask_info: ({ p_id, p_note }) => { const m = msg(p_id); if (m) Object.assign(m, { info_by: OPS.id, info_at: iso(Date.now()), decide_note: p_note || null }); },
+    desk_tv_list: () => clone(tvScreens),
+    desk_tv_add: ({ p_name }) => { tvScreens.push({ id: uid("tv"), name: String(p_name || "Office TV").slice(0, 40), created_at: iso(Date.now()), last_seen: null }); return "DEMO72CODE"; },
+    desk_tv_remove: ({ p_id }) => { const i = tvScreens.findIndex((t) => t.id === p_id); if (i >= 0) tvScreens.splice(i, 1); },
   };
   const client = {
     from: (t) => query(t),
-    rpc: async (name, args = {}) => { const f = RPC[name]; if (f) f(args); return { data: null, error: null }; },
+    rpc: async (name, args = {}) => { const f = RPC[name]; const data = f ? f(args) : null; return { data: data ?? null, error: null }; },
     auth: {
       getSession: async () => ({ data: { session: signedIn ? { access_token: "demo", user } : null } }),
       getUser: async () => ({ data: { user: signedIn ? user : null } }),

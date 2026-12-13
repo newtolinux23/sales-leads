@@ -1,4 +1,6 @@
-# The CRM used to live at /desk/; it is now the site root.
-/desk      /  301
-/desk/     /  301
-/desk/*    /  301
+# The CRM used to live at /desk/ and the TV board at /desk/tv/; both are now at site root.
+/desk      /     301
+/desk/     /     301
+/desk/tv   /tv/  301
+/desk/tv/  /tv/  301
+/desk/*    /     301
