@@ -1,0 +1,4 @@
+# The CRM used to live at /desk/; it is now the site root.
+/desk      /  301
+/desk/     /  301
+/desk/*    /  301

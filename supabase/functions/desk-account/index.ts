@@ -8,12 +8,40 @@ const url = Deno.env.get("SUPABASE_URL")!;
 const svc = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const admin = createClient(url, svc, { auth: { persistSession: false, autoRefreshToken: false } });
 const DOMAIN = "desk.example.com";
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+// Only the desk itself may call this from a browser. Extra origins (e.g. http://localhost:8787 for wrangler dev)
+// can be added with the DESK_EXTRA_ORIGINS secret, comma separated.
+const ORIGINS = new Set(["https://desk.fewerscreen.com", ...(Deno.env.get("DESK_EXTRA_ORIGINS") || "").split(",").map((o) => o.trim()).filter(Boolean)]);
+const corsFor = (req: Request) => {
+  const o = req.headers.get("Origin") || "";
+  return {
+    "Access-Control-Allow-Origin": ORIGINS.has(o) ? o : "https://desk.fewerscreen.com",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
 };
-const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+const replier = (cors: Record<string, string>) => (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+
+// Setup-code guessing: 5 wrong tries locks that username for 15 minutes (stored on desk_people, so it holds
+// across function instances), plus a per-instance limit of 20 setup tries per IP per 10 minutes.
+const MAX_FAILS = 5, LOCK_MS = 15 * 60e3, IP_MAX = 20, IP_WINDOW = 10 * 60e3;
+const ipHits = new Map<string, number[]>();
+function ipLimited(req: Request) {
+  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
+  const now = Date.now();
+  const hits = (ipHits.get(ip) || []).filter((t) => now - t < IP_WINDOW);
+  hits.push(now);
+  ipHits.set(ip, hits);
+  if (ipHits.size > 5000) ipHits.clear();
+  return hits.length > IP_MAX;
+}
+// constant-time compare of two hex digests
+function sameHash(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function sha(s: string) {
@@ -27,8 +55,8 @@ function genCode() {
 }
 async function issueCode(id: string) {
   const code = genCode();
-  const exp = new Date(Date.now() + 7 * 864e5).toISOString();
-  const { error } = await admin.from("desk_people").update({ setup_hash: await sha(id + ":" + code), setup_expires: exp }).eq("id", id);
+  const exp = new Date(Date.now() + 3 * 864e5).toISOString(); // 72 hours
+  const { error } = await admin.from("desk_people").update({ setup_hash: await sha(id + ":" + code), setup_expires: exp, setup_fails: 0, setup_locked_until: null }).eq("id", id);
   if (error) throw error;
   return code;
 }
@@ -36,6 +64,10 @@ const cleanUser = (u: unknown) => String(u ?? "").trim().toLowerCase();
 const validUser = (u: string) => /^[a-z0-9._-]{2,30}$/.test(u);
 
 Deno.serve(async (req) => {
+  const cors = corsFor(req);
+  const json = replier(cors);
+  const origin = req.headers.get("Origin");
+  if (origin && !ORIGINS.has(origin)) return json({ error: "Not allowed" }, 403);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   let b: Record<string, unknown> = {};
@@ -47,9 +79,19 @@ Deno.serve(async (req) => {
       const code = String(b.code || "").trim().toUpperCase();
       const password = String(b.password || "");
       if (password.length < 8 || password.length > 72) return json({ error: "Password must be 8 to 72 characters." }, 400);
-      const { data: p } = await admin.from("desk_people").select("id,user_id,active,setup_hash,setup_expires").eq("username", username).maybeSingle();
-      const ok = p && p.active && p.setup_hash && p.setup_expires && new Date(p.setup_expires) > new Date() && (await sha(p.id + ":" + code)) === p.setup_hash;
-      if (!ok) { await sleep(900); return json({ error: "That username and setup code don't match, or the code has expired. Ask operations for a new code." }, 400); }
+      const tooMany = { error: "Too many tries. Wait 15 minutes, or ask operations for a new code." };
+      if (ipLimited(req)) { await sleep(900); return json(tooMany, 429); }
+      const { data: p } = await admin.from("desk_people").select("id,user_id,active,setup_hash,setup_expires,setup_fails,setup_locked_until").eq("username", username).maybeSingle();
+      if (p?.setup_locked_until && new Date(p.setup_locked_until) > new Date()) { await sleep(900); return json(tooMany, 429); }
+      const ok = p && p.active && p.setup_hash && p.setup_expires && new Date(p.setup_expires) > new Date() && sameHash(await sha(p.id + ":" + code), p.setup_hash);
+      if (!ok) {
+        if (p) {
+          const fails = (p.setup_fails || 0) + 1;
+          await admin.from("desk_people").update(fails >= MAX_FAILS ? { setup_fails: 0, setup_locked_until: new Date(Date.now() + LOCK_MS).toISOString() } : { setup_fails: fails }).eq("id", p.id);
+        }
+        await sleep(900);
+        return json({ error: "That username and setup code don't match, or the code has expired. Ask operations for a new code." }, 400);
+      }
       let uid = p.user_id as string | null;
       let created = false;
       if (uid) {
@@ -61,7 +103,7 @@ Deno.serve(async (req) => {
         uid = data.user.id;
         created = true;
       }
-      const { error: e2 } = await admin.from("desk_people").update({ user_id: uid, setup_hash: null, setup_expires: null }).eq("id", p.id);
+      const { error: e2 } = await admin.from("desk_people").update({ user_id: uid, setup_hash: null, setup_expires: null, setup_fails: 0, setup_locked_until: null }).eq("id", p.id);
       if (e2) {
         // Undo a brand-new sign-in so the same code can be used again cleanly; for an existing
         // sign-in the code stays valid only until it expires, and only for this same person.
