@@ -251,11 +251,13 @@ function signIn(p){
   $("#meName").textContent=p.n;$("#meRole").textContent=isOps()?"Operations":"Sales rep";
   document.querySelectorAll(".ops").forEach(e=>e.style.display=isOps()?"":"none");
   
+  // Leads inbox icon: only for the FewerScreen owner account (not every ops login).
+  if(!DEMO)sb.rpc("fs_inbox_ok").then(({data})=>{if(!data)return;$("#inboxLnk").hidden=false;sb.rpc("fs_inbox").then(({data:L})=>{const n=(L||[]).filter(x=>x.status==="new").length;$("#inboxN").textContent=n?String(n):""})});
   sb.rpc("desk_touch",{add_views:0}).then(()=>{presence[p.id]=Date.now()});
   if(DEMO&&!$("#demoBar")){const b=document.createElement("div");b.id="demoBar";b.setAttribute("role","status");b.innerHTML='<b>Live demo</b><span>Fictional brokerage, sample data. Edits stay in this tab and reset on reload.</span><button class="btn" type="button" id="demoX">Exit demo</button>';document.body.prepend(b);$("#demoX").onclick=()=>DeskDemo.exit()}
   fillFu();fillARep();fillLRep();watermark();route();chatStart();
 }
-async function signOut(){if(DEMO){DeskDemo.exit();return}try{flushViews()}catch(e){}clearInterval(window.__poll);chatStop();await sb.auth.signOut();me=null;location.hash="";document.querySelectorAll(".view").forEach(s=>s.classList.remove("on"));loginForm("login")}
+async function signOut(){$("#inboxLnk").hidden=true;$("#inboxN").textContent="";if(DEMO){DeskDemo.exit();return}try{flushViews()}catch(e){}clearInterval(window.__poll);chatStop();await sb.auth.signOut();me=null;location.hash="";document.querySelectorAll(".view").forEach(s=>s.classList.remove("on"));loginForm("login")}
 function pwDialog(){gate(`<h2>Change password</h2><form id="pwForm" class="pick"><label class="fl">New password (8 or more characters)<input id="pw1" type="password" autocomplete="new-password" maxlength="72"></label><label class="fl">Type it again<input id="pw2" type="password" autocomplete="new-password" maxlength="72"></label><div class="err" id="pwErr"></div><button class="btn pri" type="submit" style="justify-content:center;min-height:48px">Save password</button></form><button class="link" type="button" id="pwX">Cancel</button>`);
   $("#pwX").onclick=()=>{$("#gate").hidden=true};
   $("#pwForm").onsubmit=async e=>{e.preventDefault();const a=$("#pw1").value;if(a.length<8){$("#pwErr").textContent="At least 8 characters.";return}if(a!==$("#pw2").value){$("#pwErr").textContent="The two passwords don't match.";return}
