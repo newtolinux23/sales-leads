@@ -184,6 +184,7 @@
       update(p) { st.op = "update"; st.payload = p; return b; },
       delete() { st.op = "delete"; return b; },
       eq(c, v) { st.filters.push((r) => r[c] === v); return b; },
+      in(c, vs) { st.filters.push((r) => vs.includes(r[c])); return b; },
       like(c, p) { const re = likeRe(p); st.filters.push((r) => re.test(String(r[c] ?? ""))); return b; },
       match(o) { st.filters.push((r) => Object.entries(o).every(([k, v]) => r[k] === v)); return b; },
       order(c, o) { st.order = [c, !(o && o.ascending === false)]; return b; },
