@@ -57,7 +57,7 @@ function alertsFor(p){
   const wd=new Date().getDay();const tc=L.filter(x=>dkey(x.at)===today).length;
   if(wd>0&&wd<6&&new Date().getHours()>=11&&tc===0&&(p.sample||p.uid))A.push({sev:"med",t:`${p.n} has logged nothing today`,d:"It's after 11 AM."});
   const yc=L.filter(x=>dkey(x.at)===lw).length;if((p.sample||p.uid)&&yc<target)A.push({sev:yc<target/2?"high":"med",t:`${p.n} logged ${yc} of ${target} touches on ${fmtDay(lw)}`,d:"Daily target is "+target+"."});
-  const od=L.filter(x=>x.fu&&!x.done&&x.fu<today).length;if(od)A.push({sev:od>=5?"high":"med",t:`${p.n} has ${od} overdue follow-up${od>1?"s":""}`,d:"Open Follow-ups to see them.",go:"followups"});
+  const od=openFu(L).filter(x=>x.fu<today).length;if(od)A.push({sev:od>=5?"high":"med",t:`${p.n} has ${od} overdue follow-up${od>1?"s":""}`,d:"Open Follow-ups to see them.",go:"followups"});
   const ot=tasks.filter(t=>t.owner===p.id&&!t.done&&t.due&&t.due<today).length;if(ot)A.push({sev:ot>=5?"high":"med",t:`${p.n} has ${ot} overdue task${ot>1?"s":""}`,d:"Open Follow-ups to see them.",go:"followups"});
   const inc=L.filter(x=>x.at>Date.now()-14*864e5&&missing(x).length).length;if(inc)A.push({sev:inc>=5?"high":"med",t:`${p.n} has ${inc} log${inc>1?"s":""} missing details`,d:"Missing notes, follow-up dates or deal values in the last 14 days."});
   const vw=viewsMap[p.id];if(vw&&vw.day===today&&vw.n>(+team.settings.views||80))A.push({sev:"high",t:`${p.n} opened ${vw.n} lead records today`,d:"More than the usual limit of "+(team.settings.views||80)+". Could be copying the list."});
@@ -75,14 +75,14 @@ function countUp(el,to,fmt){if(matchMedia("(prefers-reduced-motion: reduce)").ma
 function dash(){
   const ops=isOps();const since=period?Date.now()-period*864e5:0;const L=scoped().filter(x=>x.at>=since);const today=dkey(Date.now());
   const conn=L.filter(x=>OUT[x.out].g!=="none"),won=L.filter(x=>x.out==="won"),meet=L.filter(x=>x.out==="meet"),quote=L.filter(x=>x.out==="quote");
-  const B=allLoads().filter(x=>isRev(x)&&x.at>=since&&(ops||x.rep===me.id));const rev=B.reduce((s,x)=>s+x.rate,0),MG=mgSum(B);const overdue=scoped().filter(x=>x.fu&&!x.done&&x.fu<today).length;const touched=new Set(L.map(x=>x.lead)).size;
+  const B=allLoads().filter(x=>isRev(x)&&evAt(x)>=since&&(ops||x.rep===me.id));const rev=B.reduce((s,x)=>s+x.rate,0),MG=mgSum(B);const overdue=openFu(scoped()).filter(x=>x.fu<today).length;const touched=new Set(L.map(x=>x.lead)).size;
   const K=[["Touches",L.length,n=>Math.round(n).toLocaleString(),`${touched} companies reached`],["Connect rate",L.length?conn.length/L.length*100:0,n=>Math.round(n)+"%",`${conn.length} live conversations`],["Meetings set",meet.length,n=>Math.round(n),`${quote.length} quotes out`],["Loads booked",B.length,n=>Math.round(n),B.length?`1 per ${Math.max(1,Math.round(L.length/B.length))} touches`:"none yet"],["Revenue booked",rev,money,B.length?`avg ${money(rev/B.length)}${MG.b?" · "+Math.round(MG.p)+"% margin":""}`:"",1],["Overdue follow-ups",overdue,n=>Math.round(n),ops?"across the team":"yours"]];
   $("#kpis").innerHTML=K.map((k,i)=>`<div class="kpi${k[4]?" hot":""}"><span class="l">${k[0]}</span><span class="fig-n" id="k${i}">0</span><span class="d">${esc(k[3])}</span></div>`).join("");
   K.forEach((k,i)=>countUp($("#k"+i),k[1],k[2]));
   const R={};for(const p of reps())R[p.id]={id:p.id,t:0,call:0,email:0,text:0,conn:0,meet:0,won:0,rev:0,mg:0,mgb:0,od:0};
   for(const x of L){const r=R[x.rep];if(!r)continue;r.t++;r[x.ch]++;if(OUT[x.out].g!=="none")r.conn++;if(x.out==="meet")r.meet++}
   for(const x of B){const r=R[x.rep];if(!r)continue;r.won++;r.rev+=x.rate;if(x.cost){r.mg+=x.rate-x.cost;r.mgb+=x.rate}}
-  for(const x of all())if(x.fu&&!x.done&&x.fu<today&&R[x.rep])R[x.rep].od++;
+  for(const x of openFu(all()))if(x.fu<today&&R[x.rep])R[x.rep].od++;
   const rows=Object.values(R).sort((a,b)=>b.rev-a.rev||b.meet-a.meet||b.t-a.t);const maxRev=Math.max(1,...rows.map(r=>r.rev));
   $("#board").innerHTML=`<thead><tr><th>Rep</th><th>Last seen</th><th>Calls</th><th>Emails</th><th>Texts</th><th>Connect</th><th>Meetings</th><th>Loads</th><th>Revenue</th><th>Margin</th><th>Overdue</th></tr></thead><tbody>`+(rows.map((r,i)=>`<tr class="${i===0&&r.rev?"lead1":""}"><td>${esc(repName(r.id))}${r.id.startsWith("s")?' <small style="color:var(--mute)">sample</small>':""}</td><td>${ago(seen(r.id))}</td><td>${r.call}</td><td>${r.email}</td><td>${r.text}</td><td>${r.t?Math.round(r.conn/r.t*100):0}%</td><td>${r.meet}</td><td>${r.won}</td><td><span style="display:inline-block;width:${Math.round(r.rev/maxRev*60)}px;height:6px;border-radius:3px;background:var(--hot);margin-right:8px;vertical-align:middle"></span>${money(r.rev)}</td><td style="color:${r.mgb?mColor(r.mg,r.mgb):"var(--mute)"}">${r.mgb?money(r.mg)+" · "+Math.round(r.mg/r.mgb*100)+"%":"–"}</td><td style="color:${r.od?"var(--hot2)":"inherit"}">${r.od}</td></tr>`).join("")||`<tr><td colspan="11" style="text-align:center;color:var(--mute)">No reps yet</td></tr>`)+"</tbody>";
   const top=rows[0];
@@ -125,12 +125,14 @@ function leadsView(){
 function actBtns(l,short){
   return `<a class="btn pri" data-act="call" data-id="${esc(l.id)}" href="tel:${esc(tel(l.p))}" ${l.p?"":'aria-disabled="true"'}>${ICON.call}Call</a><a class="btn" data-act="email" data-id="${esc(l.id)}" href="mailto:${esc(l.e||"")}" ${l.e?"":'aria-disabled="true"'} aria-label="Email">${ICON.email}${short?"":"Email"}</a><a class="btn" data-act="text" data-id="${esc(l.id)}" href="sms:${esc(tel(l.p))}" ${l.p?"":'aria-disabled="true"'} aria-label="Text">${ICON.text}${short?"":"Text"}</a><button class="btn" type="button" data-act="log" data-id="${esc(l.id)}">${ICON.log}Log</button>`;
 }
+// newest open follow-up per company and rep (older ones were replaced by it)
+const openFu=L=>{const sn=new Set();return L.filter(x=>{if(!x.fu||x.done)return false;const k=x.rep+"|"+x.lead;if(sn.has(k))return false;sn.add(k);return true})};
 function fuView(){
   const today=dkey(Date.now()),who=isOps()?$("#fuRep").value:me?.id;
-  const F=all().filter(x=>x.fu&&!x.done&&(!who||x.rep===who));const sn=new Set();const U=F.filter(x=>{if(sn.has(x.lead))return false;sn.add(x.lead);return true}).sort((a,b)=>a.fu<b.fu?-1:1);
+  const U=openFu(all()).filter(x=>!who||x.rep===who).sort((a,b)=>a.fu<b.fu?-1:1);
   const cols=[U.filter(x=>x.fu<today),U.filter(x=>x.fu===today),U.filter(x=>x.fu>today).slice(0,40)];
   cols.forEach((c,i)=>{$("#c"+i).textContent=c.length;$("#fu"+i).innerHTML=c.map(x=>{const l=byId[x.lead]||{n:"Unknown",id:x.lead};return `<div class="fu${i===0?" late":""}"><button type="button" data-open="${esc(l.id)}" style="border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;font-weight:600">${esc(l.n)}</button><span class="when">${fmtDay(x.fu)} · ${esc(OUT[x.out].l)} · ${esc(repName(x.rep))}</span>${x.note?`<span style="font-size:14px">${esc(x.note)}</span>`:""}<div class="acts" style="justify-content:flex-start">${actBtns(l,1)}<button class="btn" type="button" data-done="${esc(x.id)}">Done</button></div></div>`}).join("")||'<div class="empty" style="margin-top:10px">Clear</div>'});
-  const od=all().filter(x=>x.fu&&!x.done&&x.fu<today&&(isOps()||x.rep===me?.id)).length+taskView();$("#fuN").textContent=od?String(od):"";
+  const od=openFu(all()).filter(x=>x.fu<today&&(isOps()||x.rep===me?.id)).length+taskView();$("#fuN").textContent=od?String(od):"";
 }
 function teamView(){
   const P=team.people.filter(p=>!p.off||p.uid);
@@ -170,12 +172,13 @@ async function saveLog(rec){
 }
 async function markDone(id){
   if(id.startsWith("s")){const x=sample.find(r=>r.id===id);if(x)x.done=true;render();toast("Sample follow-up cleared");return}
-  const x=real.find(r=>r.id===id);if(!x)return;x.done=true;x.doneAt=Date.now();
-  const {error}=await sb.from("desk_logs").update({done:true,done_at:new Date(x.doneAt).toISOString()}).eq("id",id);if(error){x.done=false;render();toast("Couldn't update. Try again.");return}
+  const x=real.find(r=>r.id===id);if(!x)return;const set=real.filter(r=>r===x||(r.lead===x.lead&&r.rep===x.rep&&r.fu&&!r.done&&r.at<=x.at)),t=Date.now();
+  set.forEach(r=>{r.done=true;r.doneAt=t});const undo=()=>{set.forEach(r=>{r.done=false;r.doneAt=0});render();toast("Couldn't update. Try again.")};
+  for(let i=0;i<set.length;i+=100){const {error}=await sb.from("desk_logs").update({done:true,done_at:new Date(t).toISOString()}).in("id",set.slice(i,i+100).map(r=>r.id));if(error){undo();return}}
   render();toast("Follow-up done");
 }
 async function savePerson(p){const {error}=await sb.from("desk_people").update({name:p.n,role:p.role,target:p.target||null,active:!p.off}).eq("id",p.id);if(error){toast("Couldn't save. Try again.");loadAll(false).then(render).catch(()=>{});return false}render();return true}
-async function saveSettings(){const {error}=await sb.from("desk_kv").upsert({key:"settings",value:team.settings});if(error)toast("Couldn't save settings. Try again.");render()}
+async function saveSettings(){const {error}=await sb.from("desk_kv").upsert({key:"settings",value:team.settings});render();if(error)toast("Couldn't save settings. Try again.");return !error}
 
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)}
 
@@ -189,10 +192,11 @@ const mapLog=v=>({id:v.id,lead:v.lead,rep:v.rep,ch:v.ch,out:v.out,note:v.note||"
 let lastSig=0;
 async function pageAll(make){let out=[];for(let i=0;i<20000;i+=1000){const {data,error}=await make().range(i,i+999);if(error)return {error,data:out};out=out.concat(data||[]);if(!data||data.length<1000)break}return {data:out}}
 async function loadAll(first){
-  const q=[sb.from("desk_people").select("id,user_id,username,name,role,target,phone,active").order("created_at"),sb.from("desk_kv").select("key,value"),pageAll(()=>sb.from("desk_logs").select("*").order("at",{ascending:false})),sb.from("desk_msgs").select("*").order("at",{ascending:false}).limit(2000),sb.from("desk_presence").select("*"),sb.from("desk_accounts").select("*"),sb.from("desk_contacts").select("*").order("created_at"),pageAll(()=>sb.from("desk_loads").select("*").order("created_at",{ascending:false})),sb.from("desk_tasks").select("*").order("created_at").limit(5000)];
-  q.push(first?pageAll(()=>sb.from("desk_leads").select("id,data").order("id")):sb.from("desk_leads").select("id,data").like("id","N%"));
+  const q=[sb.from("desk_people").select("id,user_id,username,name,role,target,phone,active").order("created_at"),sb.from("desk_kv").select("key,value"),pageAll(()=>sb.from("desk_logs").select("*").order("at",{ascending:false})),sb.from("desk_msgs").select("*").order("at",{ascending:false}).limit(2000),sb.from("desk_presence").select("*"),pageAll(()=>sb.from("desk_accounts").select("*").order("lead")),pageAll(()=>sb.from("desk_contacts").select("*").order("created_at")),pageAll(()=>sb.from("desk_loads").select("*").order("created_at",{ascending:false})),pageAll(()=>sb.from("desk_tasks").select("*").order("created_at"))];
+  q.push(first?pageAll(()=>sb.from("desk_leads").select("id,data").order("id")):pageAll(()=>sb.from("desk_leads").select("id,data").like("id","N%").order("id")));
   const [P,K,G,M,R,A,C,LO,T,LD]=await Promise.all(q);
-  if(P.error)throw P.error;
+  // a failed read must not look like an empty desk: keep what is on screen and try again on the next refresh
+  for(const r of [P,K,G,M,R,A,C,LO,T,LD])if(r.error)throw r.error;
   let sig=0;const raw=JSON.stringify([P.data,K.data,G.data,M.data,R.data,A.data,C.data,LO.data,T.data,first?0:LD.data]);for(let i=0;i<raw.length;i++)sig=(sig*31+raw.charCodeAt(i))|0;let changed=sig!==lastSig;lastSig=sig;
   team.people=(P.data||[]).map(mapPerson);
   const kv=Object.fromEntries((K.data||[]).map(r=>[r.key,r.value]));team.settings={idle:1,target:20,views:80,company:"",...(kv.settings||{})};tpls=cleanTpl(kv.templates||null);
@@ -285,7 +289,7 @@ function homeView(){const ops=isOps(),today=dkey(Date.now());const h=new Date().
   $("#myAlerts").innerHTML=isOps()?"":alertHTML(alertsFor(me).filter(a=>!/sign-in|opened the app/.test(a.t)).map(a=>({...a,t:a.t.replace(me.n+" has","You have").replace(me.n+" logged","You logged")})));
   gaugeView();
   const mineF=x=>ops||x.rep===me.id;const seenL=new Set();
-  const F=all().filter(x=>x.fu&&!x.done&&x.fu<=today&&mineF(x)).sort((a,b)=>a.fu<b.fu?-1:1).filter(x=>{if(seenL.has(x.lead))return false;seenL.add(x.lead);return true});
+  const F=openFu(all()).filter(x=>x.fu<=today&&mineF(x)).sort((a,b)=>a.fu<b.fu?-1:1).filter(x=>{if(seenL.has(x.lead))return false;seenL.add(x.lead);return true});
   const T=tasks.filter(t=>!t.done&&t.due&&t.due<=today&&(ops||t.owner===me.id));
   const rows=F.map(x=>({late:x.fu<today,when:x.fu,lead:x.lead,what:OUT[x.out].l+(x.note?": "+x.note:""),who:x.rep,kind:"Follow-up"})).concat(T.map(t=>({late:t.due<today,when:t.due,lead:t.lead,what:t.title,who:t.owner,kind:"Task"}))).sort((a,b)=>a.when<b.when?-1:1);
   $("#dueN").textContent=rows.length?`(${rows.length})`:"";
@@ -323,7 +327,7 @@ $("#addP").addEventListener("click",async()=>{const n=$("#newName").value.trim()
   const role=$("#newRole").value,b=$("#addP");b.disabled=true;
   try{const r=await fnCall({action:"create",name:n,username:u,role,target:+team.settings.target||20});await loadAll(false);render();showCode({n,username:u},r.code);$("#newName").value="";$("#newUser").value=""}catch(x){toast(x.message)}
   b.disabled=false});
-$("#saveSet").addEventListener("click",()=>{team.settings={...team.settings,idle:Math.min(14,Math.max(1,Math.round(+$("#setIdle").value||1))),target:Math.min(200,Math.max(1,Math.round(+$("#setTarget").value||20))),views:Math.min(1000,Math.max(10,Math.round(+$("#setViews").value||80)))};saveSettings().then(()=>toast("Alert settings saved"))});
+$("#saveSet").addEventListener("click",()=>{team.settings={...team.settings,idle:Math.min(14,Math.max(1,Math.round(+$("#setIdle").value||1))),target:Math.min(200,Math.max(1,Math.round(+$("#setTarget").value||20))),views:Math.min(1000,Math.max(10,Math.round(+$("#setViews").value||80)))};saveSettings().then(ok=>ok&&toast("Alert settings saved"))});
 $("#switch").addEventListener("click",signOut);$("#pwBtn").addEventListener("click",pwDialog);
 $("#fuRep").addEventListener("change",fuView);
 $("#sample").addEventListener("change",e=>{showSample=e.target.checked;ls.set("msd.sample2",showSample);fillFu();fillARep();render()});
@@ -366,7 +370,7 @@ function tplView(){const ops=isOps();
 let tplQ=Promise.resolve();function saveTpls(){const snap=JSON.parse(JSON.stringify({list:tpls}));tplQ=tplQ.then(async()=>{const {error}=await sb.from("desk_kv").upsert({key:"templates",value:snap});if(error)throw error}).catch(()=>toast("Couldn't save templates. Try again."))}
 document.addEventListener("change",e=>{const f=e.target.closest("[data-tf]");if(!f||!isOps())return;const t=tpls.find(x=>x.id===f.dataset.t);if(!t)return;t[f.dataset.tf]=f.value.slice(0,f.dataset.tf==="body"?4000:200);saveTpls();toast("Template saved");if(f.dataset.tf==="kind")tplView()});
 $("#tplAdd").addEventListener("click",()=>{tpls.push({id:"t"+Date.now().toString(36),name:"New template",kind:"email",stage:"follow",subject:"",body:"Hi {first},\n\n\n{rep}\n{broker} · {repPhone}"});saveTpls();tplView()});
-$("#broker").addEventListener("change",()=>{team.settings.company=$("#broker").value.trim().slice(0,60);saveSettings().then(()=>toast("Company name saved"))});
+$("#broker").addEventListener("change",()=>{team.settings.company=$("#broker").value.trim().slice(0,60);saveSettings().then(ok=>ok&&toast("Company name saved"))});
 $("#myPhone").addEventListener("change",async()=>{const v=$("#myPhone").value.trim().slice(0,30);const {error}=await sb.rpc("desk_set_phone",{p:v});if(error){toast("Couldn't save your phone");return}me.phone=v;const p=team.people.find(x=>x.id===me.id);if(p)p.phone=v;toast("Phone saved for your messages")});
 
 // ---------- voice ----------
@@ -635,6 +639,9 @@ const tagChip=id=>{const t=TAGS[accts[id]?.tag];return t?`<span class="chip" sty
 const myLoads=()=>isOps()?loads:loads.filter(x=>x.rep===me?.id);
 const margin=x=>x.rate-x.cost;
 const isRev=x=>x.status==="booked"||x.status==="delivered";
+// the date a load counts on: the day it was booked, or the day it was quoted while it is still a quote
+const evAt=x=>isRev(x)&&x.booked_at?Date.parse(x.booked_at):x.at;
+const stampBooked=x=>{if(isRev(x)){if(!x.booked_at)x.booked_at=new Date().toISOString()}else x.booked_at=null};
 // Money comes from ONE place: desk_loads. Revenue = rate of booked + delivered loads; gross margin = rate − carrier cost,
 // counted only on loads that have a carrier cost (so a missing cost never shows as 100% margin).
 // Sample mode turns the sample reps' "won" touches into sample loads, so the sample also runs through this path.
@@ -707,7 +714,9 @@ $("#tkAdd").addEventListener("click",async()=>{const t=$("#tkTitle").value.trim(
   const {data,error}=await sb.from("desk_tasks").insert({lead:cur.id,owner,title:t.slice(0,200),due:$("#tkDue").value||null,created_by:me.id}).select().single();if(error){toast("Couldn't add the task");return}
   tasks.push(mapTask(data));$("#tkTitle").value="";$("#tkDue").value="";crmLead(cur,1);render();toast("Task added")});
 document.addEventListener("change",async e=>{
-  const s=e.target.closest("[data-lstat]");if(s){const x=loads.find(y=>y.id===s.dataset.lstat);if(!x)return;const old=x.status;x.status=s.value;const {error}=await sb.from("desk_loads").update({status:s.value,updated_at:new Date().toISOString()}).eq("id",x.id);if(error){x.status=old;s.value=old;toast("Couldn't update");return}if(isRev(x))autoStage(x.lead,"booked");toast("Marked "+LSTAT[s.value][0]);if(cur&&$("#dlg").open)crmLead(cur,1);render();return}
+  const s=e.target.closest("[data-lstat]");if(s){const x=loads.find(y=>y.id===s.dataset.lstat);if(!x)return;const old=x.status,to=s.value;if(to==="lost"){e.held=true;s.value=old;lsOpen(x.id);return}
+    if(!isOps()&&closedLoad({status:to})&&!pickAgain(x.id+to)){e.held=true;s.value=old;toast(`Only operations can change it after that. Pick ${LSTAT[to][0]} again to confirm.`);return}
+    x.status=to;const {error}=await sb.from("desk_loads").update({status:to,updated_at:new Date().toISOString()}).eq("id",x.id);if(error){x.status=old;s.value=old;toast("Couldn't update");return}stampBooked(x);if(isRev(x))autoStage(x.lead,"booked");toast("Marked "+LSTAT[to][0]);if(cur&&$("#dlg").open)crmLead(cur,1);render();return}
   const d=e.target.closest("[data-tkdone]");if(d){const t=tasks.find(y=>y.id===d.dataset.tkdone);if(!t)return;t.done=d.checked;t.done_at=d.checked?new Date().toISOString():null;const {error}=await sb.from("desk_tasks").update({done:t.done,done_at:t.done_at}).eq("id",t.id);if(error){t.done=!t.done;toast("Couldn't update");}if(cur&&$("#dlg").open)crmLead(cur,1);render()}});
 document.addEventListener("click",async e=>{
   const c=e.target.closest("[data-ctdel]");if(c){const id=c.dataset.ctdel;const {error}=await sb.from("desk_contacts").delete().eq("id",id);if(error){toast("Couldn't delete");return}contacts=contacts.filter(x=>x.id!==id);crmLead(cur,1);return}
@@ -734,12 +743,14 @@ $("#leForm").addEventListener("submit",async e=>{e.preventDefault();const x=load
   if(!c.rate){$("#leErr").textContent="Enter the shipper's all-in rate.";return}
   if(c.rate>10000000||c.cost>10000000){$("#leErr").textContent="Check the amounts.";return}
   const status=$("#leStat").value;if(!isOps()&&closedLoad({status})&&!confirmClose(status))return;
-  const row={rate:c.rate,cost:c.cost,extras:c.ex,pickup:$("#lePick").value||null,note:$("#leNote").value.trim().slice(0,600)||null,status,margin_pct:c.rate?Math.round(c.mg/c.rate*1000)/10:null,updated_at:new Date().toISOString()};
+  const keep=Object.fromEntries(Object.entries(x.extras||{}).filter(([k])=>!QX.some(q=>q[0]===k)));
+  const row={rate:c.rate,cost:c.cost,extras:{...keep,...c.ex},pickup:$("#lePick").value||null,note:$("#leNote").value.trim().slice(0,600)||null,status,margin_pct:c.rate?Math.round(c.mg/c.rate*1000)/10:null,updated_at:new Date().toISOString()};
   const b=$("#leSave");b.disabled=true;const {data,error}=await sb.from("desk_loads").update(row).eq("id",x.id).select().single();b.disabled=false;
   if(error){$("#leErr").textContent="Couldn't save. "+(closedLoad(x)?"Closed loads can only be changed by operations.":"Try again.");return}
-  const was=x.status;Object.assign(x,mapLoad(data||{...x,...row}));if(isRev(x)&&!isRev({status:was}))autoStage(x.lead,"booked");
+  const was=x.status;Object.assign(x,mapLoad(data||{...x,...row}));stampBooked(x);if(isRev(x)&&!isRev({status:was}))autoStage(x.lead,"booked");
   $("#leDlg").close();toast(`Saved ${x.quote_no||"load"}: ${money(x.rate)} rate, ${x.cost?money(margin(x))+" margin":"no carrier cost"}`);if(cur&&$("#dlg").open)crmLead(cur,1);render()});
 // reps can't reopen a delivered, lost or cancelled load, so say so before they close one
+let pickKey="",pickAt=0;function pickAgain(k){const ok=pickKey===k&&Date.now()-pickAt<10000;pickKey=ok?"":k;pickAt=Date.now();return ok}
 let leConfirm=0;function confirmClose(st){if(Date.now()-leConfirm<8000)return true;leConfirm=Date.now();$("#leErr").textContent=`After you mark it ${LSTAT[st][0].toLowerCase()}, only operations can change this load. Tap Save again to confirm.`;return false}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ledit]");if(b)openLoadEdit(b.dataset.ledit)});
 
@@ -755,7 +766,7 @@ $("#gtAdd").addEventListener("click",async()=>{const t=$("#gtTitle").value.trim(
 
 // ---------- quotes and loads page ----------
 function loadsView(){const who=isOps()?$("#lRep").value:me.id;const st=$("#lStat").value;const since=+$("#lPer").value?Date.now()-(+$("#lPer").value)*864e5:0;
-  const L=loads.filter(x=>(!who||x.rep===who)&&x.at>=since);const V=L.filter(x=>!st||x.status===st);
+  const L=loads.filter(x=>(!who||x.rep===who)&&evAt(x)>=since);const V=L.filter(x=>!st||x.status===st);
   const q=L.filter(x=>x.status==="quoted"),b=L.filter(isRev),lost=L.filter(x=>x.status==="lost");const rev=b.reduce((s,x)=>s+x.rate,0),MG=mgSum(b),mg=MG.m;const decided=b.length+lost.length;
   const K=[["Open quotes",money(q.reduce((s,x)=>s+x.rate,0)),q.length+" quote"+(q.length===1?"":"s")],["Loads booked",b.length,b.filter(x=>x.status==="delivered").length+" delivered"],["Revenue",money(rev),b.length?"avg "+money(rev/b.length)+" per load":"none yet",1],["Gross margin",money(mg),MG.b?Math.round(MG.p)+"% on "+b.filter(x=>x.cost).length+" costed loads":"add carrier costs"],["Quote win rate",decided?Math.round(b.length/decided*100)+"%":"–",decided?b.length+" won of "+decided+" decided":"no decisions yet"]];
   $("#lKpis").innerHTML=K.map(k=>`<div class="kpi${k[3]?" hot":""}"><span class="l">${k[0]}</span><span class="fig-n">${esc(k[1])}</span><span class="d">${esc(k[2])}</span></div>`).join("");
@@ -792,7 +803,7 @@ $("#impFile").addEventListener("change",async e=>{const file=e.target.files[0];e
   const skipped=rows.length-1-add.length;toast(`Importing ${add.length} companies…`);
   let done=0,failed=false;for(let i=0;i<add.length;i+=200){const {error}=await sb.from("desk_leads").insert(add.slice(i,i+200));if(error){failed=true;break}add.slice(i,i+200).forEach(x=>addLeadLocal(x.id,x.data));done+=Math.min(200,add.length-i)}
   initLeadUI();render();toast(failed?`Imported ${done} of ${add.length} companies, then the import stopped. Import the same file again to add the rest; companies already added are skipped.`:`Imported ${add.length} companies${skipped>0?`, skipped ${skipped} already on the list or blank`:""}`);if(failed){clearTimeout(toastT);toastT=setTimeout(()=>$("#toast").classList.remove("on"),9000)}});
-function csvDownload(name,rows){const c=v=>{const s=String(v??"");return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};const blob=new Blob(["\ufeff"+rows.map(r=>r.map(c).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+function csvDownload(name,rows){const c=v=>{let s=String(v??"");if(typeof v==="string"&&/^[=+\-@\t\r]/.test(s)&&!/^[+\-]?[\d\s().-]+$/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};const blob=new Blob(["\ufeff"+rows.map(r=>r.map(c).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name+"-"+dkey(Date.now())+".csv";document.body.appendChild(a);allowCopy=true;a.click();allowCopy=false;setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("Downloaded. It opens in Excel.")}
 function exportLeads(){const last=lastByLead();csvDownload("companies",[["Company","Type","City","State","Phone","Email","Contact","Title","Website","Stage","Tag","Lane notes","Last outcome","Last touch","Other contacts","Booked revenue","List"]].concat(LEADS.map(l=>{const x=last[l.id];return [l.n,l.t,l.c,l.s,l.p,l.e,l.ct,l.ti,l.w,STAGE[stageOf(l.id,last)],TAGS[accts[l.id]?.tag]?.[0]||"",accts[l.id]?.lanes||"",x?OUT[x.out].l:"",x?new Date(x.at).toLocaleString("en-US"):"",contacts.filter(c=>c.lead===l.id).map(c=>[c.name,c.title,c.phone,c.email].filter(Boolean).join(" / ")).join("; "),loads.filter(y=>y.lead===l.id&&isRev(y)).reduce((s,y)=>s+y.rate,0)||"",l.src||""]})))}
 function exportLogs(){csvDownload("activity",[["Date","Rep","Company","Channel","Outcome","Note","Follow-up","Follow-up done","Deal value"]].concat(real.slice().sort((a,b)=>b.at-a.at).map(x=>[new Date(x.at).toLocaleString("en-US"),repName(x.rep),byId[x.lead]?.n||"",CH[x.ch],OUT[x.out].l,x.note,x.fu,x.done?"Yes":"",x.val||""])))}
@@ -802,9 +813,9 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-export]");
 
 // ---------- daily report ----------
 const pl=(n,w,ws)=>n+" "+(n===1?w:(ws||w+"s"));
-function reportText(day){const D=real.filter(x=>dkey(x.at)===day),LD=loads.filter(x=>dkey(x.at)===day),today=dkey(Date.now());const R=team.people.filter(p=>p.role==="rep"&&!p.off);
+function reportText(day){const D=real.filter(x=>dkey(x.at)===day),LD=loads.filter(x=>dkey(evAt(x))===day),today=dkey(Date.now());const R=team.people.filter(p=>p.role==="rep"&&!p.off);
   const lines=[`Daily sales report, ${fmtDay(day)}`,`${team.settings.company||"Sales Desk"}`,"",`Team: ${pl(D.length,"touch","touches")}, ${pl(D.filter(x=>OUT[x.out].g!=="none").length,"conversation")}, ${pl(D.filter(x=>x.out==="meet").length,"meeting")}, ${pl(D.filter(x=>x.out==="quote").length+LD.filter(x=>x.status==="quoted").length,"quote")}, ${pl(LD.filter(isRev).length,"load")} booked (${money(LD.filter(isRev).reduce((s,x)=>s+x.rate,0))}).`,""];
-  for(const p of R){const X=D.filter(x=>x.rep===p.id),Y=LD.filter(x=>x.rep===p.id);const od=real.filter(x=>x.rep===p.id&&x.fu&&!x.done&&x.fu<today).length,ot=tasks.filter(t=>t.owner===p.id&&!t.done&&t.due&&t.due<today).length;
+  for(const p of R){const X=D.filter(x=>x.rep===p.id),Y=LD.filter(x=>x.rep===p.id);const od=openFu(real).filter(x=>x.rep===p.id&&x.fu<today).length,ot=tasks.filter(t=>t.owner===p.id&&!t.done&&t.due&&t.due<today).length;
     lines.push(`${p.n}: ${X.length} of ${p.target||team.settings.target} touches (${pl(X.filter(x=>x.ch==="call").length,"call")}, ${pl(X.filter(x=>x.ch==="email").length,"email")}, ${pl(X.filter(x=>x.ch==="text").length,"text")}), ${pl(X.filter(x=>OUT[x.out].g!=="none").length,"conversation")}, ${pl(X.filter(x=>x.out==="meet").length,"meeting")}, ${pl(Y.filter(isRev).length,"load")} booked. Overdue: ${pl(od,"follow-up")}, ${pl(ot,"task")}. Last seen ${ago(presence[p.id])}.`)}
   const wins=LD.filter(isRev);if(wins.length){lines.push("","Loads booked:");wins.forEach(x=>lines.push(`- ${byId[x.lead]?.n||"Company"}: ${x.origin} to ${x.dest}, ${money(x.rate)}${x.cost?" ("+money(margin(x))+" margin)":""}, ${repName(x.rep)}`))}
   const mt=D.filter(x=>x.out==="meet");if(mt.length){lines.push("","Meetings set:");mt.forEach(x=>lines.push(`- ${byId[x.lead]?.n||"Company"} (${repName(x.rep)})${x.fu?", "+fmtDay(x.fu):""}`))}
@@ -851,7 +862,7 @@ function tile(o){const none=o.val==="–";const ratio=o.goal?o.v/o.goal:1;const 
 // one row per rep: today vs goal, yesterday, overdue, last seen, and short flags from the alerts
 function teamRows(R,today){const lw=lastWorkday();
   const rows=R.map(p=>{const n=all().filter(x=>x.rep===p.id&&dkey(x.at)===today).length,t=+p.target||+team.settings.target||20;const y=all().filter(x=>x.rep===p.id&&dkey(x.at)===lw).length;
-    const od=all().filter(x=>x.rep===p.id&&x.fu&&!x.done&&x.fu<today).length;const A=alertsFor(p).filter(a=>!/ touches on /.test(a.t)&&!/overdue follow-up/.test(a.t));
+    const od=openFu(all()).filter(x=>x.rep===p.id&&x.fu<today).length;const A=alertsFor(p).filter(a=>!/ touches on /.test(a.t)&&!/overdue follow-up/.test(a.t));
     const fl=A.map(a=>{let t=a.t.replace(p.n+" ","").replace(/^has never opened the app$/,"Never signed in").replace(/^hasn't opened the app in (\d+) days?$/,(m,d)=>"Away "+d+(d==="1"?" day":" days")).replace(/^has (\d+) logs? missing details$/,"$1 incomplete logs").replace(/^has logged nothing today$/,"Nothing logged today").replace(/^opened (\d+) lead records today$/,"Opened $1 records today").replace(/^hasn't set up their sign-in yet$/,"No sign-in yet").replace(/^has /,"");return `<span class="flag ${a.sev}" title="${esc(a.d)}">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span>`}).join("");
     const pc=Math.min(100,n/t*100),col=n>=t?"var(--grn)":pc>=60?"var(--brass)":"var(--hot)";const hi=A.filter(a=>a.sev==="high").length;
     return {hi,n,html:`<tr><td class="nm">${esc(p.n)}<div class="show-s">${fl}</div></td><td><div class="tbar"><span><i style="width:${pc}%;background:${col}"></i></span><b>${n} / ${t}</b></div></td><td class="n hide-s">${y} / ${t}</td><td class="n">${od?`<a href="#followups" style="color:${od>=5?"var(--hot2)":"var(--brass)"};font-weight:600">${od}</a>`:"0"}</td><td class="n hide-s">${seen(p.id)?ago(seen(p.id)):"never"}</td><td class="hide-s">${fl||(od?"":'<span class="flag ok">On track</span>')}</td></tr>`}});
@@ -863,9 +874,9 @@ function gaugeView(){const ops=isOps();const today=dkey(Date.now());const mine=x
   const W7=all().filter(x=>x.at>Date.now()-7*864e5&&mine(x));const conn=W7.length?W7.filter(x=>OUT[x.out].g!=="none").length/W7.length*100:0;
   const F=all().filter(x=>x.fu&&x.fu>=addDays(-14)&&x.fu<=today&&mine(x));const onT=F.filter(x=>x.done&&x.doneAt&&dkey(x.doneAt)<=x.fu).length;const fuP=F.length?onT/F.length*100:0;
   const mStart=(()=>{const d=new Date();d.setDate(1);d.setHours(0,0,0,0);return d.getTime()})();
-  const L=(ops?allLoads():loads.filter(x=>x.rep===me.id));const LM=L.filter(x=>x.at>=mStart&&isRev(x));const rev=LM.reduce((s,x)=>s+x.rate,0);
+  const L=(ops?allLoads():loads.filter(x=>x.rep===me.id));const LM=L.filter(x=>evAt(x)>=mStart&&isRev(x));const rev=LM.reduce((s,x)=>s+x.rate,0);
   const {m:mg,b:mgBase,p:mgP}=mgSum(LM);
-  const L30=L.filter(x=>x.at>Date.now()-30*864e5);const won=L30.filter(isRev).length,lost=L30.filter(x=>x.status==="lost").length;const winP=won+lost?won/(won+lost)*100:0;
+  const L30=L.filter(x=>evAt(x)>Date.now()-30*864e5);const won=L30.filter(isRev).length,lost=L30.filter(x=>x.status==="lost").length;const winP=won+lost?won/(won+lost)*100:0;
   const revGoal=ops?gset("revGoal"):gset("revGoal")/Math.max(1,team.people.filter(p=>p.role==="rep"&&!p.off).length);
   const day=new Date().getDate(),dim=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
   const G=[
@@ -881,7 +892,7 @@ function gaugeView(){const ops=isOps();const today=dkey(Date.now());const mine=x
   $("#gTitle").textContent=ops?"Live operations":"My day";gUpdated=Date.now();$("#gStamp").textContent="Updated just now · refreshes every 30 seconds";
 }
 setInterval(()=>{const s=$("#gStamp");if(s&&me)s.textContent="Updated "+ago(gUpdated)+" · refreshes every 30 seconds"},15000);
-$("#saveGoals").addEventListener("click",()=>{const c=(id,lo,hi)=>Math.min(hi,Math.max(lo,Math.round(+$(id).value||0)));team.settings={...team.settings,connGoal:c("#gConn",1,100),fuGoal:c("#gFu",1,100),winGoal:c("#gWin",1,100),marginGoal:c("#gMargin",1,100),revGoal:c("#gRev",100,100000000)};saveSettings().then(()=>toast("Goals saved"))});
+$("#saveGoals").addEventListener("click",()=>{const c=(id,lo,hi)=>Math.min(hi,Math.max(lo,Math.round(+$(id).value||0)));team.settings={...team.settings,connGoal:c("#gConn",1,100),fuGoal:c("#gFu",1,100),winGoal:c("#gWin",1,100),marginGoal:c("#gMargin",1,100),revGoal:c("#gRev",100,100000000)};saveSettings().then(ok=>ok&&toast("Goals saved"))});
 function goalsFill(){$("#gConn").value=gset("connGoal");$("#gFu").value=gset("fuGoal");$("#gWin").value=gset("winGoal");$("#gMargin").value=gset("marginGoal");$("#gRev").value=gset("revGoal")}
 
 
@@ -987,7 +998,7 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-qcopy]");i
   if(e.target.closest("#ldNew")){const id=cur?.id;$("#dlg").close();location.hash="#quotes";setTimeout(()=>{qClear();qSetLead(id)},60)}});
 // company info: quote terms
 function termsFill(){const t=qTerms();for(const k of ["mc","email","valid","detFree","detRate","tonu","layover","cargo","extra"]){const el=$("#qt_"+k);if(el&&document.activeElement!==el)el.value=t[k]??""}}
-$("#saveTerms").addEventListener("click",()=>{const t={};for(const k of ["mc","email","extra"])t[k]=$("#qt_"+k).value.trim().slice(0,k==="extra"?300:80);for(const k of ["valid","detFree","detRate","tonu","layover","cargo"]){const v=+$("#qt_"+k).value;if(v>0)t[k]=Math.min(10000000,v)}team.settings={...team.settings,quote:t};saveSettings().then(()=>toast("Quote terms saved"))});
+$("#saveTerms").addEventListener("click",()=>{const t={};for(const k of ["mc","email","extra"])t[k]=$("#qt_"+k).value.trim().slice(0,k==="extra"?300:80);for(const k of ["valid","detFree","detRate","tonu","layover","cargo"]){const v=+$("#qt_"+k).value;if(v>0)t[k]=Math.min(10000000,v)}team.settings={...team.settings,quote:t};saveSettings().then(ok=>ok&&toast("Quote terms saved"))});
 
 // ---------- protection ----------
 let allowCopy=false,views=0,viewsSaved=0;
@@ -1023,7 +1034,8 @@ let carriers=[],reviews=[],crReady=false,crSig="",crCur=null,crLoadId=null,lsLoa
 const CRF=[["pu_on_time","Picked up on time",1],["del_on_time","Delivered on time",1],["calls_kept","Kept check calls",1],["fell_off","Fell off after booking",0],["rate_hike","Asked for more money after booking",0],["damage","Damage or claim",0]];
 const CRB={g:["Good","var(--grn)"],y:["Watch","var(--brass)"],r:["Problem","var(--hot2)"],n:["New","var(--gry)"],x:["Do not use","var(--hot2)"]};
 const LOST_WHY=["Our price was too high","They went with another broker","They used their own trucks","We couldn't find a truck","Shipper cancelled the load","Other"];
-async function crLoad(){const [C,R]=await Promise.all([sb.from("desk_carriers").select("*").order("name"),sb.from("desk_carrier_reviews").select("*").order("at",{ascending:false}).limit(5000)]);
+async function crLoad(){const [C,R]=await Promise.all([pageAll(()=>sb.from("desk_carriers").select("*").order("name")),pageAll(()=>sb.from("desk_carrier_reviews").select("*").order("at",{ascending:false}))]);
+  if(crReady&&(C.error||R.error))return false;
   crReady=!C.error&&!R.error;const s=JSON.stringify([C.data,R.data]);if(s===crSig)return false;crSig=s;
   carriers=crReady?C.data||[]:[];reviews=crReady?(R.data||[]).map(r=>({...r,t:Date.parse(r.at)})):[];return true}
 const crById=id=>carriers.find(c=>c.id===id);
@@ -1074,6 +1086,7 @@ document.addEventListener("click",async e=>{const t=e.target;if(!t.closest)retur
   if(t.closest("[data-ldx]")){$("#ldDlg").close();return}
   if(t.closest("[data-ldsave]")){await ldSave();return}
   if(t.closest("[data-lsx]")){$("#lsDlg").close();return}
+  if(t.closest("[data-lsskip]")){await lsSave(1);return}
   if(t.closest("[data-lssave]")){await lsSave();return}});
 // carrier on a load: who is hauling it, and how did it go
 function crCell(x){if(!["booked","delivered","cancelled"].includes(x.status)&&!x.carrier_id)return "";const c=crById(x.carrier_id);const can=x.rep===me.id||isOps();
@@ -1115,12 +1128,14 @@ function lsOpen(id){lsLoadId=id;const x=loads.find(y=>y.id===id);if(!x)return;co
   <label class="fl">Reason<select id="lsWhy"><option value="">Pick one</option>${LOST_WHY.map(w=>`<option ${e.lost_reason===w?"selected":""}>${w}</option>`).join("")}</select></label>
   <label class="fl">Their all-in rate, if you know it<input id="lsRate" type="number" min="0" step="25" placeholder="$" value="${e.comp_rate||""}"></label>
   <p class="sub">This feeds the rate check on the Quotes page, so next time you know what it takes to win this lane.</p>
-  <div class="acts"><button class="btn" type="button" data-lsx>Skip</button><button class="btn pri" type="button" data-lssave>Save</button></div>`;$("#lsDlg").showModal()}
-async function lsSave(){const x=loads.find(y=>y.id===lsLoadId);if(!x)return;const ex={...(x.extras||{}),lost_reason:$("#lsWhy").value||null,comp_rate:+$("#lsRate").value||null};
-  const {error}=await sb.from("desk_loads").update({extras:ex,updated_at:new Date().toISOString()}).eq("id",x.id);if(error){toast("Couldn't save that.");return}x.extras=ex;$("#lsDlg").close();toast("Saved. Thanks, that helps future quotes.");render()}
-document.addEventListener("change",e=>{const s=e.target.closest&&e.target.closest("[data-lstat]");if(!s)return;const id=s.dataset.lstat;
-  setTimeout(()=>{const x=loads.find(y=>y.id===id);if(!x||x.status!==s.value)return;
-    if(x.status==="lost")lsOpen(id);else if(crReady&&x.status==="booked"&&!x.carrier_id)ldOpen(id);else if(crReady&&x.status==="delivered"&&x.carrier_id&&!reviews.some(r=>r.load===id&&r.carrier===x.carrier_id))ldOpen(id)},700)});
+  <div class="acts"><button class="btn" type="button" data-lsskip>Skip</button><button class="btn pri" type="button" data-lssave>Save</button></div>`;$("#lsDlg").showModal()}
+// reason and status go in one save: once a load is lost, only operations can change it
+async function lsSave(skip){const x=loads.find(y=>y.id===lsLoadId);if(!x)return;const ex=skip?(x.extras||{}):{...(x.extras||{}),lost_reason:$("#lsWhy").value||null,comp_rate:+$("#lsRate").value||null};
+  const {data,error}=await sb.from("desk_loads").update({status:"lost",extras:ex,updated_at:new Date().toISOString()}).eq("id",x.id).select().single();if(error||!data){toast("Couldn't save that. Try again.");return}
+  Object.assign(x,mapLoad(data));stampBooked(x);$("#lsDlg").close();toast(skip?"Marked Lost":"Marked Lost. Thanks, the reason helps future quotes.");if(cur&&$("#dlg").open)crmLead(cur,1);render()}
+document.addEventListener("change",e=>{const s=e.target.closest&&e.target.closest("[data-lstat]");if(!s||e.held)return;const id=s.dataset.lstat,to=s.value;
+  setTimeout(()=>{const x=loads.find(y=>y.id===id);if(!x||x.status!==to)return;
+    if(crReady&&x.status==="booked"&&!x.carrier_id)ldOpen(id);else if(crReady&&x.status==="delivered"&&x.carrier_id&&!reviews.some(r=>r.load===id&&r.carrier===x.carrier_id))ldOpen(id)},700)});
 // ---------- rate check on the Quotes page ----------
 const stOf=s=>{const m=String(s||"").toUpperCase().match(/\b([A-Z]{2})\b(?:\s*\d{5})?\s*$/);return m?m[1]:""};
 const cityOf=s=>String(s||"").split(",")[0].trim().toLowerCase();
