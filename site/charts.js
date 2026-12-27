@@ -13,14 +13,16 @@ function frame(svg,mx,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)re
 // top corners rounded, square at the baseline
 const cap=(x,y,w,h,r)=>{r=Math.min(r,w/2,h);return `M${x} ${y+h}V${y+r}Q${x} ${y} ${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h}Z`};
 // stacked columns. rows: [{label, tip:[...], parts:[numbers]}], colors: bottom to top
-function columns(svg,rows,colors,o={}){const mx=Math.max(0,...rows.map(r=>r.parts.reduce((a,b)=>a+b,0)));if(!mx){const W=svg.clientWidth,H=svg.clientHeight;if(W&&H)svg.innerHTML=`<line x1="0" x2="${W}" y1="${H-26}" y2="${H-26}" stroke="var(--axis)"/><text x="${W/2}" y="${H/2}" text-anchor="middle">Nothing to show yet</text>`;return}
+function columns(svg,rows,colors,o={}){const mx0=Math.max(0,...rows.map(r=>r.parts.reduce((a,b)=>a+b,0))),mx=mx0&&Math.max(mx0,o.goal||0);if(!mx){const W=svg.clientWidth,H=svg.clientHeight;if(W&&H)svg.innerHTML=`<line x1="0" x2="${W}" y1="${H-26}" y2="${H-26}" stroke="var(--axis)"/><text x="${W/2}" y="${H/2}" text-anchor="middle">Nothing to show yet</text>`;return}
   const F=frame(svg,mx,o);if(!F)return;
-  const bw=F.pw/rows.length,w=Math.max(3,Math.min(24,bw*.66)),every=Math.ceil(rows.length/Math.max(2,Math.floor(F.pw/64)));let g=F.grid;
+  const bw=F.pw/rows.length,w=Math.max(3,Math.min(o.wide?56:24,bw*.66)),every=Math.ceil(rows.length/Math.max(2,Math.floor(F.pw/64)));let g=F.grid;
   rows.forEach((r,i)=>{const cx=F.ml+bw*(i+.5),x=cx-w/2;let acc=0;const last=r.parts.reduce((a,v,j)=>v>0?j:a,-1);let m="";
     r.parts.forEach((v,j)=>{if(!(v>0))return;const y1=F.y(acc+v),h=F.y(acc)-y1;acc+=v;const gap=j===last||h<3?0:2;m+=`<path d="${cap(x,y1+gap,w,Math.max(.8,h-gap),j===last?4:0)}" fill="${colors[j]}"/>`});
     g+=`<g class="hit" ${tip(r.tip)}><rect x="${F.ml+bw*i}" y="${F.mt}" width="${bw}" height="${F.base-F.mt}" fill="transparent"/>${m}</g>`;
     if(o.capLabel&&acc&&bw>44)g+=`<text class="vl" x="${cx}" y="${F.y(acc)-6}" text-anchor="middle">${esc(o.capLabel(acc))}</text>`;
     if(i%every===0)g+=`<text x="${cx}" y="${F.H-6}" text-anchor="middle">${esc(r.label)}</text>`});
+  // dashed goal line across the first goalN columns (the ones the goal applies to)
+  if(o.goal)g+=`<line x1="${F.ml}" x2="${F.ml+bw*(o.goalN||rows.length)}" y1="${F.y(o.goal)}" y2="${F.y(o.goal)}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="6 4" pointer-events="none"/>`;
   svg.innerHTML=g}
 // running total against a goal. vals: cumulative numbers up to today; n: slots in the whole period
 function pace(svg,o){const {vals,prev=[],n,goal}=o;const mx=Math.max(goal||0,...vals,...prev);const F=frame(svg,mx,{fmt:kfmt,mr:20});if(!F)return;

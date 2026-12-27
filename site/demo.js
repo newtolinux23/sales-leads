@@ -6,9 +6,10 @@
 (function () {
   const KEY = "msd.demo";
   const q = new URLSearchParams(location.search);
-  if (q.has("demo")) { try { sessionStorage.setItem(KEY, "1"); } catch (e) { /* private mode */ } }
-  let on = false;
-  try { on = sessionStorage.getItem(KEY) === "1"; } catch (e) { on = q.has("demo"); }
+  // /?demo signs in as operations, /?demo=rep as a sales rep
+  if (q.has("demo")) { try { sessionStorage.setItem(KEY, q.get("demo") === "rep" ? "rep" : "1"); } catch (e) { /* private mode */ } }
+  let on = false, asRep = q.get("demo") === "rep";
+  try { const v = sessionStorage.getItem(KEY); on = v === "1" || v === "rep"; asRep = v === "rep"; } catch (e) { on = q.has("demo"); }
 
   // ---------- deterministic fictional data ----------
   let seed = 20261213;
@@ -27,6 +28,7 @@
     { id: "p-r3", user_id: "demo-r3", username: "elena.sousa", name: "Elena Sousa", role: "rep", target: 20, phone: "(214) 555-0113", active: true },
     { id: "p-r4", user_id: "demo-r4", username: "caleb.ortiz", name: "Caleb Ortiz", role: "rep", target: 20, phone: "(214) 555-0114", active: true },
   ];
+  const ME = asRep ? REPS[0] : OPS;
   const SKILL = { "p-r1": 1.25, "p-r2": 1.0, "p-r3": 0.85, "p-r4": 0.6 };
 
   const PRE = ["Red River", "Bluebonnet", "Ironwood", "Trinity Bend", "Brazos Valley", "Pecos", "Caddo Lake", "Cypress Creek", "Lone Pine", "Granite Ridge", "Sabine", "Cross Timbers", "Llano", "Palo Duro", "Big Thicket", "Prairie Forge"];
@@ -63,15 +65,17 @@
   const DRIVERS = ["Carlos Vega", "Boone Mitchell", "Derrick Hayes", "Tomasz Nowak", "Andre Scott", "Luke Pittman"];
   let qn = 1040;
 
+  // companies nobody has worked lately, so the going-cold flags have something to show
+  const QUIET = { 3: 34, 8: 16, 13: 9, 15: 12, 20: 24, 23: 18 };
   const stageFor = (i) => (i < 6 ? "active" : i < 11 ? "trial" : i < 18 ? "quoting" : i < 27 ? "contacted" : i < 30 ? "lost" : "new");
   leads.forEach((l, i) => {
     const st = stageFor(i);
-    if (st !== "new") accounts.push({ lead: l.id, stage: st, tag: st === "active" ? "hot" : st === "quoting" ? (i % 2 ? "hot" : "warm") : st === "lost" ? "cold" : i % 3 ? "warm" : null, lanes: st === "active" || st === "trial" ? `Weekly ${pick(COMM).toLowerCase()} out of ${l.data.c}; ${pick(["tarps required", "coil racks", "appointment delivery", "no weekend pickups"])}.` : "", updated_at: iso(now - between(1, 20) * DAY), updated_by: pick(REPS).id });
+    if (st !== "new") accounts.push({ lead: l.id, stage: st, tag: st === "active" ? "hot" : st === "quoting" ? (i % 2 ? "hot" : "warm") : st === "lost" ? "cold" : i % 3 ? "warm" : null, lanes: st === "active" || st === "trial" ? `Weekly ${pick(COMM).toLowerCase()} out of ${l.data.c}; ${pick(["tarps required", "coil racks", "appointment delivery", "no weekend pickups"])}.` : "", updated_at: iso(now - between(1, 20) * DAY), updated_by: pick(REPS).id, owner: i % 5 === 4 ? null : REPS[i % REPS.length].id });
     if (i < 18 && rnd() < 0.6) contacts.push({ id: uid("c"), lead: l.id, name: `${pick(FIRST)} ${pick(LAST)}`, title: pick(TITLES), phone: `(214) 555-01${String(60 + i).padStart(2, "0")}`, email: `ops${i}@${l.data.w.replace("https://", "")}`, created_by: pick(REPS).id, created_at: iso(now - between(5, 50) * DAY) });
     const nLoads = st === "active" ? 4 + Math.floor(rnd() * 4) : st === "trial" ? 1 + Math.floor(rnd() * 2) : st === "quoting" ? 1 + Math.floor(rnd() * 2) : st === "lost" ? 1 : 0;
     const rep = REPS[i % REPS.length].id;
     for (let k = 0; k < nLoads; k++) {
-      const age = between(0.2, 58);
+      const age0 = between(0.2, 58), age = QUIET[i] ? QUIET[i] + age0 * (58 - QUIET[i]) / 58 : age0;
       const miles = Math.round(between(180, 1100));
       const rpm = +between(2.4, 3.4).toFixed(2);
       const extras = {}; let exT = 0;
@@ -86,7 +90,7 @@
       if (status === "lost") { extras.lost_reason = "Our price was too high"; extras.comp_rate = Math.round(rate * 0.93 / 25) * 25; }
       const hauler = (status === "booked" || status === "delivered") ? carriers[loads.length % 5] : null;
       const drv = hauler ? pick(DRIVERS) : null;
-      const loadObj = { id: uid("l"), lead: l.id, rep, status, origin: `${l.data.c}, ${l.data.s}`, dest: pick(DEST), equip: pick(EQUIP), commodity: pick(COMM), pickup: dkey(at + between(1, 4) * DAY), rate, cost, note: null, created_at: iso(at), updated_at: iso(at + DAY), quote_no: "Q-" + (++qn), contact: l.data.ct, miles, weight: Math.round(between(32, 47)) * 1000, length_ft: pick([40, 45, 48]), width_ft: 8.5, rpm, margin_pct: mp, extras, carrier_id: hauler ? hauler.id : null, driver: drv, driver_phone: hauler ? "(214) 555-019" + (loads.length % 10) : null };
+      const loadObj = { id: uid("l"), lead: l.id, rep, status, origin: `${l.data.c}, ${l.data.s}`, dest: pick(DEST), equip: pick(EQUIP), commodity: pick(COMM), pickup: status === "quoted" && loads.length % 6 ? dkey(now + (3 + (loads.length * 11) % 70) * DAY) : dkey(at + between(1, 4) * DAY), rate, cost, note: null, created_at: iso(at), updated_at: iso(at + DAY), quote_no: "Q-" + (++qn), contact: l.data.ct, miles, weight: Math.round(between(32, 47)) * 1000, length_ft: pick([40, 45, 48]), width_ft: 8.5, rpm, margin_pct: mp, extras, carrier_id: hauler ? hauler.id : null, driver: drv, driver_phone: hauler ? "(214) 555-019" + (loads.length % 10) : null };
       loads.push(loadObj);
       if (hauler && status === "delivered") {
         const good = hauler.id === "cr-1" || hauler.id === "cr-2";
@@ -111,7 +115,8 @@
         const out = x > 0.95 ? "meet" : x > 0.7 ? pick(["cb", "int", "ni"]) : pick(["na", "na", "vm", "vm", "bad"]);
         const fuDays = { cb: 2, meet: 3, int: 5, vm: 2, na: 1 }[out];
         const fu = fuDays ? dkey(at + fuDays * DAY) : null;
-        logs.push({ id: uid("g"), lead: pick(leads).id, rep: r.id, ch: rnd() < 0.2 ? "email" : rnd() < 0.15 ? "text" : "call", out, note: ["na", "vm", "bad"].includes(out) ? "" : "Spoke with shipping", fu, val: 0, at: iso(at), done: !!fu && fu < dkey(now) && rnd() < 0.85, done_at: fu ? iso(Date.parse(fu + "T12:00")) : null });
+        let li = leads.indexOf(pick(leads)); while (QUIET[li] > d) li++;
+        logs.push({ id: uid("g"), lead: leads[li].id, rep: r.id, ch: rnd() < 0.2 ? "email" : rnd() < 0.15 ? "text" : "call", out, note: ["na", "vm", "bad"].includes(out) ? "" : "Spoke with shipping", fu, val: 0, at: iso(at), done: !!fu && fu < dkey(now) && rnd() < 0.85, done_at: fu ? iso(Date.parse(fu + "T12:00")) : null });
       }
     }
   }
@@ -124,6 +129,13 @@
     msgs.push({ id: uid("m"), from_id: from, to_key: to, lead: null, body, at: iso(now - (4 - i) * 36e5), parent: null, kind: to === "approvals" ? "approval" : "msg", status: to === "approvals" ? "pending" : null, mentions: [], pinned: i === 0 });
   });
 
+  // a follow-up plan part way through, and two companies entered twice
+  [["call", "t3", -4, true], ["email", "t4", 0, false], ["call", "t3", 3, false], ["email", "t8", 10, false]].forEach(([ch, tpl, off, done], i) => {
+    tasks.push({ id: uid("t"), lead: leads[25].id, owner: REPS[25 % REPS.length].id, title: `${ch === "call" ? "Call" : "Email"}: New shipper, step ${i + 1} of 4`, due: dkey(now + off * DAY), done, done_at: done ? iso(now + off * DAY) : null, created_by: OPS.id, created_at: iso(now - 4 * DAY), plan_run: "demo-run-1", plan_name: "New shipper", ch, tpl, skipped: false });
+  });
+  leads.push({ id: "D043", data: { ...leads[4].data, n: leads[4].data.n + ", Inc.", p: leads[4].data.p.replace(/\D/g, "").replace(/(...)(...)/, "$1.$2."), e: "", ct: "Paula Reyes", ti: "Shipping manager", w: "", src: "Demo list" } });
+  leads.push({ id: "D044", data: { ...leads[20].data, n: leads[20].data.n.replace("ctur", "ctr"), p: "(214) 555-0199", e: "", ct: "", ti: "" } });
+
   const tvScreens = [{ id: "tv-1", name: "Sales floor TV (demo)", created_at: iso(now - 14 * DAY), last_seen: iso(now - 60e3) }];
   const DB = {
     desk_people: [OPS, ...REPS].map((p, i) => ({ ...p, created_at: iso(now - (90 - i) * DAY) })),
@@ -131,7 +143,7 @@
     desk_leads: leads, desk_logs: logs, desk_msgs: msgs, desk_reacts: [],
     desk_presence: REPS.map((r, i) => ({ person: r.id, at: iso(now - [20, 95, 300, 2900][i] * 6e4), view_day: today, views: 10 + i * 4 })),
     desk_accounts: accounts, desk_contacts: contacts, desk_loads: loads, desk_tasks: tasks,
-    desk_carriers: carriers, desk_carrier_reviews: reviews,
+    desk_carriers: carriers, desk_carrier_reviews: reviews, desk_merges: [],
   };
   const PK = { desk_accounts: "lead", desk_kv: "key", desk_presence: "person", desk_leads: "id" };
 
@@ -141,7 +153,7 @@
   const DEFAULTS = {
     desk_loads: () => ({ id: uid("l"), status: "quoted", created_at: iso(Date.now()), updated_at: iso(Date.now()), quote_no: "Q-" + (++qn), extras: {}, rate: 0, cost: 0 }),
     desk_logs: () => ({ id: uid("g"), at: iso(Date.now()), done: false, val: 0, note: "" }),
-    desk_tasks: () => ({ id: uid("t"), created_at: iso(Date.now()), done: false }),
+    desk_tasks: () => ({ id: uid("t"), created_at: iso(Date.now()), done: false, skipped: false }),
     desk_contacts: () => ({ id: uid("c"), created_at: iso(Date.now()) }),
     desk_msgs: () => ({ id: uid("m"), at: iso(Date.now()), kind: "msg", mentions: [] }),
     desk_carriers: () => ({ id: uid("cr"), dnu: false, created_at: iso(Date.now()), updated_at: iso(Date.now()) }),
@@ -197,17 +209,26 @@
     return b;
   }
   let signedIn = true;
-  const user = { id: OPS.user_id, email: OPS.username + "@demo" };
+  const user = { id: ME.user_id, email: ME.username + "@demo" };
   const off = (what) => ({ data: null, error: { message: what + " is turned off in the demo" } });
   const msg = (id) => DB.desk_msgs.find((m) => m.id === id);
   const RPC = {
-    desk_touch: ({ add_views }) => { const p = DB.desk_presence.find((x) => x.person === OPS.id); if (p) { p.at = iso(Date.now()); p.views += add_views || 0; } else DB.desk_presence.push({ person: OPS.id, at: iso(Date.now()), view_day: dkey(Date.now()), views: add_views || 0 }); },
-    desk_set_phone: ({ p }) => { DB.desk_people[0].phone = String(p).slice(0, 30); },
+    desk_touch: ({ add_views }) => { const p = DB.desk_presence.find((x) => x.person === ME.id); if (p) { p.at = iso(Date.now()); p.views += add_views || 0; } else DB.desk_presence.push({ person: ME.id, at: iso(Date.now()), view_day: dkey(Date.now()), views: add_views || 0 }); },
+    desk_set_phone: ({ p }) => { DB.desk_people.find((x) => x.id === ME.id).phone = String(p).slice(0, 30); },
     desk_msg_edit: ({ p_id, p_body }) => { const m = msg(p_id); if (m) { m.body = p_body; m.edited_at = iso(Date.now()); } },
     desk_msg_delete: ({ p_id }) => { const m = msg(p_id); if (m) m.deleted = true; },
     desk_msg_pin: ({ p_id, p_on }) => { const m = msg(p_id); if (m) m.pinned = p_on ?? !m.pinned; },
     desk_msg_decide: ({ p_id, p_status, p_note }) => { const m = msg(p_id); if (m) Object.assign(m, { status: p_status, decided_by: OPS.id, decided_at: iso(Date.now()), decide_note: p_note || null }); },
     desk_msg_ask_info: ({ p_id, p_note }) => { const m = msg(p_id); if (m) Object.assign(m, { info_by: OPS.id, info_at: iso(Date.now()), decide_note: p_note || null }); },
+    desk_merge_leads: ({ p_keep, p_drop }) => {
+      for (const t of ["desk_logs", "desk_loads", "desk_contacts", "desk_tasks", "desk_msgs"]) DB[t].forEach((r) => { if (r.lead === p_drop) r.lead = p_keep; });
+      const k = DB.desk_leads.find((l) => l.id === p_keep).data, d = DB.desk_leads.find((l) => l.id === p_drop).data;
+      if (d.ct && k.ct && d.ct !== k.ct) DB.desk_contacts.push({ id: uid("c"), lead: p_keep, name: d.ct, title: d.ti || null, phone: d.p || null, email: d.e || null, created_by: ME.id, created_at: iso(Date.now()) });
+      for (const f in d) if (!k[f]) k[f] = d[f];
+      const ka = DB.desk_accounts.find((a) => a.lead === p_keep), da = DB.desk_accounts.find((a) => a.lead === p_drop);
+      if (da && !ka) DB.desk_accounts.push({ ...da, lead: p_keep }); else if (da) ka.owner = ka.owner || da.owner;
+      DB.desk_merges.push({ keep_id: p_keep, drop_id: p_drop }); return clone(k);
+    },
     desk_tv_list: () => clone(tvScreens),
     desk_tv_add: ({ p_name }) => { tvScreens.push({ id: uid("tv"), name: String(p_name || "Office TV").slice(0, 40), created_at: iso(Date.now()), last_seen: null }); return "DEMO72CODE"; },
     desk_tv_remove: ({ p_id }) => { const i = tvScreens.findIndex((t) => t.id === p_id); if (i >= 0) tvScreens.splice(i, 1); },
@@ -231,7 +252,7 @@
   window.DeskDemo = {
     on,
     client: () => client,
-    start() { try { sessionStorage.setItem(KEY, "1"); } catch (e) { /* ignore */ } location.hash = ""; location.reload(); },
+    start(role) { try { sessionStorage.setItem(KEY, role === "rep" ? "rep" : "1"); } catch (e) { /* ignore */ } if (location.search) location.replace(location.pathname); else { location.hash = ""; location.reload(); } },
     exit() { try { sessionStorage.removeItem(KEY); } catch (e) { /* ignore */ } location.replace(location.pathname); },
   };
 })();
