@@ -76,8 +76,14 @@ function dash(){
   const ops=isOps();const since=period?Date.now()-period*864e5:0;const L=scoped().filter(x=>x.at>=since);const today=dkey(Date.now());
   const conn=L.filter(x=>OUT[x.out].g!=="none"),won=L.filter(x=>x.out==="won"),meet=L.filter(x=>x.out==="meet"),quote=L.filter(x=>x.out==="quote");
   const B=allLoads().filter(x=>isRev(x)&&evAt(x)>=since&&(ops||x.rep===me.id));const rev=B.reduce((s,x)=>s+x.rate,0),MG=mgSum(B);const overdue=openFu(scoped()).filter(x=>x.fu<today).length;const touched=new Set(L.map(x=>x.lead)).size;
+  // the same numbers for the period just before, so each tile can say whether it went up or down
+  const P0=since-period*864e5,PL=period?scoped().filter(x=>x.at>=P0&&x.at<since):[],PB=period?allLoads().filter(x=>isRev(x)&&evAt(x)>=P0&&evAt(x)<since&&(ops||x.rep===me.id)):[];
+  const prevOf=[PL.length,PL.length?PL.filter(x=>OUT[x.out].g!=="none").length/PL.length*100:0,PL.filter(x=>x.out==="meet").length,PB.length,PB.reduce((s,x)=>s+x.rate,0)];
+  // only compare when the records reach back over the whole earlier period; otherwise a new desk shows silly jumps
+  const back=(X,at)=>X.length&&Math.min(...X.map(at))<=P0+period*864e4,okL=back(scoped(),x=>x.at),okB=back(allLoads(),evAt);
+  const delta=(i,v)=>{const p=prevOf[i];if(!period||!p||!(i<3?okL&&PL.length>=10:okB))return "";const pts=i===1,df=pts?Math.round(v)-Math.round(p):Math.round((v-p)/p*100);if(!df)return '<span class="dlt">No change</span><br>';return `<span class="dlt ${df>0?"up":"dn"}" title="Compared with the ${period} days before">${df>0?"▲":"▼"} ${Math.abs(df).toLocaleString()}${pts?" pts":"%"}</span><br>`};
   const K=[["Touches",L.length,n=>Math.round(n).toLocaleString(),`${touched} companies reached`],["Connect rate",L.length?conn.length/L.length*100:0,n=>Math.round(n)+"%",`${conn.length} live conversations`],["Meetings set",meet.length,n=>Math.round(n),`${quote.length} quotes out`],["Loads booked",B.length,n=>Math.round(n),B.length?`1 per ${Math.max(1,Math.round(L.length/B.length))} touches`:"none yet"],["Revenue booked",rev,money,B.length?`avg ${money(rev/B.length)}${MG.b?" · "+Math.round(MG.p)+"% margin":""}`:"",1],["Overdue follow-ups",overdue,n=>Math.round(n),ops?"across the team":"yours"]];
-  $("#kpis").innerHTML=K.map((k,i)=>`<div class="kpi${k[4]?" hot":""}"><span class="l">${k[0]}</span><span class="fig-n" id="k${i}">0</span><span class="d">${esc(k[3])}</span></div>`).join("");
+  $("#kpis").innerHTML=K.map((k,i)=>`<div class="kpi${k[4]?" hot":""}"><span class="l">${k[0]}</span><span class="fig-n" id="k${i}">0</span><span class="d">${i<5?delta(i,k[1]):""}${esc(k[3])}</span></div>`).join("");
   K.forEach((k,i)=>countUp($("#k"+i),k[1],k[2]));
   const R={};for(const p of reps())R[p.id]={id:p.id,t:0,call:0,email:0,text:0,conn:0,meet:0,won:0,rev:0,mg:0,mgb:0,od:0};
   for(const x of L){const r=R[x.rep];if(!r)continue;r.t++;r[x.ch]++;if(OUT[x.out].g!=="none")r.conn++;if(x.out==="meet")r.meet++}
@@ -89,26 +95,35 @@ function dash(){
   $("#finding").textContent=!ops?`${me.n.split(" ")[0]}, you've logged ${L.length} touch${L.length===1?"":"es"}${rev?" and booked "+money(rev):""}`:top&&top.rev?`${repName(top.id)} leads the floor with ${money(top.rev)} booked`:L.length?`${L.length} touch${L.length===1?"":"es"} logged, no loads booked yet`:"No activity logged yet";
   $("#findSub").textContent=`${period?"Last "+period+" days":"All time"} · ${LEADS.length} metals shippers on the list, ${touched} contacted.${ops?(sampleOn()?" Includes sample activity.":" Real logged activity only."):""}`;
   const F=[["Touched",touched],["Talked to a buyer",new Set(conn.map(x=>x.lead)).size],["Meeting or quote",new Set(meet.concat(quote).map(x=>x.lead)).size],["Booked a load",new Set(B.map(x=>x.lead)).size]];
-  const fm=Math.max(1,F[0][1]);$("#funnel").innerHTML=F.map((f,i)=>`<div class="brow"><div class="t"><span>${f[0]}</span><b>${f[1]}</b></div><div class="track"><i style="width:${f[1]/fm*100}%;background:${i===3?"var(--hot)":"var(--steel)"};animation-delay:${i*.12}s"></i></div></div>`).join("");
-  const mm=Math.max(1,L.length);$("#mix").innerHTML=Object.keys(CH).map(c=>{const n=L.filter(x=>x.ch===c).length;return `<div class="brow"><div class="t"><span>${CH[c]}</span><b>${Math.round(n/mm*100)}%</b></div><div class="track"><i style="width:${n/mm*100}%;background:var(--gry)"></i></div></div>`}).join("");
+  const fm=Math.max(1,...F.map(f=>f[1]));$("#funnel").innerHTML=F.map((f,i)=>`<div class="fs"><div class="t"><span>${f[0]}</span><b>${f[1].toLocaleString()}</b></div><div class="fb"><i style="${f[1]?"":"display:none;"}width:${f[1]/fm*100}%;background:${["#8fb0ff","#5b86fb","#2457f5","var(--hot)"][i]}"></i></div>${i&&touched?`<small>${Math.round(f[1]/touched*100)}% of companies touched</small>`:""}</div>`).join("");
   $("#feed").innerHTML=L.slice(0,40).map(x=>`<div class="fi"><span class="dot" style="background:${OUT[x.out].c};margin-top:6px"></span><span><b>${esc(repName(x.rep))}</b> ${VERB[x.ch]} <button type="button" data-open="${esc(x.lead)}" style="border:0;background:none;padding:0;color:var(--steel);cursor:pointer;font:inherit;text-align:left">${esc(byId[x.lead]?.n||"a lead")}</button>: ${esc(OUT[x.out].l)}${x.val&&x.out==="won"?" · "+money(x.val):""}${x.note?`<br><small style="white-space:normal">${esc(x.note)}</small>`:""}</span><small>${ago(x.at)}</small></div>`).join("")||'<div class="empty">Nothing logged yet. Open a lead and log a call.</div>';
   $("#legend").innerHTML=GROUPS.map(g=>`<span><i style="background:${g[2]}"></i>${g[1]}</span>`).join("");
-  dashCrm();drawChart();
+  dashCrm();drawRev();drawChart();
 }
+const shortDay=k=>fmtDay(k).replace(/^\w+, /,"");
 function drawChart(){
-  const s=$("#chart");const W=s.clientWidth,H=s.clientHeight;if(!W)return;
   const days=period||30;const keys=[];for(let i=days-1;i>=0;i--)keys.push(addDays(-i));
   const B=Object.fromEntries(keys.map(k=>[k,{won:0,meet:0,talk:0,none:0}]));for(const x of scoped()){const k=dkey(x.at);if(B[k])B[k][OUT[x.out].g]++}
-  const tot=keys.map(k=>Object.values(B[k]).reduce((a,b)=>a+b,0));const mx=Math.max(4,...tot);const step=mx>40?20:mx>20?10:mx>8?5:2;const top=Math.ceil(mx/step)*step;
-  const ml=32,mb=24,mt=8,pw=W-ml-4,ph=H-mb-mt;const bw=pw/keys.length;const y=v=>mt+ph-v/top*ph;
-  let g="";for(let v=0;v<=top;v+=step)g+=`<line x1="${ml}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
-  const every=Math.ceil(keys.length/(W<520?4:8));
-  keys.forEach((k,i)=>{let acc=0;const x=ml+i*bw+bw*.15,w=Math.max(2,bw*.7);
-    for(const [gk,gl,c] of [...GROUPS].reverse()){const v=B[k][gk];if(!v)continue;const y1=y(acc+v),h=y(acc)-y1;acc+=v;g+=`<rect class="cb" x="${x}" y="${y1}" width="${w}" height="${Math.max(0,h-1)}" rx="2" fill="${c}" style="animation-delay:${i*12}ms"><title>${fmtDay(k)}: ${v} ${gl.toLowerCase()}</title></rect>`}
-    if(i%every===0)g+=`<text x="${x+w/2}" y="${H-4}" text-anchor="middle">${fmtDay(k).replace(/^\w+, /,"")}</text>`});
-  s.innerHTML=`<style>.cb{transform-box:fill-box;transform-origin:bottom;animation:up .7s cubic-bezier(.2,.8,.2,1) both}@keyframes up{from{transform:scaleY(0)}}</style>`+g;
+  const G=[...GROUPS].reverse();const tot=k=>G.reduce((s,g)=>s+B[k][g[0]],0);
+  $("#actSub").textContent="Every call, email and text logged, by what happened"+(period?"":". Showing the last 30 days");
+  DeskCharts.columns($("#chart"),keys.map(k=>({label:shortDay(k),parts:G.map(g=>B[k][g[0]]),tip:[fmtDay(k),tot(k)+"|touches",...GROUPS.filter(g=>B[k][g[0]]).map(g=>B[k][g[0]]+"|"+g[1].toLowerCase())]})),G.map(g=>g[2]),{whole:true});
+  $("#actTbl").innerHTML=`<thead><tr><th>Day</th>${GROUPS.map(g=>`<th>${g[1]}</th>`).join("")}<th>Total</th></tr></thead><tbody>${keys.filter(tot).reverse().map(k=>`<tr><td>${esc(fmtDay(k))}</td>${GROUPS.map(g=>`<td>${B[k][g[0]]}</td>`).join("")}<td>${tot(k)}</td></tr>`).join("")||'<tr><td colspan="6">Nothing logged yet</td></tr>'}</tbody>`;
 }
-const chartRO=new ResizeObserver(()=>{if($("#v-dashboard").classList.contains("on"))drawChart()});chartRO.observe($("#chart"));
+// booked revenue in even buckets: days for a week, weeks for 30 days, months for all time (last 12)
+function revBuckets(L){const now=Date.now(),out=[];const d0=new Date();d0.setHours(0,0,0,0);
+  if(period===7)for(let i=6;i>=0;i--){const a=new Date(d0);a.setDate(a.getDate()-i);const b=new Date(a);b.setDate(b.getDate()+1);out.push({a:+a,b:+b,l:shortDay(dkey(a)),t:fmtDay(dkey(a))})}
+  else if(period){let a=now-period*864e5;const m=new Date(d0);m.setDate(m.getDate()-(m.getDay()+6)%7);const st=[];while(+m>a){st.unshift(+m);m.setDate(m.getDate()-7)}st.unshift(a);st.forEach((s,i)=>{const e=st[i+1]||now+1;out.push({a:s,b:e,l:shortDay(dkey(s)),t:shortDay(dkey(s))+" to "+shortDay(dkey(e-1))})})}
+  else{const f=Math.min(now,...L.map(evAt)),n=new Date();let c=new Date(n.getFullYear(),n.getMonth()-11,1);const fs=new Date(new Date(f).getFullYear(),new Date(f).getMonth(),1);if(fs>c)c=fs;while(+c<=now){const e=new Date(c.getFullYear(),c.getMonth()+1,1);out.push({a:+c,b:+e,l:c.toLocaleDateString("en-US",{month:"short"}),t:c.toLocaleDateString("en-US",{month:"long",year:"numeric"})});c=e}}
+  return out}
+function drawRev(){const L=(isOps()?allLoads():loads.filter(x=>x.rep===me.id)).filter(isRev);
+  const R=revBuckets(L).map(b=>{const X=L.filter(x=>evAt(x)>=b.a&&evAt(x)<b.b),rev=X.reduce((s,x)=>s+x.rate,0),un=X.filter(x=>!x.cost).reduce((s,x)=>s+x.rate,0),g=mgSum(X);const mg=Math.max(0,g.m);return {...b,rev,un,m:g.m,p:g.p,has:g.b>0,n:X.length,parts:[Math.max(0,rev-un-mg),un,mg]}});
+  const un=R.some(r=>r.un),tot=R.reduce((s,r)=>s+r.rev,0);
+  $("#revSub").textContent=tot?`${money(tot)} booked, by ${period===7?"day":period?"week":"month"}. What went to carriers, and what you kept.`:"No loads booked in this period yet.";
+  DeskCharts.columns($("#revFig"),R.map(r=>({label:r.l,parts:r.parts,tip:[r.t,money(r.rev)+`|from ${r.n} load${r.n===1?"":"s"}`,...(r.has?[money(r.m)+`|margin (${Math.round(r.p)}%)`]:[]),...(r.un?[money(r.un)+"|has no carrier cost yet"]:[])]})),["var(--cost)","var(--gry)","var(--grn)"],{fmt:DeskCharts.kfmt,capLabel:DeskCharts.kfmt,mt:22});
+  $("#revLg").innerHTML=`<span><i style="background:var(--grn)"></i>Margin</span><span><i style="background:var(--cost)"></i>Carrier cost</span>${un?'<span><i style="background:var(--gry)"></i>No carrier cost entered</span>':""}`;
+  $("#revTbl").innerHTML=`<thead><tr><th>Period</th><th>Loads</th><th>Revenue</th><th>Margin</th><th>Margin %</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.t)}</td><td>${r.n}</td><td>${money(r.rev)}</td><td>${r.has?money(r.m):"–"}</td><td>${r.has?Math.round(r.p)+"%":"–"}</td></tr>`).join("")}</tbody>`;
+}
+let rzT;const chartRO=new ResizeObserver(()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!me)return;const v=document.querySelector(".view.on")?.id;if(v==="v-dashboard"){drawRev();drawChart()}else if(v==="v-home")paceView();else if(v==="v-analysis")nextView()},80)});["#chart","#paceFig","#aNext"].forEach(s=>chartRO.observe($(s)));
 
 function leadsView(){
   const q=$("#q").value.trim().toLowerCase(),src=$("#fSrc").value,s=$("#fState").value,t=$("#fType").value,f=$("#fStat").value;const last=lastByLead();const sg=$("#fStage").value,tg=$("#fTag").value;
@@ -293,8 +308,8 @@ function homeView(){const ops=isOps(),today=dkey(Date.now());const h=new Date().
   const T=tasks.filter(t=>!t.done&&t.due&&t.due<=today&&(ops||t.owner===me.id));
   const rows=F.map(x=>({late:x.fu<today,when:x.fu,lead:x.lead,what:OUT[x.out].l+(x.note?": "+x.note:""),who:x.rep,kind:"Follow-up"})).concat(T.map(t=>({late:t.due<today,when:t.due,lead:t.lead,what:t.title,who:t.owner,kind:"Task"}))).sort((a,b)=>a.when<b.when?-1:1);
   $("#dueN").textContent=rows.length?`(${rows.length})`:"";
-  $("#dueList").innerHTML=rows.slice(0,7).map(r=>{const d=Math.round((Date.parse(today)-Date.parse(r.when))/864e5);return `<div class="due${r.late?" late":""}"><span class="dot" style="background:${r.late?"var(--hot)":"var(--brass)"}"></span><div><b>${r.lead&&byId[r.lead]?`<button type="button" class="linkish" data-open="${esc(r.lead)}">${esc(byId[r.lead].n)}</button>`:esc(r.kind)}</b><small>${esc(r.what)}${ops?" · "+esc(repName(r.who)):""}</small></div><span class="when${r.late?"":" t"}">${r.late?d+"d late":"Today"}</span></div>`}).join("")||'<div class="empty">Nothing due today. Nice.</div>';
-  $("#dueMore").hidden=false;$("#dueMore").textContent=rows.length>7?`See all ${rows.length}`:"See all";
+  $("#dueList").innerHTML=rows.slice(0,5).map(r=>{const d=Math.round((Date.parse(today)-Date.parse(r.when))/864e5);return `<div class="due${r.late?" late":""}"><span class="dot" style="background:${r.late?"var(--hot)":"var(--brass)"}"></span><div><b>${r.lead&&byId[r.lead]?`<button type="button" class="linkish" data-open="${esc(r.lead)}">${esc(byId[r.lead].n)}</button>`:esc(r.kind)}</b><small>${esc(r.what)}${ops?" · "+esc(repName(r.who)):""}</small></div><span class="when${r.late?"":" t"}">${r.late?d+"d late":"Today"}</span></div>`}).join("")||'<div class="empty">Nothing due today. Nice.</div>';
+  $("#dueMore").hidden=false;$("#dueMore").textContent=rows.length>5?`See all ${rows.length}`:"See all";
 }
 function goalsView(){$("#setIdle").value=team.settings.idle;$("#setTarget").value=team.settings.target;$("#setViews").value=team.settings.views;goalsFill()}
 function reportPage(){if(document.activeElement?.id!=="rTo")$("#rTo").value=team.settings.reportTo||"";reportView()}
@@ -585,16 +600,22 @@ addEventListener("resize",()=>{const h=document.querySelector("header");if(h)doc
 
 // ---------- analysis ----------
 function hbars(rows,fmt,color){const mx=Math.max(1e-9,...rows.map(r=>r[1]));return rows.map(r=>`<div class="brow"><div class="t"><span>${esc(r[0])}</span><b>${fmt(r[1])}${r[2]!=null?` <small style="color:var(--mute);font-weight:400">${esc(r[2])}</small>`:""}</b></div><div class="track"><i style="width:${r[1]/mx*100}%;background:${color}"></i></div></div>`).join("")}
+function nextView(){const who=isOps()?$("#aRep").value:me.id;const F=openFu(all()).filter(x=>!who||x.rep===who);
+  DeskCharts.columns($("#aNext"),[0,1,2,3,4,5,6].map(i=>{const k=addDays(i),n=F.filter(x=>x.fu===k).length;return {label:i?fmtDay(k).split(",")[0]:"Today",parts:[n],tip:[fmtDay(k),n+`|follow-up${n===1?"":"s"} due`]}}),["var(--steel)"],{whole:true,capLabel:n=>n,mt:22})}
 function anaView(){
   const who=isOps()?$("#aRep").value:me.id;const since=Date.now()-(+$("#aPer").value)*864e5;const today=dkey(Date.now());
   const L=all().filter(x=>x.at>=since&&(!who||x.rep===who));const isConn=x=>OUT[x.out].g!=="none";const pct=n=>Math.round(n*100)+"%";
   // outcomes
-  $("#aOut").innerHTML=L.length?hbars(Object.keys(OUT).map(k=>[OUT[k].l,L.filter(x=>x.out===k).length/L.length,L.filter(x=>x.out===k).length+""]).filter(r=>r[2]!=="0"),pct,"var(--steel)"):'<p class="sub">No interactions in this period.</p>';
+  $("#aOut").innerHTML=L.length?`<div class="segb">${GROUPS.map(g=>{const n=L.filter(x=>OUT[x.out].g===g[0]).length;return n?`<i style="flex:${n} 0 0;background:${g[2]}" ${DeskCharts.tip([g[1],pct(n/L.length)+"|of touches",n.toLocaleString()+"|touches"])}></i>`:""}).join("")}</div><div class="olist">${GROUPS.map(g=>{const X=L.filter(x=>OUT[x.out].g===g[0]);if(!X.length)return "";const O=Object.keys(OUT).filter(k=>OUT[k].g===g[0]).map(k=>[OUT[k].l,X.filter(x=>x.out===k).length]).filter(o=>o[1]).sort((a,b)=>b[1]-a[1]);
+    return `<div class="gh"><span><i style="background:${g[2]}"></i>${g[1]}</span><b>${pct(X.length/L.length)}</b></div>${O.length>1?O.map(o=>`<div class="oi"><span>${esc(o[0])}</span><span>${o[1].toLocaleString()}</span></div>`).join(""):""}`}).join("")}</div>`:'<p class="sub">No interactions in this period.</p>';
   // hour of day
   const H=[];for(let h=7;h<=18;h++){const X=L.filter(x=>new Date(x.at).getHours()===h);H.push([h,X.length,X.length?X.filter(isConn).length/X.length:0])}
   const best=H.filter(h=>h[1]>=3).sort((a,b)=>b[2]-a[2])[0];const hl=h=>(h%12||12)+(h<12?" AM":" PM");
-  const mxH=Math.max(1,...H.map(h=>h[1]));
-  $("#aHour").innerHTML=`<div class="hours">${H.map(h=>`<div title="${hl(h[0])}: ${h[1]} touches, ${pct(h[2])} connected"><i style="height:${h[1]/mxH*100}%;background:color-mix(in srgb,var(--hot) ${Math.round(20+h[2]*80)}%,var(--gry))"></i><span>${h[0]%12||12}</span></div>`).join("")}</div><p class="sub" style="margin-top:8px">Bar height is volume; brighter means more of those touches reached a person.</p>`;
+  // weekday by hour; a cell needs 3 touches before it gets a color, so one lucky call doesn't stand out
+  const C={};for(const x of L){const d=new Date(x.at),c=C[d.getDay()+"-"+d.getHours()]??=[0,0];c[0]++;if(isConn(x))c[1]++}
+  const hrs=H.map(h=>h[0]),top=Math.max(.01,...Object.values(C).filter(c=>c[0]>=3).map(c=>c[1]/c[0]));const shade=t=>t<.34?["#e3ebff","#8fb0ff",t/.34]:t<.67?["#8fb0ff","#2457f5",(t-.34)/.33]:["#2457f5","#12308f",(t-.67)/.33];
+  const DN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  $("#aHour").innerHTML=L.length?`<table class="heat"><thead><tr><th></th>${hrs.map(h=>`<th scope="col">${hl(h).replace(" ","").toLowerCase().slice(0,-1)}</th>`).join("")}</tr></thead><tbody>${[1,2,3,4,5].map(d=>`<tr><th scope="row">${DN[d].slice(0,3)}</th>${hrs.map(h=>{const c=C[d+"-"+h]||[0,0],r=c[0]?c[1]/c[0]:0,t=r/top;const tp=DeskCharts.tip([DN[d]+", "+hl(h),pct(r)+"|reached a person",c[0]+`|touch${c[0]===1?"":"es"}`]);if(c[0]<3)return `<td class="few" ${tp}>${c[0]?"·":""}</td>`;const s=shade(t);return `<td style="background:color-mix(in srgb,${s[1]} ${Math.round(s[2]*100)}%,${s[0]});color:${t>.5?"#fff":"var(--ink)"}" ${tp}>${Math.round(r*100)}</td>`}).join("")}</tr>`).join("")}</tbody></table><div class="ramp"><span>0%</span><i></i><span>${pct(top)}</span><span>· Grey cells have fewer than 3 touches</span></div>`:'<p class="sub">No interactions in this period.</p>';
   // by channel
   $("#aCh").innerHTML=hbars(Object.keys(CH).map(c=>{const X=L.filter(x=>x.ch===c);return[CH[c],X.length?X.filter(isConn).length/X.length:0,X.length+" sent"]}),pct,"var(--steel)");
   // by lead type
@@ -606,13 +627,12 @@ function anaView(){
   const att=[];for(const xs of Object.values(byLead)){const i=xs.findIndex(isConn);if(i>=0)att.push(i+1)}const avgAtt=att.length?att.reduce((a,b)=>a+b,0)/att.length:0;
   // follow-ups
   const F=all().filter(x=>x.fu&&x.at>=since&&(!who||x.rep===who));const doneF=F.filter(x=>x.done);const onTime=doneF.filter(x=>x.doneAt&&dkey(x.doneAt)<=x.fu).length;
-  const od=F.filter(x=>!x.done&&x.fu<today);const lateDays=od.length?od.reduce((s,x)=>s+(Date.parse(today)-Date.parse(x.fu))/864e5,0)/od.length:0;
+  const od=openFu(all()).filter(x=>x.fu<today&&(!who||x.rep===who));const lateDays=od.length?od.reduce((s,x)=>s+(Date.parse(today)-Date.parse(x.fu))/864e5,0)/od.length:0;
   const noFu=L.filter(x=>NEEDFU.includes(x.out)&&!x.fu).length;
   const fuLeads=new Set(F.map(x=>x.lead));const conv=[...fuLeads].filter(id=>all().some(y=>y.lead===id&&(y.out==="meet"||y.out==="won")&&y.at>Math.min(...F.filter(f=>f.lead===id).map(f=>f.at)))).length;
-  const K=[["Follow-ups set",F.length,""],["Completed",F.length?pct(doneF.length/F.length):"–",doneF.length+" done"],["On time",doneF.length?pct(onTime/doneF.length):"–","done by the due date"],["Overdue now",od.length,od.length?"avg "+lateDays.toFixed(1)+" days late":"none"],["Turned into meeting or load",fuLeads.size?pct(conv/fuLeads.size):"–",conv+" of "+fuLeads.size+" leads"],["Skipped follow-up date",noFu,"logs that needed one"]];
+  const K=[["Follow-ups set",F.length,""],["Completed",F.length?pct(doneF.length/F.length):"–",doneF.length+" done"],["On time",doneF.length?pct(onTime/doneF.length):"–","of the ones done"],["Overdue now",od.length,od.length?"avg "+lateDays.toFixed(1)+" days late":"none"],["Turned into meeting or load",fuLeads.size?pct(conv/fuLeads.size):"–",conv+" of "+fuLeads.size+" leads"],["Skipped follow-up date",noFu,"logs that needed one"]];
   $("#aFu").innerHTML=K.map(k=>`<div class="kpi"><span class="l">${k[0]}</span><span class="fig-n">${esc(k[1])}</span><span class="d">${esc(k[2])}</span></div>`).join("");
-  const D=[];for(let i=0;i<7;i++){const k=addDays(i);D.push([i===0?"Today":fmtDay(k),all().filter(x=>x.fu===k&&!x.done&&(!who||x.rep===who)).length])}
-  $("#aNext").innerHTML=hbars(D,n=>n,"var(--brass)");
+  nextView();
   // findings
   const fs=[];const connR=L.length?L.filter(isConn).length/L.length:0;
   if(best)fs.push(`Best time to call is around ${hl(best[0])}: ${pct(best[2])} of touches reach a person, versus ${pct(connR)} overall.`);
@@ -829,10 +849,12 @@ $("#rTo").addEventListener("change",()=>{team.settings.reportTo=$("#rTo").value.
 $("#rCopy").addEventListener("click",async()=>{try{allowCopy=true;await navigator.clipboard.writeText($("#rText").value);toast("Report copied")}catch(e){toast("Select the text and copy it")}finally{allowCopy=false}});
 
 // ---------- pipeline on the dashboard ----------
-function dashCrm(){const last=lastByLead();const st={};for(const l of LEADS){const s=stageOf(l.id,last);st[s]=(st[s]||0)+1}
-  $("#dStages").innerHTML=hbars(STAGES.filter(s=>s[0]!=="new").map(s=>[s[1],st[s[0]]||0,null]),n=>n,"var(--steel)");
-  const L=isOps()?allLoads():loads.filter(x=>x.rep===me?.id),b=L.filter(isRev),q=L.filter(x=>x.status==="quoted"),MG=mgSum(b);
-  $("#dLoadsSum").innerHTML=hbars([["Open quotes",q.reduce((s,x)=>s+x.rate,0),q.length+""],["Booked revenue",b.reduce((s,x)=>s+x.rate,0),b.length+" loads"],["Gross margin",MG.m,MG.b?Math.round(MG.p)+"%":null]],money,"var(--hot)")}
+function dashCrm(){const since=period?Date.now()-period*864e5:0;const L=(isOps()?allLoads():loads.filter(x=>x.rep===me?.id)).filter(x=>evAt(x)>=since);
+  const T={};for(const x of L)if(isRev(x)&&x.origin&&x.dest)(T[x.origin+" → "+x.dest]??=[]).push(x);
+  const top=Object.entries(T).map(([k,X])=>[k,X.reduce((s,x)=>s+x.rate,0),X.length+(X.length===1?" load":" loads")]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $("#dLanesTop").innerHTML=top.length?hbars(top,money,"var(--steel)"):'<p class="sub">Book a load to see your best lanes here.</p>';
+  const W={};for(const x of L)if(x.status==="lost"){const k=x.extras?.lost_reason||"No reason given";W[k]=(W[k]||0)+1}const lost=Object.entries(W).sort((a,b)=>b[1]-a[1]);
+  $("#dLost").innerHTML=lost.length?hbars(lost.map(([k,n])=>[k,n,null]),n=>n,"var(--gry)"):'<p class="sub">No lost quotes in this period.</p>'}
 document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const r=e.target.closest?.(".addrow");if(!r||e.target.tagName==="TEXTAREA")return;e.preventDefault();r.querySelector("button")?.click()});
 
 
@@ -852,13 +874,25 @@ function gauge(o){// o: {v,max,label,val,sub,goal}
     <g class="gneedle" style="--rot:${-90+pct*180}deg;transform-origin:${cx}px ${cy}px"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R+16}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g><circle cx="${cx}" cy="${cy}" r="6" fill="var(--ink)"/>
   </svg><b class="gv" style="color:${col}">${esc(o.val)}</b><span class="gl">${esc(o.label)}</span><small>${esc(o.sub||"")}</small></div>`}
 
-function pipeStrip(){const last=lastByLead();const C={};for(const l of LEADS){const k=stageOf(l.id,last);C[k]=(C[k]||0)+1}
-  return STAGES.map(([k,l])=>`<a href="#pipeline" class="ps ${k}"><b>${(C[k]||0).toLocaleString()}</b><span>${esc(l.replace(" customer",""))}</span></a>`).join("")}
+function pipeStrip(){const last=lastByLead();const C={},V={};for(const l of LEADS){const k=stageOf(l.id,last);C[k]=(C[k]||0)+1}
+  let open=0,on=0;for(const x of allLoads())if(byId[x.lead]&&x.status==="quoted"){const k=stageOf(x.lead,last);V[k]=(V[k]||0)+x.rate;open+=x.rate;on++}
+  $("#pSub").textContent=on?`${on} open quote${on===1?"":"s"} worth ${money(open)}`:"Companies by stage. No open quotes.";
+  const mx=Math.max(1,...STAGES.filter(s=>s[0]!=="new").map(s=>C[s[0]]||0));
+  return STAGES.map(([k,l])=>`<a href="#pipeline" class="pr"><span>${esc(l.replace(" customer",""))}</span><span class="track"><i style="width:${Math.min(100,(C[k]||0)/mx*100)}%;background:${k==="active"?"var(--grn)":k==="lost"||k==="new"?"var(--gry)":"var(--steel)"}"></i></span><b>${(C[k]||0).toLocaleString()}</b><em>${V[k]?DeskCharts.kfmt(V[k])+" out":""}</em></a>`).join("")}
+// revenue booked so far this month, day by day, against an even pace to the goal and last month
+function paceView(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),dim=new Date(y,m+1,0).getDate(),day=n.getDate();const L=(isOps()?allLoads():loads.filter(x=>x.rep===me.id)).filter(isRev);
+  const run=(yy,mm,upTo)=>{const D=Array(new Date(yy,mm+1,0).getDate()).fill(0);for(const x of L){const d=new Date(evAt(x));if(d.getFullYear()===yy&&d.getMonth()===mm)D[d.getDate()-1]+=x.rate}let s=0;return D.map(v=>s+=v).slice(0,upTo)};
+  const vals=run(y,m,day),lm=new Date(y,m-1,1),pv=run(lm.getFullYear(),lm.getMonth(),dim),hasPrev=pv[pv.length-1]>0,goal=revGoalOf(),now=vals[day-1],pace=goal*day/dim,lab=i=>shortDay(dkey(new Date(y,m,i+1)));
+  $("#paceSub").textContent=now?`${money(now)} booked, ${money(Math.abs(now-pace))} ${now>=pace?"ahead of":"behind"} the pace for ${money(goal)}`:`Nothing booked yet this month. The goal is ${money(goal)}.`;
+  DeskCharts.pace($("#paceFig"),{vals,prev:hasPrev?pv:[],n:dim,goal,label:lab,tip:i=>[lab(i),...(i<day?[money(vals[i])+"|booked"]:[]),money(goal*(i+1)/dim)+"|goal pace",...(hasPrev&&pv[i]!=null?[money(pv[i])+"|last month"]:[])]});
+  $("#paceLg").innerHTML=`<span><i class="ln" style="border-color:var(--pri)"></i>This month</span>${hasPrev?'<span><i class="ln" style="border-color:var(--gry)"></i>Last month</span>':""}<span><i class="ds"></i>Goal pace</span>`}
+const revGoalOf=()=>isOps()?gset("revGoal"):gset("revGoal")/Math.max(1,team.people.filter(p=>p.role==="rep"&&!p.off).length);
 // compact goal tile: value colored against the goal, a thin bar with the goal marked
 function tile(o){const none=o.val==="–";const ratio=o.goal?o.v/o.goal:1;const cls=none?"none":ratio>=1?"ok":ratio>=.6?"mid":"low";
   const pct=o.max?Math.min(100,o.v/o.max*100):0,gp=o.max&&o.goal?Math.min(100,o.goal/o.max*100):null;
   const col=cls==="ok"?"var(--grn)":cls==="mid"?"var(--brass)":cls==="low"?"var(--hot2)":"var(--gry)";
-  return `<div class="tile"><span class="tl">${esc(o.label)}</span><span class="tv ${cls}">${esc(o.val)}</span><span class="tb" style="color:${col}"><i style="width:${none?0:pct}%"></i>${gp!=null?`<b style="left:calc(${gp}% - 1px)" title="Goal"></b>`:""}</span><small>${esc(o.sub||"")}</small></div>`}
+  const st=none?"":`<span class="tst ${cls}">${cls==="ok"?"✓ On goal":cls==="mid"?"● Close":"▼ Behind"}</span> · `;
+  return `<div class="tile"><span class="tl">${esc(o.label)}</span><span class="tt"><span class="tv ${cls}">${esc(o.val)}</span>${o.trend?DeskCharts.spark(o.trend):""}</span><span class="tb" style="color:${col}"><i style="width:${none?0:pct}%"></i>${gp!=null?`<b style="left:calc(${gp}% - 1px)" title="Goal"></b>`:""}</span><small>${o.rest?"":st}${esc(o.sub||"")}</small></div>`}
 // one row per rep: today vs goal, yesterday, overdue, last seen, and short flags from the alerts
 function teamRows(R,today){const lw=lastWorkday();
   const rows=R.map(p=>{const n=all().filter(x=>x.rep===p.id&&dkey(x.at)===today).length,t=+p.target||+team.settings.target||20;const y=all().filter(x=>x.rep===p.id&&dkey(x.at)===lw).length;
@@ -877,17 +911,20 @@ function gaugeView(){const ops=isOps();const today=dkey(Date.now());const mine=x
   const L=(ops?allLoads():loads.filter(x=>x.rep===me.id));const LM=L.filter(x=>evAt(x)>=mStart&&isRev(x));const rev=LM.reduce((s,x)=>s+x.rate,0);
   const {m:mg,b:mgBase,p:mgP}=mgSum(LM);
   const L30=L.filter(x=>evAt(x)>Date.now()-30*864e5);const won=L30.filter(isRev).length,lost=L30.filter(x=>x.status==="lost").length;const winP=won+lost?won/(won+lost)*100:0;
-  const revGoal=ops?gset("revGoal"):gset("revGoal")/Math.max(1,team.people.filter(p=>p.role==="rep"&&!p.off).length);
+  const revGoal=revGoalOf();
   const day=new Date().getDate(),dim=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
+  // 10-workday trend lines for the two activity tiles; weekends carry no goal
+  const wk=[];for(let i=0;wk.length<10;i++){const d=new Date(Date.now()-i*864e5);if(d.getDay()%6)wk.unshift(dkey(d))}const by={};for(const x of all()){if(!mine(x))continue;const b=by[dkey(x.at)]??=[0,0];b[0]++;if(OUT[x.out].g!=="none")b[1]++}
+  const rest=new Date().getDay()%6===0;
   const G=[
-    {v:T.length,max:Math.max(target,T.length),goal:target,label:"Touches today",val:T.length+" / "+target,sub:ops?`${R.length} rep${R.length===1?"":"s"} · goal ${target}`:"your daily goal"},
-    {v:conn,max:100,goal:gset("connGoal"),label:"Connect rate, 7 days",val:Math.round(conn)+"%",sub:`goal ${gset("connGoal")}% · ${W7.length} touches`},
-    {v:fuP,max:100,goal:gset("fuGoal"),label:"Follow-ups on time",val:F.length?Math.round(fuP)+"%":"–",sub:F.length?`${onT} of ${F.length} due in 14 days`:"none due yet"},
-    {v:winP,max:100,goal:gset("winGoal"),label:"Quote win rate, 30 days",val:won+lost?Math.round(winP)+"%":"–",sub:won+lost?`${won} won · ${lost} lost`:"no decided quotes yet"},
-    {v:rev,max:Math.max(revGoal,rev),goal:revGoal*day/dim,label:"Revenue this month",val:money(rev),sub:`goal ${money(revGoal)} · on pace ${money(revGoal*day/dim)}`},
-    {v:mgP,max:Math.max(30,mgP),goal:gset("marginGoal"),label:"Gross margin, month",val:mgBase?Math.round(mgP)+"%":"–",sub:mgBase?money(mg)+" margin":`goal ${gset("marginGoal")}%`}];
+    {v:T.length,max:Math.max(target,T.length),goal:rest?0:target,rest,label:"Touches today",val:rest?String(T.length):T.length+" / "+target,trend:wk.map(k=>by[k]?.[0]||0),sub:rest?"Weekend, no goal today":ops?`${R.length} rep${R.length===1?"":"s"}`:"your daily goal"},
+    {v:conn,max:100,goal:gset("connGoal"),label:"Connect rate",val:W7.length?Math.round(conn)+"%":"–",trend:wk.map(k=>by[k]?by[k][1]/by[k][0]:0),sub:`goal ${gset("connGoal")}%, last 7 days`},
+    {v:fuP,max:100,goal:gset("fuGoal"),label:"Follow-ups on time",val:F.length?Math.round(fuP)+"%":"–",sub:F.length?`${onT} of ${F.length} in 14 days`:"none due yet"},
+    {v:winP,max:100,goal:gset("winGoal"),label:"Quote win rate",val:won+lost?Math.round(winP)+"%":"–",sub:won+lost?`${won} won, ${lost} lost in 30 days`:"no decided quotes yet"},
+    {v:rev,max:Math.max(revGoal,rev),goal:revGoal*day/dim,label:"Revenue this month",val:money(rev),sub:`goal ${money(revGoal)}`},
+    {v:mgP,max:Math.max(30,mgP),goal:gset("marginGoal"),label:"Margin this month",val:mgBase?Math.round(mgP)+"%":"–",sub:mgBase?`${money(mg)}, goal ${gset("marginGoal")}%`:`goal ${gset("marginGoal")}%`}];
   $("#gauges").innerHTML=G.map(tile).join("");
-  $("#home3").classList.toggle("solo",!ops);
+  paceView();
   if(ops){$("#teamToday").innerHTML=teamRows(R,today);$("#pStrip").innerHTML=pipeStrip()}
   $("#gTitle").textContent=ops?"Live operations":"My day";gUpdated=Date.now();$("#gStamp").textContent="Updated just now · refreshes every 30 seconds";
 }

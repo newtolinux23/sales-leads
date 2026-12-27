@@ -99,8 +99,8 @@
     }
   });
 
-  // Daily activity (calls, emails, texts) for the last 30 days, weekdays only.
-  for (let d = 30; d >= 0; d--) {
+  // Daily activity (calls, emails, texts) for the last 60 days, weekdays only.
+  for (let d = 60; d >= 0; d--) {
     const day = new Date(now - d * DAY); day.setHours(0, 0, 0, 0);
     if (day.getDay() === 0 || day.getDay() === 6) continue;
     for (const r of REPS) {
@@ -127,7 +127,7 @@
   const tvScreens = [{ id: "tv-1", name: "Sales floor TV (demo)", created_at: iso(now - 14 * DAY), last_seen: iso(now - 60e3) }];
   const DB = {
     desk_people: [OPS, ...REPS].map((p, i) => ({ ...p, created_at: iso(now - (90 - i) * DAY) })),
-    desk_kv: [{ key: "settings", value: { idle: 1, target: 20, views: 80, company: "Lone Star Metals Logistics (demo)", revGoal: 180000, marginGoal: 15, connGoal: 30, fuGoal: 90, winGoal: 40, quote: { mc: "000000 (demo)", email: "quotes@example.com", valid: 24, detFree: 2, detRate: 75, tonu: 250 } } }],
+    desk_kv: [{ key: "settings", value: { idle: 1, target: 20, views: 80, company: "Lone Star Metals Logistics (demo)", revGoal: 40000, marginGoal: 15, connGoal: 30, fuGoal: 90, winGoal: 40, quote: { mc: "000000 (demo)", email: "quotes@example.com", valid: 24, detFree: 2, detRate: 75, tonu: 250 } } }],
     desk_leads: leads, desk_logs: logs, desk_msgs: msgs, desk_reacts: [],
     desk_presence: REPS.map((r, i) => ({ person: r.id, at: iso(now - [20, 95, 300, 2900][i] * 6e4), view_day: today, views: 10 + i * 4 })),
     desk_accounts: accounts, desk_contacts: contacts, desk_loads: loads, desk_tasks: tasks,

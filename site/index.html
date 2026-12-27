@@ -495,6 +495,34 @@ td.crbad{color:var(--hot2);font-weight:600}
 @media(max-width:1200px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1000px){.home3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{padding:10px 12px}.tile .tv{font-size:22px}.tteam .hide-s{display:none}.tteam .show-s{display:block;white-space:normal}.tteam .show-s:empty{display:none}.tteam .tbar{min-width:0}.tteam .tbar span{display:none}}
+
+/* ===== Dashboards and charts ===== */
+:root{--grid:#e9eef6;--axis:#c3ccda;--cost:#8fb0ff}
+.fig.sm{height:230px}.fig svg text{font-size:12px;font-variant-numeric:tabular-nums}.fig svg .vl{fill:var(--ink);font-weight:600}
+.hit:hover>rect:first-child,.hit.hov>rect:first-child{fill:rgba(36,87,245,.06)}.hit.line>rect:first-child{fill:transparent!important}.xh{stroke:var(--axis);opacity:0}.hit.hov .xh{opacity:1}
+.ctip{position:fixed;z-index:80;pointer-events:none;opacity:0;transition:opacity .12s;background:var(--navy);color:#fff;border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.5;max-width:260px;box-shadow:0 12px 30px -12px rgba(13,27,54,.6)}.ctip.on{opacity:1}
+.ctip div{display:flex;gap:8px;align-items:baseline}.ctip .th{color:#c3cfe3;font-size:12px}.ctip .tn{color:#c3cfe3}.ctip b{font-weight:650}.ctip span{color:#c3cfe3}
+.legend i.ln{width:16px;height:0;border-top:3px solid;border-radius:0;vertical-align:3px}.legend i.ds{width:16px;height:0;border-top:2px dashed var(--mute);border-radius:0;vertical-align:3px}
+.nums{margin-top:10px;font-size:14px}.nums summary{cursor:pointer;color:var(--pri);font-size:13px;padding:4px 0}.nums .scroll{max-height:260px;overflow:auto}
+.stack{display:grid;gap:16px;align-content:start}
+.tile{grid-template-rows:auto auto auto 1fr}.tile .tv,.tile .tv.ok,.tile .tv.mid,.tile .tv.low{color:var(--ink);letter-spacing:-.02em}.tile .tv.none{color:var(--mute)}
+.tile .tt{display:flex;align-items:end;justify-content:space-between;gap:8px}.spk{width:64px;height:26px;flex:0 1 64px;overflow:visible}
+.tile small{line-height:1.45}.tst{font-weight:650;white-space:nowrap}.tst.ok{color:#0b7a50}.tst.mid{color:#8a6100}.tst.low{color:#c2410c}
+.kpi .dlt{font-weight:650;white-space:nowrap}.dlt.up{color:#0b7a50}.dlt.dn{color:#c2410c}.kpi .d{display:block;line-height:1.45}
+.kpi.hot{background:#fff;border-color:var(--line)}.kpi.hot .fig-n{color:var(--ink)}
+.track,.tbar span{background:#edf1f8}.brow .t b{font-family:inherit}.track i{animation:none}
+.funnel{display:grid;gap:14px;margin-top:4px}.fs{display:grid;gap:5px}.fs .t{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}.fs .t b{font-size:18px;font-weight:700}
+.fs .fb{height:22px;border-radius:4px;background:#edf1f8;overflow:hidden}.fs .fb i{display:block;height:100%;border-radius:0 4px 4px 0;min-width:2px}.fs small{color:var(--mute);font-size:12.5px}
+.heat{border-collapse:separate;border-spacing:3px;min-width:520px;table-layout:fixed}.heat th,.heat td{border:0;padding:0;text-align:center;background:none;font-size:12px}.heat th:first-child{width:38px;text-align:left}
+.heat td{height:38px;border-radius:5px;font-weight:600;cursor:default;text-align:center!important}.heat td.few{background:var(--panel2);color:var(--mute);font-weight:400}.heat td.hov{outline:2px solid var(--ink)}
+.ramp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);margin-top:10px;flex-wrap:wrap}.ramp i{width:110px;height:8px;border-radius:4px;background:linear-gradient(90deg,#e3ebff,#8fb0ff,#2457f5,#12308f)}
+.segb{display:flex;gap:2px;height:28px;margin:4px 0 14px}.segb i{border-radius:4px;min-width:3px}.segb i.hov{filter:brightness(1.08)}
+.olist{display:grid}.olist .gh{display:flex;justify-content:space-between;font-weight:600;font-size:14px;padding:9px 0 3px;border-top:1px solid var(--line)}.olist .gh:first-child{border-top:0;padding-top:0}.olist .gh span i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.olist .oi{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding:1px 0 1px 18px;font-variant-numeric:tabular-nums}
+.stack .pstrip{grid-template-columns:minmax(0,1fr);gap:0;margin-top:2px}.pr{display:grid;grid-template-columns:86px minmax(0,1fr) 34px 78px;gap:10px;align-items:center;font-size:14px;padding:7px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}.pr:first-child{border-top:0}.pr:hover span:first-child{color:var(--pri)}
+.pr .track{margin:0;height:10px}.pr b,.pr em{text-align:right;font-style:normal;font-variant-numeric:tabular-nums}.pr em{font-size:12.5px;color:var(--mute);white-space:nowrap}
+#v-dashboard .feed{max-height:330px}
+@media(max-width:700px){.spk{display:none}.fig.sm{height:200px}.pr{grid-template-columns:78px minmax(0,1fr) 28px 66px;gap:8px}}
 </style>
 </head>
 <body>
@@ -513,9 +541,14 @@ td.crbad{color:var(--hot2);font-weight:600}
   <div class="alerts mine" id="myAlerts"></div>
   <div class="gwrap"><div class="ghead"><h2 style="margin:0" id="gTitle">Live operations</h2><span class="live"><i></i><span id="gStamp">Updated just now</span></span></div><div class="tiles" id="gauges"></div></div>
   <div class="home3" id="home3">
-    <div class="card ops" id="teamCard"><div class="hhead"><h2>Team today</h2><a href="#performance">Performance</a></div><p class="sub">Each rep's touches against their daily goal, and anything that needs you.</p><div class="scroll"><table class="tteam" id="teamToday"></table></div>
-      <div class="hhead" style="margin-top:18px"><h2>Pipeline</h2><a href="#pipeline">Open pipeline</a></div><div class="pstrip" id="pStrip"></div></div>
-    <div class="card"><div class="hhead"><h2>Due today <span id="dueN" style="color:var(--mute);font-weight:400"></span></h2><a href="#followups" id="dueMore">See all</a></div><p class="sub">Follow-ups and tasks due today or overdue</p><div class="duelist dl2" id="dueList"></div></div>
+    <div class="stack">
+      <div class="card"><div class="hhead"><h2>Revenue this month</h2><a href="#loads">Open loads</a></div><p class="sub" id="paceSub"></p><div class="fig sm"><svg id="paceFig" role="img" aria-label="Revenue booked this month against the goal"></svg></div><div class="legend" id="paceLg"></div></div>
+      <div class="card ops" id="teamCard"><div class="hhead"><h2>Team today</h2><a href="#performance">Performance</a></div><p class="sub">Each rep's touches against their daily goal, and anything that needs you.</p><div class="scroll"><table class="tteam" id="teamToday"></table></div></div>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="hhead"><h2>Due today <span id="dueN" style="color:var(--mute);font-weight:400"></span></h2><a href="#followups" id="dueMore">See all</a></div><p class="sub">Follow-ups and tasks due today or overdue</p><div class="duelist dl2" id="dueList"></div></div>
+      <div class="card ops"><div class="hhead"><h2>Pipeline</h2><a href="#pipeline">Open pipeline</a></div><p class="sub" id="pSub"></p><div class="pstrip" id="pStrip"></div></div>
+    </div>
   </div>
 </section>
 
@@ -523,10 +556,13 @@ td.crbad{color:var(--hot2);font-weight:600}
   <div class="head"><div><h1 id="finding">Sales floor</h1><p id="findSub"></p></div>
   <div class="seg" id="period"><button data-d="7" type="button">7 days</button><button data-d="30" class="on" type="button">30 days</button><button data-d="0" type="button">All time</button></div></div>  <div class="kpis" id="kpis"></div>
   <div class="grid2">
-    <div class="card"><h2>Daily activity</h2><p class="sub">Every call, email and text logged, by what happened</p><div class="fig"><svg id="chart"></svg></div><div class="legend" id="legend"></div></div>
-    <div class="card"><h2>Pipeline</h2><p class="sub">From first touch to booked load</p><div class="bars" id="funnel"></div><h3 style="margin-top:22px">Channel mix</h3><div class="bars" id="mix" style="margin-top:10px"></div></div>
+    <div class="card"><h2>Revenue</h2><p class="sub" id="revSub"></p><div class="fig"><svg id="revFig" role="img" aria-label="Revenue booked, split into carrier cost and margin"></svg></div><div class="legend" id="revLg"></div><details class="nums"><summary>Show the numbers</summary><div class="scroll"><table id="revTbl"></table></div></details></div>
+    <div class="card"><h2>From first touch to booked load</h2><p class="sub">Companies that reached each step</p><div class="funnel" id="funnel"></div></div>
   </div>
-  <div class="grid2"><div class="card"><h2>Companies by stage</h2><p class="sub">Where every company sits in the pipeline</p><div class="bars" id="dStages"></div><a class="btn" href="#pipeline" style="margin-top:12px">Open pipeline</a></div><div class="card"><h2>Quotes and loads</h2><p class="sub">Dollar totals from the loads tracker</p><div class="bars" id="dLoadsSum"></div><a class="btn" href="#loads" style="margin-top:12px">Open loads</a></div></div>
+  <div class="grid2">
+    <div class="card"><h2>Daily activity</h2><p class="sub" id="actSub">Every call, email and text logged, by what happened</p><div class="fig"><svg id="chart" role="img" aria-label="Touches logged per day, by result"></svg></div><div class="legend" id="legend"></div><details class="nums"><summary>Show the numbers</summary><div class="scroll"><table id="actTbl"></table></div></details></div>
+    <div class="card"><h2>Top lanes</h2><p class="sub">Booked revenue by lane</p><div class="bars" id="dLanesTop"></div><h3 style="margin-top:22px">Why quotes are lost</h3><div class="bars" id="dLost" style="margin-top:10px"></div></div>
+  </div>
   <div class="card ops" style="margin-bottom:16px"><h2>Rep performance</h2><p class="sub">Sorted by revenue booked, then meetings. Last seen is the last time they opened the app.</p><div class="scroll"><table id="board"></table></div></div>
   <div class="card"><h2>Live activity</h2><p class="sub">Most recent first</p><div class="feed" id="feed"></div></div>
 </section>
@@ -636,11 +672,11 @@ td.crbad{color:var(--hot2);font-weight:600}
   <div class="head"><div><h1>Interaction and follow-up analysis</h1><p>What's working on the phones and whether follow-ups are getting done.</p></div>
   <div class="tools" style="margin:0"><select id="aRep" class="ops" aria-label="Rep"></select><select id="aPer" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></div></div>
   <ul class="find" id="aFind"></ul>
-  <div class="grid2"><div class="card"><h2>When calls connect</h2><p class="sub">Touches by hour of day, 7 AM to 6 PM</p><div id="aHour"></div></div><div class="card"><h2>Outcomes</h2><p class="sub">Share of all touches</p><div class="bars" id="aOut"></div></div></div>
+  <div class="grid2"><div class="card"><h2>Best times to reach people</h2><p class="sub">Share of touches that reached a person, by day and hour. Darker is better.</p><div class="scroll" id="aHour"></div></div><div class="card"><h2>What happened</h2><p class="sub">Share of all touches</p><div id="aOut"></div></div></div>
   <div class="grid2"><div class="card"><h2>Which leads convert</h2><p class="sub">Meeting or booked load per touch, by type of company</p><div class="bars" id="aType"></div></div><div class="card"><h2>Reach rate by channel</h2><p class="sub">Share that got a person</p><div class="bars" id="aCh"></div></div></div>
   <h2 style="margin:8px 0 12px">Follow-up analysis</h2>
   <div class="kpis" id="aFu"></div>
-  <div class="card"><h2>Follow-ups due this week</h2><p class="sub">Open follow-ups by day</p><div class="bars" id="aNext"></div></div>
+  <div class="card"><h2>Follow-ups due in the next 7 days</h2><p class="sub">Open follow-ups by day</p><div class="fig sm"><svg id="aNext" role="img" aria-label="Open follow-ups by day"></svg></div></div>
 </section>
 
 <section class="view" id="v-templates">
@@ -761,6 +797,7 @@ td.crbad{color:var(--hot2);font-weight:600}
 
 <script src="supabase.js"></script>
 <script src="demo.js"></script>
+<script src="charts.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
