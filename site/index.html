@@ -495,6 +495,58 @@ td.crbad{color:var(--hot2);font-weight:600}
 @media(max-width:1200px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1000px){.home3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{padding:10px 12px}.tile .tv{font-size:22px}.tteam .hide-s{display:none}.tteam .show-s{display:block;white-space:normal}.tteam .show-s:empty{display:none}.tteam .tbar{min-width:0}.tteam .tbar span{display:none}}
+
+/* ===== Dashboards and charts ===== */
+:root{--grid:#e9eef6;--axis:#c3ccda;--cost:#8fb0ff}
+.fig.sm{height:230px}.fig svg text{font-size:12px;font-variant-numeric:tabular-nums}.fig svg .vl{fill:var(--ink);font-weight:600}
+.hit:hover>rect:first-child,.hit.hov>rect:first-child{fill:rgba(36,87,245,.06)}.hit.line>rect:first-child{fill:transparent!important}.xh{stroke:var(--axis);opacity:0}.hit.hov .xh{opacity:1}
+.ctip{position:fixed;z-index:80;pointer-events:none;opacity:0;transition:opacity .12s;background:var(--navy);color:#fff;border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.5;max-width:260px;box-shadow:0 12px 30px -12px rgba(13,27,54,.6)}.ctip.on{opacity:1}
+.ctip div{display:flex;gap:8px;align-items:baseline}.ctip .th{color:#c3cfe3;font-size:12px}.ctip .tn{color:#c3cfe3}.ctip b{font-weight:650}.ctip span{color:#c3cfe3}
+.legend i.ln{width:16px;height:0;border-top:3px solid;border-radius:0;vertical-align:3px}.legend i.ds{width:16px;height:0;border-top:2px dashed var(--mute);border-radius:0;vertical-align:3px}
+.nums{margin-top:10px;font-size:14px}.nums summary{cursor:pointer;color:var(--pri);font-size:13px;padding:4px 0}.nums .scroll{max-height:260px;overflow:auto}
+.stack{display:grid;gap:16px;align-content:start}
+.tile{grid-template-rows:auto auto auto 1fr}.tile .tv,.tile .tv.ok,.tile .tv.mid,.tile .tv.low{color:var(--ink);letter-spacing:-.02em}.tile .tv.none{color:var(--mute)}
+.tile .tt{display:flex;align-items:end;justify-content:space-between;gap:8px}.spk{width:64px;height:26px;flex:0 1 64px;overflow:visible}
+.tile small{line-height:1.45}.tst{font-weight:650;white-space:nowrap}.tst.ok{color:#0b7a50}.tst.mid{color:#8a6100}.tst.low{color:#c2410c}
+.kpi .dlt{font-weight:650;white-space:nowrap}.dlt.up{color:#0b7a50}.dlt.dn{color:#c2410c}.kpi .d{display:block;line-height:1.45}
+.kpi.hot{background:#fff;border-color:var(--line)}.kpi.hot .fig-n{color:var(--ink)}
+.track,.tbar span{background:#edf1f8}.brow .t b{font-family:inherit}.track i{animation:none}
+.funnel{display:grid;gap:14px;margin-top:4px}.fs{display:grid;gap:5px}.fs .t{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}.fs .t b{font-size:18px;font-weight:700}
+.fs .fb{height:22px;border-radius:4px;background:#edf1f8;overflow:hidden}.fs .fb i{display:block;height:100%;border-radius:0 4px 4px 0;min-width:2px}.fs small{color:var(--mute);font-size:12.5px}
+.heat{border-collapse:separate;border-spacing:3px;min-width:520px;table-layout:fixed}.heat th,.heat td{border:0;padding:0;text-align:center;background:none;font-size:12px}.heat th:first-child{width:38px;text-align:left}
+.heat td{height:38px;border-radius:5px;font-weight:600;cursor:default;text-align:center!important}.heat td.few{background:var(--panel2);color:var(--mute);font-weight:400}.heat td.hov{outline:2px solid var(--ink)}
+.ramp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);margin-top:10px;flex-wrap:wrap}.ramp i{width:110px;height:8px;border-radius:4px;background:linear-gradient(90deg,#e3ebff,#8fb0ff,#2457f5,#12308f)}
+.segb{display:flex;gap:2px;height:28px;margin:4px 0 14px}.segb i{border-radius:4px;min-width:3px}.segb i.hov{filter:brightness(1.08)}
+.olist{display:grid}.olist .gh{display:flex;justify-content:space-between;font-weight:600;font-size:14px;padding:9px 0 3px;border-top:1px solid var(--line)}.olist .gh:first-child{border-top:0;padding-top:0}.olist .gh span i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.olist .oi{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding:1px 0 1px 18px;font-variant-numeric:tabular-nums}
+.stack .pstrip{grid-template-columns:minmax(0,1fr);gap:0;margin-top:2px}.pr{display:grid;grid-template-columns:86px minmax(0,1fr) 34px 78px;gap:10px;align-items:center;font-size:14px;padding:7px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}.pr:first-child{border-top:0}.pr:hover span:first-child{color:var(--pri)}
+.pr .track{margin:0;height:10px}.pr b,.pr em{text-align:right;font-style:normal;font-variant-numeric:tabular-nums}.pr em{font-size:12.5px;color:var(--mute);white-space:nowrap}
+#v-dashboard .feed{max-height:330px}
+@media(max-width:700px){.spk{display:none}.fig.sm{height:200px}.pr{grid-template-columns:78px minmax(0,1fr) 28px 66px;gap:8px}}
+
+/* ===== Owners, going cold, plans, forecast, duplicates, search ===== */
+.nox .xr{display:none!important}
+.own{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--mute);margin-top:6px}.own svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.ownw{color:#8a6100;font-size:13px}.row3s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pcard.cold{border-color:var(--hot);box-shadow:inset 3px 0 0 var(--hot)}
+.flag.info{color:var(--pri2);background:color-mix(in srgb,var(--pri) 9%,#fff)}.flag.high{color:#c2410c}
+#dPlan{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px}#dPlan:empty{display:none}
+.planpick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.planh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.planh small{color:var(--mute)}
+.plans{list-style:none;margin:0;padding:0;display:flex;gap:6px}.plans li{flex:1;border-top:4px solid var(--line);padding-top:6px;display:grid;font-size:13px}.plans small{color:var(--mute);font-size:12px}
+.plans .dn{border-color:var(--grn)}.plans .nx{border-color:var(--pri)}.plans .nx small{color:var(--ink);font-weight:600}.plans .sk{opacity:.55}
+.plang{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;margin:12px 0;align-items:start}.planc{display:grid;gap:8px}.planc .oi{display:flex;justify-content:space-between;gap:10px;font-size:14px}.planc .oi span:last-child{color:var(--mute)}
+.pstep{display:grid;grid-template-columns:auto 84px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:14px}.pstep input{width:62px;padding:6px 8px;min-height:38px;font-size:14px}.pstep select{padding:6px 8px;min-height:38px;font-size:14px}.pstep .btn{min-height:38px;padding:4px 10px}
+#fcTbl th:nth-child(-n+4),#fcTbl td:nth-child(-n+4){text-align:left}
+.dups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:16px;align-items:start}.dup{display:grid;gap:12px}.dup2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dupc{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:3px;align-content:start;cursor:pointer;overflow-wrap:anywhere}.dupc.on{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 5%,#fff)}.dupc small{color:var(--mute);font-size:13px}.dupc .duph{color:var(--ink);margin-top:4px}
+.dupk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-bottom:4px}.dupk input{min-height:0;width:16px;height:16px;accent-color:var(--pri)}.dupc.on .dupk{color:var(--pri2);font-weight:600}
+#gsBtn{background:none;cursor:pointer;font:inherit}#gsBtn span{display:none}
+@media(min-width:1101px){#gsBtn{display:flex;align-items:center;gap:8px;width:170px;padding:0 10px;color:#c3cfe3;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);font-size:14px}#gsBtn span{display:inline;flex:1;text-align:left}#gsBtn svg{width:16px;height:16px}}
+#askDlg{width:min(440px,calc(100vw - 24px))}
+#gsDlg{width:min(620px,calc(100vw - 24px));margin-top:10vh}#gsDlg .gsh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+#gsOut{max-height:60vh;overflow-y:auto;padding:4px 8px 10px}.gsr{display:grid;width:100%;text-align:left;border:0;background:none;font:inherit;padding:8px 10px;border-radius:9px;cursor:pointer}.gsr small{color:var(--mute)}.gsr:hover{background:var(--panel2)}.gsr.on{background:color-mix(in srgb,var(--pri) 9%,#fff)}
+.sub-row.found{background:color-mix(in srgb,var(--pri) 9%,#fff);border-radius:8px;padding-inline:8px}
+@media(max-width:700px){#demoBar{gap:6px 10px;padding:8px 12px;position:static}#demoBar span{flex:1 1 100%;order:3;font-size:13px}#demoBar b{flex:1}.row3s{grid-template-columns:1fr 1fr}.plang{grid-template-columns:minmax(0,1fr)}#gsDlg{margin-top:12px}}
 </style>
 </head>
 <body>
@@ -503,7 +555,7 @@ td.crbad{color:var(--hot2);font-weight:600}
 <header><div class="wrap bar">
   <div class="brand"><i></i>Sales Desk</div>
   <nav id="nav" aria-label="Sections"><a href="#home" data-sec="home">Home<b id="alN"></b></a><a href="#companies" data-sec="sales">Sales<b id="fuN"></b></a><a href="#loads" data-sec="loads">Loads</a><a href="#performance" data-sec="reports">Reports</a></nav>
-  <div class="user"><a class="ico" id="inboxLnk" href="/inbox/" aria-label="Leads inbox" title="Leads inbox" hidden><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg><b id="inboxN"></b></a><a class="ico" href="#chat" data-sec="mail" aria-label="Team chat" title="Team chat"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><b id="msgN"></b></a><a class="ico ops" href="#team" data-sec="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><span class="me"><b id="meName"></b><span class="role" id="meRole"></span></span><button class="link" id="pwBtn" type="button">Password</button><button class="link" id="switch" type="button">Sign out</button><span id="navDash" hidden></span></div>
+  <div class="user"><button class="ico" id="gsBtn" type="button" aria-label="Search everything" title="Search everything (press /)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search</span></button><a class="ico" id="inboxLnk" href="/inbox/" aria-label="Leads inbox" title="Leads inbox" hidden><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg><b id="inboxN"></b></a><a class="ico" href="#chat" data-sec="mail" aria-label="Team chat" title="Team chat"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><b id="msgN"></b></a><a class="ico ops" href="#team" data-sec="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><span class="me"><b id="meName"></b><span class="role" id="meRole"></span></span><button class="link" id="pwBtn" type="button">Password</button><button class="link" id="switch" type="button">Sign out</button><span id="navDash" hidden></span></div>
 </div><nav class="wrap subnav" id="subnav" aria-label="Pages" hidden></nav></header>
 <main class="wrap">
 <div class="banner" id="banner"></div>
@@ -513,9 +565,15 @@ td.crbad{color:var(--hot2);font-weight:600}
   <div class="alerts mine" id="myAlerts"></div>
   <div class="gwrap"><div class="ghead"><h2 style="margin:0" id="gTitle">Live operations</h2><span class="live"><i></i><span id="gStamp">Updated just now</span></span></div><div class="tiles" id="gauges"></div></div>
   <div class="home3" id="home3">
-    <div class="card ops" id="teamCard"><div class="hhead"><h2>Team today</h2><a href="#performance">Performance</a></div><p class="sub">Each rep's touches against their daily goal, and anything that needs you.</p><div class="scroll"><table class="tteam" id="teamToday"></table></div>
-      <div class="hhead" style="margin-top:18px"><h2>Pipeline</h2><a href="#pipeline">Open pipeline</a></div><div class="pstrip" id="pStrip"></div></div>
-    <div class="card"><div class="hhead"><h2>Due today <span id="dueN" style="color:var(--mute);font-weight:400"></span></h2><a href="#followups" id="dueMore">See all</a></div><p class="sub">Follow-ups and tasks due today or overdue</p><div class="duelist dl2" id="dueList"></div></div>
+    <div class="stack">
+      <div class="card"><div class="hhead"><h2>Revenue this month</h2><a href="#loads">Open loads</a></div><p class="sub" id="paceSub"></p><div class="fig sm"><svg id="paceFig" role="img" aria-label="Revenue booked this month against the goal"></svg></div><div class="legend" id="paceLg"></div></div>
+      <div class="card ops" id="teamCard"><div class="hhead"><h2>Team today</h2><a href="#performance">Performance</a></div><p class="sub">Each rep's touches against their daily goal, and anything that needs you.</p><div class="scroll"><table class="tteam" id="teamToday"></table></div></div>
+      <div class="card ops"><div class="hhead"><h2>Pipeline</h2><a href="#pipeline">Open pipeline</a></div><p class="sub" id="pSub"></p><div class="pstrip" id="pStrip"></div></div>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="hhead"><h2>Due today <span id="dueN" style="color:var(--mute);font-weight:400"></span></h2><a href="#followups" id="dueMore">See all</a></div><p class="sub">Follow-ups and tasks due today or overdue</p><div class="duelist dl2" id="dueList"></div></div>
+      <div class="card"><div class="hhead"><h2>Going cold <span id="coldN" style="color:var(--mute);font-weight:400"></span></h2><button type="button" class="linkish" id="coldMore" style="font-size:14px">See all</button></div><p class="sub">No recent contact and nothing scheduled, or a customer who stopped booking</p><div class="duelist dl2" id="coldList"></div></div>
+    </div>
   </div>
 </section>
 
@@ -523,10 +581,13 @@ td.crbad{color:var(--hot2);font-weight:600}
   <div class="head"><div><h1 id="finding">Sales floor</h1><p id="findSub"></p></div>
   <div class="seg" id="period"><button data-d="7" type="button">7 days</button><button data-d="30" class="on" type="button">30 days</button><button data-d="0" type="button">All time</button></div></div>  <div class="kpis" id="kpis"></div>
   <div class="grid2">
-    <div class="card"><h2>Daily activity</h2><p class="sub">Every call, email and text logged, by what happened</p><div class="fig"><svg id="chart"></svg></div><div class="legend" id="legend"></div></div>
-    <div class="card"><h2>Pipeline</h2><p class="sub">From first touch to booked load</p><div class="bars" id="funnel"></div><h3 style="margin-top:22px">Channel mix</h3><div class="bars" id="mix" style="margin-top:10px"></div></div>
+    <div class="card"><h2>Revenue</h2><p class="sub" id="revSub"></p><div class="fig"><svg id="revFig" role="img" aria-label="Revenue booked, split into carrier cost and margin"></svg></div><div class="legend" id="revLg"></div><details class="nums"><summary>Show the numbers</summary><div class="scroll"><table id="revTbl"></table></div></details></div>
+    <div class="card"><h2>From first touch to booked load</h2><p class="sub">Companies that reached each step</p><div class="funnel" id="funnel"></div></div>
   </div>
-  <div class="grid2"><div class="card"><h2>Companies by stage</h2><p class="sub">Where every company sits in the pipeline</p><div class="bars" id="dStages"></div><a class="btn" href="#pipeline" style="margin-top:12px">Open pipeline</a></div><div class="card"><h2>Quotes and loads</h2><p class="sub">Dollar totals from the loads tracker</p><div class="bars" id="dLoadsSum"></div><a class="btn" href="#loads" style="margin-top:12px">Open loads</a></div></div>
+  <div class="grid2">
+    <div class="card"><h2>Daily activity</h2><p class="sub" id="actSub">Every call, email and text logged, by what happened</p><div class="fig"><svg id="chart" role="img" aria-label="Touches logged per day, by result"></svg></div><div class="legend" id="legend"></div><details class="nums"><summary>Show the numbers</summary><div class="scroll"><table id="actTbl"></table></div></details></div>
+    <div class="card"><h2>Top lanes</h2><p class="sub">Booked revenue by lane</p><div class="bars" id="dLanesTop"></div><h3 style="margin-top:22px">Why quotes are lost</h3><div class="bars" id="dLost" style="margin-top:10px"></div></div>
+  </div>
   <div class="card ops" style="margin-bottom:16px"><h2>Rep performance</h2><p class="sub">Sorted by revenue booked, then meetings. Last seen is the last time they opened the app.</p><div class="scroll"><table id="board"></table></div></div>
   <div class="card"><h2>Live activity</h2><p class="sub">Most recent first</p><div class="feed" id="feed"></div></div>
 </section>
@@ -538,12 +599,14 @@ td.crbad{color:var(--hot2);font-weight:600}
     <select id="fSrc" aria-label="List"><option value="">All lists</option><option value="DFW">DFW shippers (with contacts)</option><option value="US">US metals shippers</option></select>
     <select id="fState" aria-label="State"><option value="">All states</option></select>
     <select id="fType" aria-label="Type"><option value="">All types</option></select>
-    <select id="fStat" aria-label="Status"><option value="">Any status</option><option value="new">Not contacted</option><option value="hot">Meeting or quote</option><option value="won">Booked</option><option value="cb">Needs callback</option><option value="dead">Not interested</option></select>
+    <select id="fStat" aria-label="Status"><option value="">Any status</option><option value="cold">Going cold</option><option value="new">Not contacted</option><option value="hot">Meeting or quote</option><option value="won">Booked</option><option value="cb">Needs callback</option><option value="dead">Not interested</option></select>
     <select id="fStage" aria-label="Stage"><option value="">Any stage</option></select>
     <select id="fTag" aria-label="Tag"><option value="">Any tag</option><option value="hot">Hot</option><option value="warm">Warm</option><option value="cold">Cold</option><option value="dnc">Do not contact</option><option value="none">No tag</option></select>
+    <select id="fOwn" class="xr" aria-label="Owner"></select>
     <button class="btn pri" type="button" id="addLead">Add company</button>
     <label class="btn filebtn ops">Import spreadsheet<input type="file" id="impFile" accept=".csv,text/csv"></label>
     <button class="btn ops" type="button" data-export="leads">Export</button>
+    <select id="bulkOwn" class="ops xr" aria-label="Assign the companies shown"></select>
   </div>
   <div class="list" id="list"></div>
   <button class="btn more" id="more" type="button">Show more</button>
@@ -551,7 +614,7 @@ td.crbad{color:var(--hot2);font-weight:600}
 
 <section class="view" id="v-pipeline">
   <div class="head"><div><h1>Pipeline</h1><p>Every company by stage. Drag a card to another column, or use its menu on a phone. Logging a quote or booking a load moves it forward on its own.</p></div></div>
-  <div class="tools"><input type="search" id="pQ" placeholder="Search company or city" aria-label="Search pipeline"><select id="pTag" aria-label="Tag"><option value="">Any tag</option><option value="hot">Hot</option><option value="warm">Warm</option><option value="cold">Cold</option><option value="dnc">Do not contact</option></select><select id="pRep" class="ops" aria-label="Rep"></select><select id="pMg" aria-label="Margin"><option value="">Any margin</option><option value="low">Below margin goal</option><option value="neg">Losing money</option></select></div>
+  <div class="tools"><input type="search" id="pQ" placeholder="Search company or city" aria-label="Search pipeline"><select id="pTag" aria-label="Tag"><option value="">Any tag</option><option value="hot">Hot</option><option value="warm">Warm</option><option value="cold">Cold</option><option value="dnc">Do not contact</option></select><select id="pRep" aria-label="Owner"></select><select id="pMg" aria-label="Margin"><option value="">Any margin</option><option value="low">Below margin goal</option><option value="neg">Losing money</option></select><label class="sw"><input type="checkbox" id="pCold"> Going cold only</label></div>
   <div class="pipe" id="pipe"></div>
 </section>
 
@@ -632,20 +695,28 @@ td.crbad{color:var(--hot2);font-weight:600}
   <div class="cmen" id="cMention" role="listbox"></div><div class="crpick" id="cRpick"></div>
 </section>
 
+<section class="view" id="v-forecast">
+  <div class="head"><div><h1>Forecast</h1><p>Booked loads plus what open quotes are likely to bring in, by pickup month.</p></div></div>
+  <div class="kpis" id="fcKpis"></div>
+  <div class="card" style="margin-bottom:16px"><h2>Expected revenue</h2><p class="sub" id="fcOdds"></p><div class="fig"><svg id="fcFig" role="img" aria-label="Expected revenue by pickup month against the goal"></svg></div><div class="legend" id="fcLg"></div></div>
+  <div class="card"><h2>Open quotes</h2><p class="sub">Biggest expected first</p><p class="crwarn y" id="fcStale" style="margin-bottom:10px" hidden></p><div class="scroll"><table id="fcTbl"></table></div></div>
+</section>
+
 <section class="view" id="v-analysis">
   <div class="head"><div><h1>Interaction and follow-up analysis</h1><p>What's working on the phones and whether follow-ups are getting done.</p></div>
   <div class="tools" style="margin:0"><select id="aRep" class="ops" aria-label="Rep"></select><select id="aPer" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></div></div>
   <ul class="find" id="aFind"></ul>
-  <div class="grid2"><div class="card"><h2>When calls connect</h2><p class="sub">Touches by hour of day, 7 AM to 6 PM</p><div id="aHour"></div></div><div class="card"><h2>Outcomes</h2><p class="sub">Share of all touches</p><div class="bars" id="aOut"></div></div></div>
+  <div class="grid2"><div class="card"><h2>Best times to reach people</h2><p class="sub">Share of touches that reached a person, by day and hour. Darker is better.</p><div class="scroll" id="aHour"></div></div><div class="card"><h2>What happened</h2><p class="sub">Share of all touches</p><div id="aOut"></div></div></div>
   <div class="grid2"><div class="card"><h2>Which leads convert</h2><p class="sub">Meeting or booked load per touch, by type of company</p><div class="bars" id="aType"></div></div><div class="card"><h2>Reach rate by channel</h2><p class="sub">Share that got a person</p><div class="bars" id="aCh"></div></div></div>
   <h2 style="margin:8px 0 12px">Follow-up analysis</h2>
   <div class="kpis" id="aFu"></div>
-  <div class="card"><h2>Follow-ups due this week</h2><p class="sub">Open follow-ups by day</p><div class="bars" id="aNext"></div></div>
+  <div class="card"><h2>Follow-ups due in the next 7 days</h2><p class="sub">Open follow-ups by day</p><div class="fig sm"><svg id="aNext" role="img" aria-label="Open follow-ups by day"></svg></div></div>
 </section>
 
 <section class="view" id="v-templates">
-  <div class="head"><div><h1>Templates</h1><p>Emails, texts and voicemail scripts for first contact and follow-ups. Words in braces fill in from the lead and the rep: {first}, {company}, {ships}, {city}, {state}, {rep}, {repPhone}, {broker}, {lastWhen}.</p></div></div>
+  <div class="head"><div><h1>Templates and plans</h1><p>Emails, texts and voicemail scripts for first contact and follow-ups. Words in braces fill in from the lead and the rep: {first}, {company}, {ships}, {city}, {state}, {rep}, {repPhone}, {broker}, {lastWhen}.</p></div></div>
   <div class="card" style="margin-bottom:16px"><div class="tools" style="margin:0;align-items:end"><label class="fl" style="flex:1 1 280px">Your phone for messages (fills {repPhone})<input id="myPhone" maxlength="30" inputmode="tel" placeholder="555-555-0100"></label></div></div>
+  <div class="xr"><div class="hhead"><h2>Follow-up plans</h2><button class="btn" id="planAdd" type="button">Add plan</button></div><p class="sub">Start one from a company's page. Each step lands on the rep's list with its template ready, weekends move to Monday, and the plan ends when they reach someone.</p><div class="plang" id="planList"></div><h2 style="margin:24px 0 12px">Message templates</h2></div>
   <div id="tplList"></div>
   <button class="btn pri" id="tplAdd" type="button">Add template</button>
 </section>
@@ -669,6 +740,15 @@ td.crbad{color:var(--hot2);font-weight:600}
     </div>
     <p class="sub" style="margin-top:6px">A log counts as missing details when a conversation has no note, a callback, meeting, quote or interested lead has no follow-up date, or a booked load has no value.</p>
   </div>
+  <div class="card" style="margin-top:16px"><h2>Going cold</h2><p class="sub">Days without a call, email, text or quote before a company is flagged. A company with a follow-up or task scheduled isn't flagged. Use 0 to turn one off.</p>
+    <div class="tools" style="margin-top:12px;align-items:end">
+      <label class="fl">Contacted<input type="number" id="cold_contacted" min="0" max="365"></label>
+      <label class="fl">Quoting<input type="number" id="cold_quoting" min="0" max="365"></label>
+      <label class="fl">Trial load<input type="number" id="cold_trial" min="0" max="365"></label>
+      <label class="fl">Active customer<input type="number" id="cold_active" min="0" max="365"></label>
+      <label class="fl">Active customer, days without a booked load<input type="number" id="cold_book" min="0" max="365"></label>
+      <button class="btn pri" id="saveCold" type="button">Save</button>
+    </div></div>
   <div class="card" style="margin-top:16px"><h2>Dashboard goals</h2><p class="sub">The marks on the gauges. Green means at or above goal.</p>
     <div class="tools" style="margin-top:12px;align-items:end">
       <label class="fl">Connect rate goal %<input type="number" id="gConn" min="1" max="100"></label>
@@ -690,6 +770,11 @@ td.crbad{color:var(--hot2);font-weight:600}
   <div class="card"><h2>Demo data</h2><p class="sub">Sample activity and the sample reps (Maya, Luis, Dana, Theo) are made up for demos. Only operations sees them, and they're never saved. The leads are real companies from public listings.</p><label class="sw" style="margin-top:8px"><input type="checkbox" id="sample"> Show sample activity</label></div>
 </section>
 
+<section class="view" id="v-dupes">
+  <div class="head"><div><h1>Duplicates</h1><p>Companies that look like the same place. Pick the one to keep. Merging moves every call, quote, contact and task onto it.</p></div></div>
+  <p class="sub" id="dupSub"></p><div class="dups" id="dupList"></div>
+</section>
+
 <section class="view" id="v-team">
   <div class="head"><div><h1>Team and logins</h1><p>Who can sign in and what they see. Sales reps see only their own numbers, the leads, their follow-ups, team chat and templates. Operations sees everything. Add someone to get a username and a one-time setup code to give them. They use it once to choose their own password. If someone forgets their password, give them a new setup code.</p></div></div>
   <div class="banner" id="codeBox" style="display:none"></div><div class="people" id="people"></div>
@@ -708,7 +793,9 @@ td.crbad{color:var(--hot2);font-weight:600}
   <div class="pane on" data-pane="overview">
   <dl class="kv" id="dKv"></dl>
   <div class="acts" id="dActs" style="justify-content:flex-start"></div>
-  <div class="row2"><label class="fl">Stage<select id="dStage"><option value="new">New</option><option value="contacted">Contacted</option><option value="quoting">Quoting</option><option value="trial">Trial load</option><option value="active">Active customer</option><option value="lost">Lost</option></select></label><label class="fl">Tag<select id="dTag"><option value="">No tag</option><option value="hot">Hot</option><option value="warm">Warm</option><option value="cold">Cold</option><option value="dnc">Do not contact</option></select></label></div>
+  <p class="crwarn y" id="dOwnW" hidden></p>
+  <div class="row3s"><label class="fl xr">Owner<select id="dOwner"></select></label><label class="fl">Stage<select id="dStage"><option value="new">New</option><option value="contacted">Contacted</option><option value="quoting">Quoting</option><option value="trial">Trial load</option><option value="active">Active customer</option><option value="lost">Lost</option></select></label><label class="fl">Tag<select id="dTag"><option value="">No tag</option><option value="hot">Hot</option><option value="warm">Warm</option><option value="cold">Cold</option><option value="dnc">Do not contact</option></select></label></div>
+  <div id="dPlan" class="xr"></div>
   <details class="tplbox" id="tplBox"><summary style="cursor:pointer;font-weight:600">Write a message from a template</summary>
     <select id="tSel" aria-label="Template"></select>
     <label class="fl" id="tSubjL">Subject<input id="tSubj"></label>
@@ -734,6 +821,8 @@ td.crbad{color:var(--hot2);font-weight:600}
       <div class="addrow"><input id="tkTitle" maxlength="200" placeholder="e.g. Send carrier packet" aria-label="Task"><input type="date" id="tkDue" aria-label="Due"><label id="tkOwnerL" class="fl" style="font-size:12px">For<select id="tkOwner"></select></label><button class="btn" type="button" id="tkAdd">Add task</button></div></div>
   <div class="pane" data-pane="history"><h3 style="margin-top:0">Every interaction</h3><div class="hist" id="dHist"></div></div>
 </form></dialog>
+<dialog id="askDlg" aria-labelledby="askT"><div class="dl"><p id="askT" style="margin:0"></p><div class="acts"><button class="btn" type="button" id="askN">Cancel</button><button class="btn pri" type="button" id="askY">Yes</button></div></div></dialog>
+<dialog id="gsDlg" aria-label="Search everything"><div class="gsh"><input type="search" id="gsQ" placeholder="Search everything" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="gsOut" aria-label="Search everything"><button class="x" type="button" id="gsX" aria-label="Close">×</button></div><div id="gsOut" role="listbox"></div></dialog>
 <dialog id="alDlg"><form class="dl" id="alForm">
   <div class="top"><h2>Add a company</h2><button class="x" type="button" id="alX" aria-label="Close">×</button></div>
   <label class="fl">Company name<input id="alName" maxlength="120" required></label>
@@ -761,6 +850,7 @@ td.crbad{color:var(--hot2);font-weight:600}
 
 <script src="supabase.js"></script>
 <script src="demo.js"></script>
+<script src="charts.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
